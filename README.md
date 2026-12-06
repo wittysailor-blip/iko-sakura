@@ -17,7 +17,7 @@ sample history.
 The sky is always light: pale blue overhead melting into blossom pink, rosier at dawn and dusk and a soft lavender at
 night. Preview other times with `?hour=6.5` (any hour, 0–24).
 
-Open it on your phone at https://<your-github-username>.github.io/iko-sakura/ (add it to the Home Screen for full screen).
+Open it on your phone at https://wittysailor-blip.github.io/iko-sakura/ (also at https://iko-sakura.vercel.app) (add it to the Home Screen for full screen).
 
 ## Credits
 - Sakura model: "[Updated] 桜 ソメイヨシノ Sakura Cherry Blossom CC0" by ffish.asia / floraZia.com on Sketchfab (CC0), reduced to ~53k triangles.
