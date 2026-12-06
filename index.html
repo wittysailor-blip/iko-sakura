@@ -1,0 +1,1540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#024dcf">
+<title>Iko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=Geist:wght@400;500&display=swap">
+<style>
+/* Iko home, iOS-calm: a near-white page that warms to the faintest blossom pink at the bottom, a small quiet
+   wordmark in the upper third, one line of supporting text, and the sakura doing all the talking. */
+:root {
+  --paper: #ffffff;
+  --blush: #fcf1f4;          /* the palest petal pink, only at the very bottom */
+  --ink: #1d1b22;
+  --ink-2: rgba(29, 27, 34, 0.5);
+  --ink-3: rgba(29, 27, 34, 0.32);
+  --sakura: #d9879e;
+  --font: -apple-system, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", system-ui, sans-serif;
+  color-scheme: light;
+  /* a light blue sky melting into blossom pink; script shifts it gently with the hour */
+  --sky0: #a1c9f6; --sky1: #bbd8f8; --sky2: #dae7f9; --sky3: #f7ebf2;
+  --chip-ink: #1d1b22; --chip-dim: rgba(29, 27, 34, 0.5); --hint-ink: rgba(40, 60, 100, 0.5);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font);
+  overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-font-smoothing: antialiased; }
+.screen { position: fixed; inset: 0; overflow: hidden; isolation: isolate;
+  background: linear-gradient(180deg, var(--sky0) 0%, var(--sky1) 38%, var(--sky2) 64%, var(--sky3) 100%); }
+.mark { position: absolute; left: 0; right: 0; top: 30%; display: grid; justify-items: center; gap: 6px; z-index: 1;
+  pointer-events: none; text-align: center; transition: opacity .9s ease; }
+/* like a lock-screen clock tucked behind the photo: the big word sits behind the nearest twig */
+.mark h1 { position: relative; margin: 0; font: 300 148px/0.92 var(--font); letter-spacing: -0.045em; padding-right: 0.04em; color: transparent; }
+
+/* the cue under the word: a hairline appears, then a short line of text unrolls down from it like a scroll */
+.cue { --ease: cubic-bezier(.25, .1, .25, 1); position: relative; display: grid; justify-items: center; height: 20px; margin-top: -8px; pointer-events: none; }
+.cue-sheet { display: inline-flex; align-items: center; gap: 6px; padding-top: 5px; clip-path: inset(0 0 100% 0); opacity: 0; transform: translateY(-10px);
+  filter: blur(4px); transition: clip-path 1.6s var(--ease), transform 1.8s var(--ease), opacity 1.4s ease, filter 1.6s ease; }
+.cue-text { font: 400 12px/1 "Geist", -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif; letter-spacing: 0.01em; white-space: nowrap;
+  color: rgba(255, 255, 255, .9); text-shadow: 0 1px 10px rgba(50, 90, 170, .28); }
+.cue.open .cue-sheet { clip-path: inset(0 0 -2px 0); opacity: 1; transform: none; filter: blur(0); }
+@media (prefers-reduced-motion: reduce) { .cue *, .cue.open.settled * { transition: none !important; animation: none !important; } }
+canvas#sakura { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 2; touch-action: none; }
+/* glass chips: petals drift underneath and soften through them */
+.bar { position: absolute; z-index: 3; left: 16px; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 54px);
+  display: flex; align-items: center; gap: 8px; pointer-events: none; }
+.bar .grow { flex: 1; }
+.chip { pointer-events: auto; position: relative; z-index: 0; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px;
+  border-radius: 999px; border: 0; cursor: pointer; white-space: nowrap; background: none; box-shadow: none;
+  font: 500 13px/1 var(--font); letter-spacing: -0.01em; color: var(--chip-ink); font-variant-numeric: tabular-nums;
+  transition: transform .18s ease, opacity .6s ease; }
+/* two stacked glass layers, each with its own mask, the way iOS builds progressive blur:
+   a light, near-crisp sheet across the whole chip that melts away at the rim, and a deeper frost that pools in the middle */
+.chip::before, .chip::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+.chip::before { background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px);
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, rgba(0,0,0,.55) 88%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 72%, rgba(0,0,0,.55) 88%, transparent 100%);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.chip::after { inset: 2px 4px; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.14) 70%, rgba(255, 255, 255, 0) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(115%); backdrop-filter: blur(14px) saturate(115%);
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, rgba(0,0,0,.6) 65%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 30%, rgba(0,0,0,.6) 65%, transparent 100%); }
+.chip:active { transform: scale(0.96); }
+.chip:focus-visible { outline: 2px solid var(--sakura); outline-offset: 2px; }
+.chip svg { width: 15px; height: 15px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.chip .dim { color: var(--chip-dim); font-weight: 400; }
+.chip .pin { color: var(--sakura); }
+.chip .arrow { display: inline-grid; place-items: center; color: var(--sakura); transition: rotate .8s ease; }
+.chip .arrow svg { width: 11px; height: 11px; fill: currentColor; stroke-width: 1.4; }
+.chip.icon { width: 38px; padding: 0; justify-content: center; }
+.chip.icon.off { color: var(--chip-dim); }
+.chip .chev { width: 12px; height: 12px; color: var(--chip-dim); transition: rotate .2s ease; }
+.chip[aria-expanded="true"] .chev { rotate: 180deg; }
+.menu { position: absolute; z-index: 4; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 92px); min-width: 150px; padding: 5px;
+  border-radius: 18px; border: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.5));
+  -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: 0 0 0 0.5px rgba(29, 27, 34, 0.07), 0 16px 40px -12px rgba(60, 30, 50, 0.25);
+  transform-origin: top right; transition: opacity .18s ease, transform .18s ease; }
+.menu[hidden] { display: block; opacity: 0; transform: scale(0.94); pointer-events: none; }
+.menu button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 0;
+  border-radius: 11px; background: transparent; font: 400 14px/1 var(--font); color: var(--ink); cursor: pointer; text-align: left; }
+.menu button:active { background: rgba(29, 27, 34, 0.05); }
+.menu button svg { width: 15px; height: 15px; stroke: var(--sakura); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+.menu button[aria-checked="true"] svg { visibility: visible; }
+.hint { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); text-align: center;
+  font: 500 12px/1 var(--font); color: var(--hint-ink); transition: opacity 1.2s ease; pointer-events: none; }
+.hint.gone { opacity: 0; }
+.loading { position: absolute; z-index: 3; inset: auto 0 22% 0; text-align: center; font: 400 12px var(--font); color: var(--ink-3); }
+/* ---------------------------------------------------------------- transition home -> app */
+.screen.leaving .mark p, .screen.leaving .bar, .screen.leaving .hint { opacity: 0; transition: opacity .7s ease; }
+.screen .bar, .screen .mark p { transition: opacity .7s ease; }
+canvas#sakura { transition: opacity .6s ease; }
+.screen.in-app canvas#sakura { pointer-events: none; }
+.screen.in-app .mark, .screen.in-app .bar, .screen.in-app .hint, .screen.in-app .menu { opacity: 0; pointer-events: none; }
+
+/* ---------------------------------------------------------------- the app: small things, kept daily */
+.app { --blue: #0a72e6; --blue-2: #4aa3f2; --blue-ink: #0a5fcc; --line: rgba(29, 27, 34, 0.08); --card: rgba(255, 255, 255, 0.78);
+  position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; visibility: hidden; pointer-events: none;
+  transition: visibility 0s linear .7s; }
+.screen.in-app .app { visibility: visible; pointer-events: auto; transition-delay: 0s; }
+.app-veil { position: absolute; inset: 0; z-index: 0; opacity: 0; pointer-events: none;
+  background: radial-gradient(120% 50% at 100% 0%, rgba(253, 236, 242, 0.9) 0%, rgba(253, 240, 244, 0) 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--sky1) 34%, #fff) 0%, #fff 36%);
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); transition: opacity .6s ease; }
+.screen.in-app .app-veil { opacity: 1; transition: opacity 1.2s cubic-bezier(.4, 0, .2, 1); }
+.app > :not(.app-veil) { position: relative; z-index: 1; }
+.app > .tabbar, .app > .sheet, .app > .sheet-bg, .app > .toast { position: absolute; }
+.app > .sheet-bg { z-index: 5; } .app > .sheet { z-index: 6; } .app > .toast { z-index: 7; } .app > .tabbar { z-index: 2; }
+.rise { opacity: 0; transform: translateY(12px); transition: opacity .35s ease, transform .35s ease; }
+.screen.in-app .rise { opacity: 1; transform: none; transition: opacity .9s ease, transform 1s cubic-bezier(.22, .61, .36, 1);
+  transition-delay: calc(.5s + var(--i, 0) * 80ms); }
+.a-top { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 54px) 20px 6px; }
+.a-brand { border: 0; background: none; padding: 4px 6px 4px 0; cursor: pointer; font: 300 30px/1 var(--font); letter-spacing: -0.03em;
+  background: linear-gradient(180deg, #2f8df0, #024dcf); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pill { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border-radius: 999px; font: 500 13px/1 var(--font);
+  color: var(--ink); background: rgba(255, 255, 255, 0.6); box-shadow: 0 0 0 0.5px var(--line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.pill svg { width: 15px; height: 15px; stroke: var(--sakura); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pill .dim { color: var(--ink-2); font-weight: 400; }
+.a-views { flex: 1; position: relative; overflow: hidden; }
+.view { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 6px 20px 120px; opacity: 0; pointer-events: none;
+  transform: translateX(10px); transition: opacity .3s ease, transform .35s ease; overscroll-behavior: contain; }
+.view::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.view.on { opacity: 1; pointer-events: auto; transform: none; }
+.a-date { margin: 8px 0 0; font: 600 12px/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.a-title { margin: 6px 0 14px; font: 700 34px/1.05 var(--font); letter-spacing: -0.025em; color: var(--ink); }
+.a-sub { margin: -6px 0 18px; font: 400 15px/1.4 var(--font); color: var(--ink-2); }
+.card { background: var(--card); border-radius: 22px; box-shadow: 0 0 0 0.5px var(--line), 0 10px 30px -18px rgba(60, 30, 50, 0.25); }
+.bloom-card { display: flex; align-items: center; gap: 16px; padding: 16px 18px; margin-bottom: 26px; }
+.bloom { width: 104px; height: 104px; flex: none; overflow: visible; }
+.bloom .pt { fill: #f6f1f6; stroke: rgba(201, 98, 128, 0.22); stroke-width: 0.8; stroke-dasharray: 2 2; transform-box: fill-box; transform-origin: 50% 100%; transition: fill .4s ease; }
+.bloom .pt.on { fill: url(#pk); stroke: rgba(201, 98, 128, 0.25); stroke-dasharray: none; }
+.bloom .pt.pop { animation: pop .6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+.bloom.full { animation: sway 4s ease-in-out infinite; transform-origin: 50% 50%; }
+@keyframes sway { 50% { transform: rotate(6deg); } }
+.bloom-copy b { display: block; font: 600 22px/1.1 var(--font); letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.bloom-copy span { display: block; margin-top: 6px; font: 400 14px/1.35 var(--font); color: var(--ink-2); }
+.list-head { display: flex; align-items: baseline; justify-content: space-between; margin: 0 4px 8px; }
+.list-head h3 { margin: 0; font: 600 13px/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.link { border: 0; background: none; padding: 4px; cursor: pointer; font: 500 15px/1 var(--font); color: var(--blue-ink); }
+.tasks { list-style: none; margin: 0; padding: 4px 0; }
+.task { display: flex; align-items: center; gap: 12px; padding: 12px 14px; position: relative; }
+.task + .task::before { content: ""; position: absolute; left: 58px; right: 14px; top: 0; height: 0.5px; background: var(--line); }
+.check { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1.6px solid rgba(29, 27, 34, 0.22); background: transparent; cursor: pointer;
+  display: grid; place-items: center; padding: 0; transition: background .25s ease, border-color .25s ease, transform .15s ease; }
+.check:active { transform: scale(.9); }
+.check svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .35s ease .05s; }
+.task.done .check { background: linear-gradient(180deg, var(--blue-2), var(--blue)); border-color: transparent; }
+.task.done .check svg { stroke-dashoffset: 0; }
+.t-main { flex: 1; min-width: 0; }
+.t-title { display: block; font: 500 16px/1.25 var(--font); color: var(--ink); letter-spacing: -0.01em; transition: color .3s ease; }
+.task.done .t-title { color: var(--ink-2); }
+.t-meta { display: flex; align-items: center; gap: 5px; margin-top: 3px; font: 400 13px/1.2 var(--font); color: var(--ink-3); }
+.t-meta svg, .r-ico svg { width: 13px; height: 13px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.t-streak { display: inline-flex; align-items: center; gap: 3px; font: 500 13px/1 var(--font); color: var(--sakura); font-variant-numeric: tabular-nums; }
+.t-streak svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.t-del { display: none; width: 28px; height: 28px; border-radius: 50%; border: 0; background: #ff3b30; color: #fff; cursor: pointer; place-items: center; padding: 0; }
+.t-del svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 2.4; fill: none; stroke-linecap: round; }
+.tasks.editing .t-del { display: grid; } .tasks.editing .t-streak { display: none; }
+.add-row { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 14px; border-radius: 16px; border: 1px dashed rgba(10, 114, 230, 0.35);
+  background: rgba(10, 114, 230, 0.06); color: var(--blue-ink); font: 500 15px/1 var(--font); cursor: pointer; }
+.add-row svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; }
+.foot { margin: 18px 4px 0; font: 400 13px/1.4 var(--font); color: var(--ink-3); text-align: center; }
+/* rhythm */
+.r-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; margin: 0 14px 6px auto; width: 126px; font: 500 10px/1 var(--font); color: var(--ink-3); text-align: center; }
+.r-row { display: grid; grid-template-columns: 1fr 126px; align-items: center; gap: 10px; padding: 14px; }
+.r-row + .r-row { border-top: 0.5px solid var(--line); }
+.r-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.r-ico { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: #eff2fd; color: var(--blue-ink); }
+.r-ico svg { width: 16px; height: 16px; }
+.r-txt { min-width: 0; }
+.r-txt b { display: block; font: 500 15px/1.25 var(--font); color: var(--ink); }
+.r-txt span { display: block; margin-top: 3px; font: 400 12px/1.2 var(--font); color: var(--ink-3); }
+.dots { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; }
+.dot { width: 11px; height: 11px; border-radius: 50%; background: #efedf2; }
+.dot.done { background: linear-gradient(180deg, var(--blue-2), var(--blue)); }
+.dot.off { background: transparent; box-shadow: inset 0 0 0 1px #efedf2; }
+.dot.today { outline: 1.5px solid rgba(10, 114, 230, 0.35); outline-offset: 1.5px; }
+/* season */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+.stat { padding: 14px 12px; }
+.stat b { display: block; font: 600 24px/1 var(--font); letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.stat b small { font-size: 14px; font-weight: 500; color: var(--ink-3); }
+.stat span { display: block; margin-top: 6px; font: 400 12px/1.25 var(--font); color: var(--ink-2); }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px 4px; padding: 14px 10px 16px; }
+.cal .h { font: 500 11px/1 var(--font); color: var(--ink-3); text-align: center; padding-bottom: 4px; }
+.cal .d { position: relative; aspect-ratio: 1; display: grid; place-items: center; }
+.cal .d svg { width: 100%; height: 100%; overflow: visible; }
+.cal .d i { position: absolute; bottom: -2px; right: 2px; font: 400 9px/1 var(--font); font-style: normal; color: var(--ink-3); }
+.cal .d.today::after { content: ""; position: absolute; inset: 1px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(10, 114, 230, 0.45); }
+.legend { display: flex; justify-content: center; gap: 16px; margin-top: 12px; font: 400 12px/1 var(--font); color: var(--ink-3); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend svg { width: 18px; height: 18px; }
+/* tab bar */
+.tabbar { position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); height: 62px; display: grid; grid-template-columns: repeat(3, 1fr);
+  border-radius: 24px; background: rgba(255, 255, 255, 0.62); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 0 0 0.5px var(--line), 0 12px 30px -14px rgba(60, 30, 50, 0.3); z-index: 2; }
+.tab { border: 0; background: none; cursor: pointer; display: grid; place-items: center; align-content: center; gap: 4px; color: var(--ink-3); font: 500 10.5px/1 var(--font); }
+.tab svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tab[aria-selected="true"] { color: var(--blue-ink); }
+/* add sheet */
+.sheet-bg { position: absolute; inset: 0; z-index: 5; background: rgba(20, 16, 30, 0.18); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; padding: 10px 20px calc(env(safe-area-inset-bottom, 0px) + 22px); border-radius: 26px 26px 0 0;
+  background: rgba(255, 255, 255, 0.94); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 -10px 40px -20px rgba(60, 30, 50, 0.35);
+  transform: translateY(105%); transition: transform .42s cubic-bezier(.2,.8,.2,1); }
+.app.sheet-open .sheet { transform: none; } .app.sheet-open .sheet-bg { opacity: 1; pointer-events: auto; }
+.grab { width: 36px; height: 5px; border-radius: 3px; background: rgba(29, 27, 34, 0.15); margin: 0 auto 14px; }
+.sheet h3 { margin: 0; font: 600 20px/1.2 var(--font); letter-spacing: -0.015em; color: var(--ink); }
+.sheet .tip { margin: 4px 0 14px; font: 400 14px/1.35 var(--font); color: var(--ink-2); }
+.sheet input { width: 100%; height: 48px; padding: 0 14px; border-radius: 14px; border: 0; background: #f4f3f7; font: 400 16px/1 var(--font); color: var(--ink); outline: none; }
+.sheet input:focus { box-shadow: 0 0 0 2px rgba(10, 114, 230, 0.35); }
+.sheet .lbl { margin: 16px 2px 8px; font: 600 12px/1 var(--font); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.picks button { width: 42px; height: 42px; border-radius: 12px; border: 0; background: #f4f3f7; color: var(--ink-2); cursor: pointer; display: grid; place-items: center; }
+.picks button svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.picks button[aria-pressed="true"] { background: #ebeffd; color: var(--blue-ink); box-shadow: inset 0 0 0 1.5px rgba(10, 114, 230, 0.5); }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 12px; background: #f1f0f4; }
+.seg button { height: 34px; border: 0; border-radius: 9px; background: transparent; font: 500 13px/1 var(--font); color: var(--ink-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1); }
+.primary { width: 100%; height: 50px; margin-top: 20px; border: 0; border-radius: 15px; cursor: pointer; font: 600 16px/1 var(--font); color: #fff;
+  background: linear-gradient(180deg, #2f8df0, #0a62d8); box-shadow: 0 8px 20px -10px rgba(10, 98, 216, 0.6); }
+.primary:disabled { opacity: 0.4; }
+.fly { position: absolute; left: 0; top: 0; width: 18px; height: 18px; z-index: 30; pointer-events: none; }
+.toast { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 96px); z-index: 7; translate: -50% -8px; padding: 10px 16px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9); box-shadow: 0 0 0 0.5px var(--line), 0 10px 26px -12px rgba(60, 30, 50, 0.35); font: 500 14px/1 var(--font); color: var(--ink);
+  opacity: 0; transition: opacity .3s ease, translate .4s ease; pointer-events: none; white-space: nowrap; }
+.toast.on { opacity: 1; translate: -50% 0; }
+@media (prefers-reduced-motion: reduce) { .app, .view, .sheet, .bloom.full, .bloom .pt.pop { transition: none; animation: none; } }
+@media (min-width: 600px) {
+  body { background: #f2f2f5; }
+  .screen { inset: 50% auto auto 50%; translate: -50% -50%; width: 390px; height: min(844px, calc(100vh - 32px)); border-radius: 48px;
+    box-shadow: 0 0 0 10px #15151a, 0 0 0 11px #2c2c33, 0 40px 80px -20px rgba(30, 30, 50, 0.35); }
+}
+@media (prefers-reduced-motion: reduce) { .chip .arrow, .chip, .menu { transition: none; } }
+</style>
+</head>
+<body>
+<div class="screen" id="screen">
+  <div class="mark" id="mark">
+    <h1 id="word">Iko</h1>
+    <div class="cue" id="cue" aria-live="polite"><span class="cue-sheet"><span class="cue-text" id="cueText">Swipe to begin</span></span></div>
+  </div>
+  <canvas id="sakura" aria-label="Sakura branches in the wind. Brush the branches to shake petals loose; swipe through the word to scatter the petals resting on it."></canvas>
+  <div class="bar">
+    <button class="chip" id="wind" type="button" aria-label="Wind source. Tap to switch location.">
+      <span class="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span><span id="windPlace">Ueno Park</span>
+      <span class="arrow" id="arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg></span><span class="dim" id="windVal">3.0 m/s</span>
+    </button>
+    <span class="grow"></span>
+    <button class="chip icon" id="sound" type="button" aria-pressed="true" aria-label="Ambient sound"><span id="soundIcon"></span></button>
+    <button class="chip" id="lang" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Language">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg><span id="langLabel">EN</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+  </div>
+  <div class="menu" id="langMenu" role="menu" hidden>
+    <button role="menuitemradio" aria-checked="true" data-lang="en"><span>English</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+    <button role="menuitemradio" aria-checked="false" data-lang="ja"><span>日本語</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+  </div>
+  <div class="loading" id="loading">Loading…</div>
+  <div class="hint" id="hint">Brush the blossoms</div>
+  <section class="app" id="app" aria-hidden="true" inert>
+    <div class="app-veil"></div>
+    <header class="a-top rise" style="--i:0">
+      <button class="a-brand" id="toHome" type="button" aria-label="Back to the blossoms">Iko</button>
+      <span class="pill" id="streakPill"></span>
+    </header>
+    <div class="a-views">
+      <section class="view on" data-view="today" aria-label="Today">
+        <p class="a-date rise" style="--i:1" id="todayDate"></p>
+        <h2 class="a-title rise" style="--i:2" id="todayTitle">Today</h2>
+        <div class="card bloom-card rise" style="--i:3">
+          <svg class="bloom" id="bloom" viewBox="-60 -60 120 120" aria-hidden="true"></svg>
+          <div class="bloom-copy"><b id="bloomCount"></b><span id="bloomLine"></span></div>
+        </div>
+        <div class="list-head rise" style="--i:4"><h3 id="listHead">Small things</h3><button class="link" id="editBtn" type="button">Edit</button></div>
+        <ul class="card tasks rise" style="--i:5" id="tasks"></ul>
+        <button class="add-row rise" style="--i:6" id="addBtn" type="button"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span id="addLabel">Add a small thing</span></button>
+        <p class="foot rise" style="--i:7" id="todayFoot"></p>
+      </section>
+      <section class="view" data-view="rhythm" aria-label="Rhythm">
+        <h2 class="a-title" id="rhythmTitle">Rhythm</h2>
+        <p class="a-sub" id="rhythmSub"></p>
+        <div class="r-week" id="rWeek"></div>
+        <div class="card" id="rhythm"></div>
+      </section>
+      <section class="view" data-view="season" aria-label="Season">
+        <h2 class="a-title" id="seasonTitle">Season</h2>
+        <p class="a-sub" id="seasonSub"></p>
+        <div class="stats" id="stats"></div>
+        <div class="card cal" id="cal"></div>
+        <div class="legend" id="legend"></div>
+      </section>
+    </div>
+    <nav class="tabbar rise" style="--i:4" role="tablist">
+      <button class="tab" role="tab" data-tab="today" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5"/></svg><span data-l="today">Today</span></button>
+      <button class="tab" role="tab" data-tab="rhythm" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg><span data-l="rhythm">Rhythm</span></button>
+      <button class="tab" role="tab" data-tab="season" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span data-l="season">Season</span></button>
+    </nav>
+    <div class="sheet-bg" id="sheetBg"></div>
+    <form class="sheet" id="sheet" autocomplete="off">
+      <div class="grab"></div>
+      <h3 id="sheetTitle">A small thing</h3>
+      <p class="tip" id="sheetTip">Make it so small you can't say no.</p>
+      <input id="newTitle" maxlength="48" placeholder="">
+      <p class="lbl" id="lblIcon">Icon</p>
+      <div class="picks" id="iconPick"></div>
+      <p class="lbl" id="lblRepeat">Repeat</p>
+      <div class="seg" id="repeatPick"></div>
+      <button type="submit" class="primary" id="addSubmit" disabled>Add</button>
+    </form>
+    <div class="toast" id="toast"></div>
+  </section>
+</div>
+
+<script>
+// ---------------------------------------------------------------- Iko app: small things, done daily, at a smiling pace
+// Habit design: keep each thing tiny, make progress visible (today's blossom opens petal by petal), celebrate every
+// check, and be kind about misses — a streak survives one missed day (a "grace day") and only ends after two in a row.
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const app = $('app'), screenEl = $('screen');
+  const svg = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+  const ICONS = {
+    footprints: '<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/>',
+    water: '<path d="M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z"/><path d="M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0"/>',
+    stretch: '<circle cx="12" cy="5" r="1"/><path d="m9 20 3-6 3 6"/><path d="m6 8 6 2 6-2"/><path d="M12 10v4"/>',
+    shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    sprout: '<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
+  };
+  const FLOWER = '<circle cx="12" cy="12" r="3"/><path d="M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5"/>';
+  const CHECK = '<path d="M20 6 9 17l-5-5"/>', X = '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>';
+  const T = {
+    en: { today: 'Today', rhythm: 'Rhythm', season: 'Season', small: 'Small things', edit: 'Edit', done: 'Done', add: 'Add a small thing',
+      of: (a, b) => `${a} of ${b}`, line0: 'Start with the smallest one.', lineN: (n) => `${n === 1 ? 'One more' : n + ' more'} and today's blossom opens.`,
+      lineAll: 'Full bloom. See you tomorrow.', foot: 'Small enough to do on a tired day. That is the point.',
+      streak: (n) => `<b>${n}</b><span class="dim">day bloom</span>`, rSub: "Small, repeated, smiling. Missing a day is fine; just don't miss two.",
+      days: (n) => n ? `${n}-day streak` : 'Ready to start', pct: (p) => `${p}% this month`, sSub: 'Every day you show up, a blossom opens.',
+      sDays: 'days in bloom', sDone: 'small things done', sBest: 'longest streak', bud: 'bud', half: 'opening', full: 'full bloom',
+      sheet: 'A small thing', tip: "Make it so small you can't say no.", ph: 'e.g. 10 squats after brushing teeth', icon: 'Icon', repeat: 'Repeat',
+      daily: 'Every day', weekdays: 'Weekdays', once: 'Just today', addBtn: 'Add', grace: 'Grace day used — your streak is safe.',
+      bloomed: "Today's blossom is open.", wk: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], locale: 'en-GB' },
+    ja: { today: '今日', rhythm: 'リズム', season: '季節', small: '小さなこと', edit: '編集', done: '完了', add: '小さなことを追加',
+      of: (a, b) => `${a} / ${b}`, line0: 'いちばん小さなことから。', lineN: (n) => `あと${n}つで今日の花がひらきます。`,
+      lineAll: '満開。また明日。', foot: '疲れた日でもできるくらい小さく。それがコツ。',
+      streak: (n) => `<b>${n}</b><span class="dim">日つづく花</span>`, rSub: '小さく、くりかえし、にこにこと。1日休んでも大丈夫。2日続けて休まなければ。',
+      days: (n) => n ? `${n}日連続` : 'ここから始めよう', pct: (p) => `今月 ${p}%`, sSub: '続けた日に、ひとつ花がひらきます。',
+      sDays: '花がひらいた日', sDone: 'できた小さなこと', sBest: '最長連続', bud: 'つぼみ', half: 'ほころび', full: '満開',
+      sheet: '小さなこと', tip: '断れないくらい小さくしよう。', ph: '例：歯みがきのあとにスクワット10回', icon: 'アイコン', repeat: 'くりかえし',
+      daily: '毎日', weekdays: '平日', once: '今日だけ', addBtn: '追加', grace: '猶予の1日を使いました。連続は続いています。',
+      bloomed: '今日の花がひらきました。', wk: ['月', '火', '水', '木', '金', '土', '日'], locale: 'ja-JP' },
+  };
+  const L = () => T[document.documentElement.lang === 'ja' ? 'ja' : 'en'];
+  const tt = (task) => (document.documentElement.lang === 'ja' && task.ja) ? task.ja : task.en;
+
+  // ---- dates & state
+  const pad = (n) => String(n).padStart(2, '0');
+  const key = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const TODAY = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
+  const STORE = 'iko.app.v2';
+  function seed() {
+    const tasks = [
+      { id: 'run', icon: 'footprints', repeat: 'daily', en: ['Niko niko run', '20 min, a pace you can smile at'], ja: ['にこにこラン', '笑顔でいられるペースで20分'] },
+      { id: 'water', icon: 'water', repeat: 'daily', en: ['A glass of water on waking', 'Before coffee'], ja: ['起きたらコップ1杯の水', 'コーヒーの前に'] },
+      { id: 'stretch', icon: 'stretch', repeat: 'daily', en: ['Stretch calves', '2 minutes'], ja: ['ふくらはぎのストレッチ', '2分'] },
+      { id: 'shoes', icon: 'shirt', repeat: 'weekdays', en: ["Lay out tomorrow's kit", 'Make the start easy'], ja: ['明日のウェアを用意', '始めやすくする'] },
+      { id: 'sleep', icon: 'moon', repeat: 'daily', en: ['Phone down by 11', 'Rest is training too'], ja: ['11時にスマホを置く', '休むのも練習'] },
+    ];
+    let r = 11; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    const log = {}, today = TODAY();
+    for (let i = 40; i >= 1; i--) {
+      const d = addDays(today, -i), skip = i === 12 || i === 13 || rnd() < 0.08;
+      log[key(d)] = skip ? [] : tasks.filter(t => scheduled(t, d) && rnd() < (t.id === 'run' ? 0.62 : 0.8)).map(t => t.id);
+    }
+    log[key(today)] = ['water'];
+    return { v: 1, tasks, log, seeded: key(today) };
+  }
+  function scheduled(t, d) {
+    if (t.repeat === 'weekdays') { const w = d.getDay(); return w >= 1 && w <= 5; }
+    if (t.repeat === 'once') return t.date === key(d);
+    return true;
+  }
+  let S;
+  try { S = JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
+  if (!S || !S.tasks) S = seed();
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} };
+  const doneOn = (d) => S.log[key(d)] || [];
+  const tasksOn = (d) => S.tasks.filter(t => scheduled(t, d));
+  function ratio(d) { const ts = tasksOn(d); if (!ts.length) return 0; const dn = doneOn(d); return ts.filter(t => dn.includes(t.id)).length / ts.length; }
+  // a streak survives one missed day; two in a row end it
+  function streak(hit, from = TODAY(), max = 400) {
+    let n = 0, miss = 0, grace = 0;
+    for (let i = 0; i < max; i++) {
+      const d = addDays(from, -i), h = hit(d);
+      if (h === null) continue;                          // not scheduled that day: neutral
+      if (h) { n++; miss = 0; }
+      else { if (i === 0) continue; miss++; if (miss >= 2) break; grace++; }
+    }
+    return { n, grace };
+  }
+  const dayStreak = () => streak(d => doneOn(d).length > 0);
+  const taskStreak = (t) => streak(d => scheduled(t, d) ? doneOn(d).includes(t.id) : null);
+
+  // ---- today
+  function petalPath() { return 'M0,-8 C9,-13 15,-30 9,-44 Q4,-47 0,-41 Q-4,-47 -9,-44 C-15,-30 -9,-13 0,-8 Z'; }
+  function renderBloom(popIndex = -1) {
+    const ts = tasksOn(TODAY()), dn = doneOn(TODAY()), N = Math.max(ts.length, 1);
+    const done = ts.filter(t => dn.includes(t.id)).length;
+    let h = '<defs><linearGradient id="pk" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e88aa6"/><stop offset="0.55" stop-color="#f6bfd0"/><stop offset="1" stop-color="#fde7ee"/></linearGradient></defs>';
+    for (let i = 0; i < N; i++) h += `<path class="pt${i < done ? ' on' : ''}${i === popIndex ? ' pop' : ''}" data-i="${i}" d="${petalPath()}" transform="rotate(${(360 / N) * i})"/>`;
+    h += '<circle r="7" fill="#fff" stroke="rgba(29,27,34,.06)"/>';
+    for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; h += `<circle cx="${(Math.cos(a) * 4.5).toFixed(2)}" cy="${(Math.sin(a) * 4.5).toFixed(2)}" r="1.3" fill="${done ? '#e0a33c' : '#d8d3dc'}"/>`; }
+    $('bloom').innerHTML = h; $('bloom').classList.toggle('full', done === ts.length && ts.length > 0);
+    const l = L(); $('bloomCount').textContent = l.of(done, ts.length);
+    $('bloomLine').textContent = done === 0 ? l.line0 : done >= ts.length ? l.lineAll : l.lineN(ts.length - done);
+  }
+  function renderToday() {
+    const l = L(), today = TODAY(), dn = doneOn(today);
+    $('todayDate').textContent = today.toLocaleDateString(l.locale, { weekday: 'long', day: 'numeric', month: 'long' });
+    $('todayTitle').textContent = l.today; $('listHead').textContent = l.small; $('addLabel').textContent = l.add; $('todayFoot').textContent = l.foot;
+    $('editBtn').textContent = $('tasks').classList.contains('editing') ? l.done : l.edit;
+    $('tasks').innerHTML = tasksOn(today).map(t => {
+      const [title, meta] = tt(t), done = dn.includes(t.id), st = taskStreak(t).n;
+      return `<li class="task${done ? ' done' : ''}" data-id="${t.id}">
+        <button class="check" type="button" aria-pressed="${done}" aria-label="${title}">${svg(CHECK)}</button>
+        <div class="t-main"><span class="t-title">${esc(title)}</span>${meta ? `<span class="t-meta">${svg(ICONS[t.icon] || ICONS.sprout)}${esc(meta)}</span>` : `<span class="t-meta">${svg(ICONS[t.icon] || ICONS.sprout)}</span>`}</div>
+        ${st > 1 ? `<span class="t-streak">${svg(FLOWER)}${st}</span>` : ''}
+        <button class="t-del" type="button" aria-label="Remove ${esc(title)}">${svg(X)}</button></li>`;
+    }).join('');
+    renderBloom();
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function toggle(id, btn) {
+    const k = key(TODAY()), arr = S.log[k] || (S.log[k] = []), i = arr.indexOf(id);
+    const before = dayStreak();
+    if (i >= 0) { arr.splice(i, 1); save(); renderToday(); renderTop(); return; }
+    arr.push(id); save();
+    const li = btn.closest('.task'); li.classList.add('done'); btn.setAttribute('aria-pressed', 'true');
+    if (navigator.vibrate) navigator.vibrate(10);
+    if (window.IkoHome) window.IkoHome.chime();
+    const ts = tasksOn(TODAY()), done = ts.filter(t => arr.includes(t.id)).length;
+    flyPetal(btn, done - 1, () => {
+      renderBloom(done - 1); renderTop();
+      if (done === ts.length) toast(L().bloomed); else if (before.n === 0 && dayStreak().grace > 0) toast(L().grace);
+      setTimeout(renderToday, 450);
+    });
+  }
+  function flyPetal(fromEl, idx, then) {
+    // a petal lifts off the check and drifts up into today's blossom
+    const host = screenEl.getBoundingClientRect(), a = fromEl.getBoundingClientRect();
+    const target = $('bloom').querySelector(`.pt[data-i="${idx}"]`);
+    if (!target || matchMedia('(prefers-reduced-motion: reduce)').matches) { then(); return; }
+    const b = target.getBoundingClientRect();
+    const x0 = a.left + a.width / 2 - host.left - 9, y0 = a.top + a.height / 2 - host.top - 9;
+    const x1 = b.left + b.width / 2 - host.left - 9, y1 = b.top + b.height / 2 - host.top - 9;
+    const el = document.createElement('div'); el.className = 'fly';
+    el.innerHTML = '<svg viewBox="-16 -48 32 44" width="18" height="18"><path d="' + petalPath() + '" fill="#f4a9c0"/></svg>';
+    screenEl.appendChild(el);
+    const mx = (x0 + x1) / 2 + 40, my = Math.min(y0, y1) - 30;
+    const an = el.animate([
+      { transform: `translate(${x0}px, ${y0}px) rotate(0deg) scale(.5)`, opacity: 0 },
+      { transform: `translate(${x0 + 6}px, ${y0 - 14}px) rotate(40deg) scale(1)`, opacity: 1, offset: 0.15 },
+      { transform: `translate(${mx}px, ${my}px) rotate(160deg) scale(1.1)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(${x1}px, ${y1}px) rotate(300deg) scale(.8)`, opacity: 0.2 },
+    ], { duration: 950, easing: 'cubic-bezier(.3,.5,.3,1)' });
+    an.onfinish = () => { el.remove(); then(); };
+  }
+  let toastT = 0;
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+
+  // ---- rhythm
+  function renderRhythm() {
+    const l = L(), today = TODAY();
+    $('rhythmTitle').textContent = l.rhythm; $('rhythmSub').textContent = l.rSub;
+    const days = [...Array(7)].map((_, i) => addDays(today, i - 6));
+    $('rWeek').innerHTML = days.map(d => `<span>${l.wk[(d.getDay() + 6) % 7]}</span>`).join('');
+    $('rhythm').innerHTML = S.tasks.filter(t => t.repeat !== 'once').map(t => {
+      const [title] = tt(t), st = taskStreak(t).n;
+      let sch = 0, hit = 0; for (let i = 0; i < 30; i++) { const d = addDays(today, -i); if (scheduled(t, d)) { sch++; if (doneOn(d).includes(t.id)) hit++; } }
+      const dots = days.map((d, i) => `<span class="dot${!scheduled(t, d) ? ' off' : doneOn(d).includes(t.id) ? ' done' : ''}${i === 6 ? ' today' : ''}"></span>`).join('');
+      return `<div class="r-row"><div class="r-name"><span class="r-ico">${svg(ICONS[t.icon] || ICONS.sprout)}</span>
+        <span class="r-txt"><b>${esc(title)}</b><span>${l.days(st)} · ${l.pct(sch ? Math.round(hit / sch * 100) : 0)}</span></span></div>
+        <div class="dots">${dots}</div></div>`;
+    }).join('');
+  }
+
+  // ---- season: a sakura calendar of the last five weeks
+  function blossom(r) {
+    const n = 5, on = Math.round(r * n); let h = '<svg viewBox="-27 -27 54 54" aria-hidden="true">';
+    if (r === 0) return h + '<circle r="4" fill="#ece8ef"/><path d="M0,-4 C3,-7 3,-11 0,-13 C-3,-11 -3,-7 0,-4Z" fill="#e3dde6"/></svg>';
+    for (let i = 0; i < n; i++) {
+      const s = i < on ? 1 : 0.55, fill = i < on ? (r === 1 ? '#f2a3bb' : '#f7c3d3') : '#efeaf1';
+      h += `<path d="M0,-3 C5,-6 8,-15 4,-21 Q2,-22.5 0,-19.5 Q-2,-22.5 -4,-21 C-8,-15 -5,-6 0,-3Z" fill="${fill}" transform="rotate(${72 * i}) scale(${s})"/>`;
+    }
+    return h + `<circle r="3" fill="${r === 1 ? '#e9a640' : '#f3dfb8'}"/></svg>`;
+  }
+  function renderSeason() {
+    const l = L(), today = TODAY();
+    $('seasonTitle').textContent = l.season; $('seasonSub').textContent = l.sSub;
+    // align the grid to Monday-start weeks ending this week
+    const end = addDays(today, 6 - (today.getDay() + 6) % 7), first = addDays(end, -34);
+    let bloomDays = 0, doneCount = 0, best = 0, run = 0, miss = 0;
+    let h = l.wk.map(w => `<span class="h">${w}</span>`).join('');
+    for (let i = 0; i < 35; i++) {
+      const d = addDays(first, i), future = d > today, r = future ? 0 : ratio(d), k = key(d), isT = k === key(today);
+      if (!future) { const c = doneOn(d).length; doneCount += c; if (c) { bloomDays++; run++; miss = 0; best = Math.max(best, run); } else if (!isT) { miss++; if (miss >= 2) run = 0; } }
+      h += `<span class="d${isT ? ' today' : ''}" style="${future ? 'opacity:.25' : ''}" title="${k}">${future ? '' : blossom(r)}<i>${d.getDate()}</i></span>`;
+    }
+    $('cal').innerHTML = h;
+    const past = Math.round((today - first) / 864e5) + 1;
+    $('stats').innerHTML = `<div class="card stat"><b>${bloomDays}<small>/${past}</small></b><span>${l.sDays}</span></div>
+      <div class="card stat"><b>${doneCount}</b><span>${l.sDone}</span></div><div class="card stat"><b>${best}</b><span>${l.sBest}</span></div>`;
+    $('legend').innerHTML = `<span>${blossom(0)}${l.bud}</span><span>${blossom(0.5)}${l.half}</span><span>${blossom(1)}${l.full}</span>`;
+  }
+
+  // ---- chrome: header pill, tabs, sheet
+  function renderTop() { $('streakPill').innerHTML = svg(FLOWER) + L().streak(dayStreak().n); }
+  function renderTabs() { const l = L(); for (const s of app.querySelectorAll('[data-l]')) s.textContent = l[s.dataset.l]; }
+  function render() { renderTop(); renderTabs(); renderToday(); renderRhythm(); renderSeason(); renderSheet(); }
+  for (const tab of app.querySelectorAll('.tab')) tab.addEventListener('click', () => {
+    for (const t of app.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t === tab));
+    for (const v of app.querySelectorAll('.view')) v.classList.toggle('on', v.dataset.view === tab.dataset.tab);
+    if (tab.dataset.tab === 'rhythm') renderRhythm(); if (tab.dataset.tab === 'season') renderSeason();
+  });
+  $('tasks').addEventListener('click', (e) => {
+    const li = e.target.closest('.task'); if (!li) return;
+    if (e.target.closest('.t-del')) { S.tasks = S.tasks.filter(t => t.id !== li.dataset.id); save(); render(); return; }
+    if (e.target.closest('.check')) toggle(li.dataset.id, e.target.closest('.check'));
+  });
+  $('editBtn').addEventListener('click', () => { $('tasks').classList.toggle('editing'); renderToday(); });
+  $('toHome').addEventListener('click', () => { if (window.IkoHome) window.IkoHome.back(); });
+  let pickIcon = 'sprout', pickRepeat = 'daily';
+  function renderSheet() {
+    const l = L(); $('sheetTitle').textContent = l.sheet; $('sheetTip').textContent = l.tip; $('newTitle').placeholder = l.ph;
+    $('lblIcon').textContent = l.icon; $('lblRepeat').textContent = l.repeat; $('addSubmit').textContent = l.addBtn;
+    $('iconPick').innerHTML = Object.keys(ICONS).map(k => `<button type="button" data-icon="${k}" aria-label="${k}" aria-pressed="${k === pickIcon}">${svg(ICONS[k])}</button>`).join('');
+    $('repeatPick').innerHTML = ['daily', 'weekdays', 'once'].map(k => `<button type="button" data-rep="${k}" aria-pressed="${k === pickRepeat}">${l[k]}</button>`).join('');
+  }
+  $('iconPick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { pickIcon = b.dataset.icon; renderSheet(); } });
+  $('repeatPick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { pickRepeat = b.dataset.rep; renderSheet(); } });
+  $('newTitle').addEventListener('input', () => { $('addSubmit').disabled = !$('newTitle').value.trim(); });
+  const openSheet = (o) => { app.classList.toggle('sheet-open', o); if (o) setTimeout(() => $('newTitle').focus(), 350); else $('newTitle').blur(); };
+  $('addBtn').addEventListener('click', () => openSheet(true));
+  $('sheetBg').addEventListener('click', () => openSheet(false));
+  $('sheet').addEventListener('submit', (e) => {
+    e.preventDefault(); const title = $('newTitle').value.trim(); if (!title) return;
+    S.tasks.push({ id: 't' + Date.now().toString(36), icon: pickIcon, repeat: pickRepeat, date: key(TODAY()), en: [title, ''], ja: [title, ''] });
+    save(); $('newTitle').value = ''; $('addSubmit').disabled = true; openSheet(false); render();
+  });
+  window.IkoApp = { show() { render(); }, render };
+  render();
+})();
+</script>
+<script type="module">
+import * as THREE from './three.module.min.js';
+
+// ---------------------------------------------------------------- live wind (Open-Meteo, falls back to values captured from it)
+const PLACES = [
+  { name: 'Ueno Park', ja: '上野公園', lat: 35.7148, lon: 139.7731, speed: 2.95, dir: 332, gust: 14.2 },
+  { name: 'Hakone Ekiden', ja: '箱根駅伝', lat: 35.2394, lon: 139.0936, speed: 1.89, dir: 302, gust: 4.3 },
+];
+let place = 0;
+const W = { speed: 0, gust: 1, vec: new THREE.Vector3(1, 0, 0) };
+function setPlace(i) {
+  const p = PLACES[i];
+  W.speed = p.speed; W.gust = Math.max(1, p.gust / Math.max(p.speed, 0.1));
+  const th = p.dir * Math.PI / 180;
+  W.vec.set(-Math.sin(th), 0, Math.cos(th));
+  if (Math.abs(W.vec.x) < 0.35) W.vec.x = Math.sign(W.vec.x || 1) * 0.35;
+  W.vec.normalize();
+  document.getElementById('windPlace').textContent = LANG === 'ja' ? p.ja : p.name;
+  document.getElementById('windVal').textContent = `${p.speed.toFixed(1)} m/s`;
+  document.getElementById('arrow').style.rotate = `${(p.dir + 180) % 360}deg`;
+  if (BONES.length) computeAxes();
+}
+async function liveWind() {
+  await Promise.all(PLACES.map(async (p) => {
+    try {
+      const u = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=ms`;
+      const c = (await (await fetch(u)).json()).current;
+      p.speed = c.wind_speed_10m; p.dir = c.wind_direction_10m; p.gust = c.wind_gusts_10m;
+    } catch (e) { /* keep captured values */ }
+  }));
+  setPlace(place);
+}
+document.getElementById('wind').addEventListener('click', () => { place = (place + 1) % PLACES.length; setPlace(place); });
+
+// ---------------------------------------------------------------- ambient sound: field recordings layered so it never quite repeats
+// beds (forest air, wind through trees, leaves) loop by crossfading between random points of each recording, their levels and
+// brightness follow the same gusts that move the branches; birds (uguisu, mejiro) and a passing bee arrive at random,
+// from random sides, at slightly different pitches; brushing the blossoms rustles them.
+const SPRITES = { uguisu: [[0, 1.4], [1.7, 2.4], [4.4, 2.7]],
+  mejiro: [[0, 3.14], [3.44, 3.29], [7.03, 2.04], [9.37, 2.54], [12.21, 1.39], [13.9, 2.39], [16.59, 2.49], [19.38, 1.09]] };
+const SND = { ctx: null, on: true, running: false, buf: {}, master: null, beds: {}, lastRustle: 0, loading: null };
+try { if (localStorage.getItem('iko.sound') === 'off') SND.on = false; } catch (e) {}
+const soundSrc = (n) => fetch(`sounds/${n}.mp3`).then(r => r.arrayBuffer());
+const rnd = (a, b) => a + Math.random() * (b - a);
+const ICON_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>';
+const ICON_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>';
+const soundBtn = document.getElementById('sound');
+function soundUI() {
+  const live = SND.on && SND.running;
+  document.getElementById('soundIcon').innerHTML = live ? ICON_ON : ICON_OFF;
+  soundBtn.classList.toggle('off', !live); soundBtn.setAttribute('aria-pressed', String(live));
+  soundBtn.setAttribute('aria-label', live ? 'Mute ambient sound' : 'Play ambient sound');
+}
+soundUI();
+window.__ikoSound = SND;   // handy for debugging in the console
+async function soundStart() {
+  if (!SND.ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    const ctx = SND.ctx = new AC();
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3; comp.connect(ctx.destination);
+    SND.master = ctx.createGain(); SND.master.gain.value = 0; SND.master.connect(comp);
+    SND.loading = Promise.all(['forest', 'wind', 'leaves', 'uguisu', 'mejiro', 'bee'].map(async n => {
+      try { SND.buf[n] = await new Promise((res, rej) => soundSrc(n).then(ab => ctx.decodeAudioData(ab, res, rej)).catch(rej)); } catch (e) { /* skip a layer */ }
+    }));
+  }
+  const ctx = SND.ctx; if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  SND.running = true; soundUI();
+  SND.master.gain.cancelScheduledValues(ctx.currentTime); SND.master.gain.setTargetAtTime(0.9, ctx.currentTime, 1.2);
+  await SND.loading;
+  if (!SND.beds.forest) startBeds();
+}
+function soundStop() {
+  if (!SND.ctx) return; SND.running = false; soundUI();
+  SND.master.gain.cancelScheduledValues(SND.ctx.currentTime); SND.master.gain.setTargetAtTime(0, SND.ctx.currentTime, 0.25);
+  setTimeout(() => { if (!SND.running && SND.ctx) SND.ctx.suspend(); }, 1200);
+}
+function makeBed(name, level, filterType, freq) {
+  // one looping layer: overlapping passages from random points in the recording, 3 s crossfades
+  const ctx = SND.ctx, b = SND.buf[name]; if (!b) return null;
+  const out = ctx.createGain(); out.gain.value = level;
+  const filt = ctx.createBiquadFilter(); filt.type = filterType; filt.frequency.value = freq; filt.Q.value = 0.5;
+  const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+  out.connect(filt); if (pan) { filt.connect(pan); pan.connect(SND.master); } else filt.connect(SND.master);
+  const bed = { out, filt, pan, level, timer: 0 };
+  const XF = 3;
+  const next = (t0) => {
+    if (!SND.ctx) return;
+    const len = Math.min(rnd(9, 22), b.duration - 0.5), off = rnd(0, Math.max(0, b.duration - len));
+    const src = ctx.createBufferSource(); src.buffer = b; src.playbackRate.value = rnd(0.96, 1.04);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + XF);
+    const end = t0 + len / src.playbackRate.value; g.gain.setValueAtTime(1, end - XF); g.gain.linearRampToValueAtTime(0, end);
+    src.connect(g); g.connect(out); src.start(t0, off); src.stop(end + 0.05);
+    const nt = end - XF;
+    bed.timer = setTimeout(() => next(nt), Math.max(0, (nt - ctx.currentTime - 1.5) * 1000));
+  };
+  next(ctx.currentTime + 0.05); return bed;
+}
+function startBeds() {
+  SND.beds.forest = makeBed('forest', 0.0, 'lowpass', 3000);
+  SND.beds.wind = makeBed('wind', 0.2, 'lowpass', 1400);
+  SND.beds.leaves = makeBed('leaves', 0.05, 'lowpass', 2500);
+  scheduleBird(rnd(2.5, 6)); scheduleBee(rnd(25, 50));
+}
+function playClip(name, seg, { gain = 0.3, pan = 0, rate = 1, lp = 12000, at = 0, panTo = null } = {}) {
+  const ctx = SND.ctx, b = SND.buf[name]; if (!b || !SND.running) return 0;
+  const [off, dur] = seg || [0, b.duration]; const t0 = ctx.currentTime + at + 0.02;
+  const src = ctx.createBufferSource(); src.buffer = b; src.playbackRate.value = rate;
+  const g = ctx.createGain(); g.gain.value = gain;
+  const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp;
+  src.connect(f); f.connect(g);
+  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.setValueAtTime(pan, t0);
+    if (panTo !== null) p.pan.linearRampToValueAtTime(panTo, t0 + dur / rate); g.connect(p); p.connect(SND.master); }
+  else g.connect(SND.master);
+  src.start(t0, off, dur); return dur / rate;
+}
+function scheduleBird(sec) {
+  clearTimeout(SND.birdT);
+  SND.birdT = setTimeout(() => {
+    if (SND.running) {
+      // Ueno is busier with birds; the Hakone hills are windier and quieter
+      const busy = place === 0 ? 1 : 0.6;
+      const uguisu = Math.random() < 0.3, name = uguisu ? 'uguisu' : 'mejiro', segs = SPRITES[name];
+      const near = Math.random(), pan = rnd(-0.75, 0.75);
+      const d = playClip(name, segs[Math.floor(Math.random() * segs.length)], { gain: (uguisu ? 0.1 : 0.07) * (0.45 + near * 0.8),
+        pan, rate: rnd(0.95, 1.05), lp: 3000 + near * 9000 });
+      // sometimes another bird answers from the other side
+      if (Math.random() < 0.35) playClip(name, segs[Math.floor(Math.random() * segs.length)],
+        { gain: (uguisu ? 0.06 : 0.04), pan: -pan * rnd(0.5, 1), rate: rnd(0.93, 1.07), lp: 3500, at: d + rnd(0.6, 2.5) });
+      scheduleBird(rnd(5, 17) / busy + (Math.random() < 0.2 ? rnd(10, 25) : 0));
+    } else scheduleBird(4);
+  }, sec * 1000);
+}
+function scheduleBee(sec) {
+  clearTimeout(SND.beeT);
+  SND.beeT = setTimeout(() => {
+    if (SND.running && Math.random() < 0.6) { const from = Math.random() < 0.5 ? -0.9 : 0.9;
+      playClip('bee', null, { gain: rnd(0.025, 0.05), pan: from, panTo: -from * rnd(0.3, 1), rate: rnd(0.9, 1.1), lp: rnd(2500, 6000) }); }
+    scheduleBee(rnd(40, 100));
+  }, sec * 1000);
+}
+let sndAcc = 0;
+function soundFrame(dt) {
+  // the beds breathe with the same gusting wind field that moves the branches
+  if (!SND.running || !SND.beds.forest) return; sndAcc += dt; if (sndAcc < 0.1) return; sndAcc = 0;
+  const ctx = SND.ctx, t = ctx.currentTime, g = Math.max(0, gust(time, 0) + 0.45) / 1.45;
+  const v = Math.min(W.speed, 6) / 6, hk = place === 1 ? 1.25 : 1;
+  const air = (0.35 + 0.65 * v) * (0.55 + 0.75 * g) * hk;
+  const drift = 0.75 + 0.25 * sn(time * 0.05, 3.3);           // slow, independent swells so nothing feels looped
+  const B = SND.beds;
+  if (B.wind) { B.wind.out.gain.setTargetAtTime(0.5 * air * drift, t, 0.6); B.wind.filt.frequency.setTargetAtTime(700 + 1500 * g * v + 400 * drift, t, 0.6);
+    if (B.wind.pan) B.wind.pan.pan.setTargetAtTime(0.35 * sn(time * 0.07, 1.1), t, 1); }
+  if (B.leaves) { B.leaves.out.gain.setTargetAtTime(0.03 + 0.25 * air * g, t, 0.35); B.leaves.filt.frequency.setTargetAtTime(1500 + 4000 * g, t, 0.4);
+    if (B.leaves.pan) B.leaves.pan.pan.setTargetAtTime(0.4 * sn(time * 0.11, 5.2), t, 1); }
+  // the forest bed carries a cricket-like trill: let it drift away for a while, then return, always in slow fades
+  if (!SND.fs) SND.fs = { on: false, until: t + rnd(8, 16), p: 0 };
+  const fs = SND.fs; if (t > fs.until) { fs.on = !fs.on; fs.until = t + (fs.on ? rnd(18, 35) : rnd(40, 80)); }
+  fs.p += ((fs.on ? 1 : 0) - fs.p) * (0.1 / (fs.on ? 16 : 12));
+  B.forest.out.gain.setTargetAtTime(0.16 * fs.p * fs.p * (0.85 + 0.15 * sn(time * 0.04, 7.7)) * (place === 0 ? 1 : 0.75), t, 2);
+}
+function soundRustle(x, speed) {
+  // a soft brush of leaves where the finger touched the blossoms
+  if (!SND.running || !SND.buf.leaves) return; const now = performance.now(); if (now - SND.lastRustle < 140) return; SND.lastRustle = now;
+  const b = SND.buf.leaves, len = rnd(0.35, 0.8), off = rnd(0, b.duration - len), ctx = SND.ctx, t0 = ctx.currentTime + 0.01;
+  const src = ctx.createBufferSource(); src.buffer = b; src.playbackRate.value = rnd(0.95, 1.15);
+  const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = rnd(2500, 4500); f.Q.value = 0.6;
+  const g = ctx.createGain(); const peak = 0.16 * Math.min(speed / 900, 1) + 0.04;
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(peak, t0 + 0.06); g.gain.exponentialRampToValueAtTime(0.001, t0 + len);
+  src.connect(f); f.connect(g);
+  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, (x / canvas.clientWidth) * 1.6 - 0.8)); g.connect(p); p.connect(SND.master); }
+  else g.connect(SND.master);
+  src.start(t0, off, len + 0.05);
+}
+function soundChime() {
+  // a small bell when a task is done: two soft sine partials on a pentatonic note
+  if (!SND.running) return; const ctx = SND.ctx, t0 = ctx.currentTime + 0.01;
+  const f0 = [659, 784, 880, 988, 1175][Math.floor(Math.random() * 5)];
+  for (const [mul, g0] of [[1, 0.05], [2.76, 0.012]]) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f0 * mul;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(g0, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + (mul > 1 ? 0.6 : 1.6));
+    o.connect(g); g.connect(SND.master); o.start(t0); o.stop(t0 + 1.7);
+  }
+}
+soundBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (SND.on && SND.running) { SND.on = false; soundStop(); } else { SND.on = true; soundStart(); }
+  try { localStorage.setItem('iko.sound', SND.on ? 'on' : 'off'); } catch (err) {}
+});
+// browsers only allow sound after a touch: the first touch anywhere starts it (unless it was muted)
+const firstTouch = () => { if (SND.on && !SND.running) soundStart(); };
+window.addEventListener('pointerup', firstTouch, { once: true });
+window.addEventListener('touchend', firstTouch, { once: true });
+document.addEventListener('visibilitychange', () => { if (!SND.ctx) return;
+  if (document.hidden) SND.ctx.suspend(); else if (SND.running) SND.ctx.resume(); });
+
+
+// ---------------------------------------------------------------- the sky behind the blossoms follows the hour and the season
+// keyframes (hour -> four gradient stops, top to bottom); try ?hour=6.5 to preview another time
+const SKY_KEYS = [
+  [0, ['#a9b6e2', '#bec6e8', '#d6d6ee', '#eddcea']], [5.5, ['#b0bde8', '#c6cdec', '#e2d8ec', '#f6e0e8']],
+  [7, ['#b4c8f2', '#cad7f4', '#e8dcec', '#fce4e8']], [9.5, ['#a3c6f4', '#bdd6f6', '#dbe4f7', '#f6e9f1']],
+  [13, ['#a1c9f6', '#bbd8f8', '#dae7f9', '#f7ebf2']], [16.5, ['#a8c4f2', '#c1d3f4', '#dfe1f5', '#f8e6ee']],
+  [18.3, ['#b1bdeb', '#cbcdec', '#efd8e3', '#fde3de']], [19.8, ['#a7b1e2', '#bfc0e6', '#dccce3', '#f2d8e4']],
+  [21.5, ['#a9b6e2', '#bec6e8', '#d6d6ee', '#eddcea']], [24, ['#a9b6e2', '#bec6e8', '#d6d6ee', '#eddcea']],
+];
+function applySky() {
+  // the sky follows the clock, always light: clear pale blue by day, rosier at dawn and dusk, a soft lavender at night
+  const q = new URLSearchParams(location.search), now = new Date();
+  const hr = q.has('hour') ? parseFloat(q.get('hour')) : now.getHours() + now.getMinutes() / 60;
+  let i = 0; while (i < SKY_KEYS.length - 2 && SKY_KEYS[i + 1][0] <= hr) i++;
+  const [h0, A] = SKY_KEYS[i], [h1, B] = SKY_KEYS[i + 1], t = Math.min(Math.max((hr - h0) / (h1 - h0), 0), 1), e = t * t * (3 - 2 * t);
+  const c = new THREE.Color(), d = new THREE.Color(), root = document.documentElement.style, lum = [], hex = [];
+  for (let k = 0; k < 4; k++) {
+    c.set(A[k]).lerp(d.set(B[k]), e); hex.push('#' + c.getHexString()); root.setProperty(`--sky${k}`, hex[k]);
+    lum.push(0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b);
+  }
+  const darkTop = lum[0] < 0.3, darkBottom = lum[3] < 0.35;
+  root.setProperty('--chip-ink', darkTop ? 'rgba(255,255,255,0.95)' : '#1d1b22');
+  root.setProperty('--chip-dim', darkTop ? 'rgba(255,255,255,0.65)' : 'rgba(29,27,34,0.5)');
+  root.setProperty('--hint-ink', darkBottom ? 'rgba(255,255,255,0.6)' : 'rgba(20,60,130,0.55)');
+  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = hex[0];
+}
+applySky(); setInterval(applySky, 60000);
+
+// ---------------------------------------------------------------- language chip
+const TEXT = { en: { tag: 'Run at a smiling pace.', hint: 'Brush the blossoms', cue: 'Swipe to begin', label: 'EN' },
+               ja: { tag: 'にこにこペースで走ろう', hint: '花をそっとなでてみて', cue: 'なぞってはじめる', label: '日本語' } };
+let LANG = 'en';
+try { if (localStorage.getItem('iko.lang') === 'ja') LANG = 'ja'; } catch (e) {}
+const langBtn = document.getElementById('lang'), langMenu = document.getElementById('langMenu');
+function setLang(l) {
+  LANG = l; const t = TEXT[l]; document.documentElement.lang = l;
+  document.getElementById('hint').textContent = t.hint; document.getElementById('cueText').textContent = t.cue;
+  document.getElementById('langLabel').textContent = t.label;
+  for (const b of langMenu.querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset.lang === l));
+  document.getElementById('windPlace').textContent = l === 'ja' ? PLACES[place].ja : PLACES[place].name;
+  try { localStorage.setItem('iko.lang', l); } catch (e) {}
+  if (window.IkoApp) window.IkoApp.render();
+}
+const openMenu = (o) => { langMenu.hidden = !o; langBtn.setAttribute('aria-expanded', String(o)); };
+langBtn.addEventListener('click', (e) => { e.stopPropagation(); openMenu(langMenu.hidden); });
+langMenu.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setLang(b.dataset.lang); openMenu(false); } });
+document.addEventListener('pointerdown', (e) => { if (!langMenu.hidden && !e.target.closest('#langMenu, #lang')) openMenu(false); });
+setLang(LANG);
+
+// ---------------------------------------------------------------- renderer, camera (matches the Blender camera), light
+const canvas = document.getElementById('sakura');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.08;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(39.5, 1, 0.1, 60);
+camera.position.set(0, 0.05, 5.2);
+scene.add(new THREE.HemisphereLight(0xfff3f7, 0xd9e3f6, 1.45));
+const sun = new THREE.DirectionalLight(0xfff0e0, 2.6); sun.position.set(-5.5, 5.8, 6); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -1.6, right: 1.6, top: 1.2, bottom: -2.2, near: 1, far: 20 });
+sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.01; scene.add(sun);
+const rim = new THREE.DirectionalLight(0xfff0f4, 1.1); rim.position.set(2.5, 6, -7); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xe6eeff, 0.5); fill.position.set(5, 0.5, 6); scene.add(fill);
+
+function resize() {
+  const r = canvas.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / r.height;
+  const halfH = 1.87, minHalfW = 0.9, d = camera.position.z;
+  const fovV = 2 * Math.atan(halfH / d), fovW = 2 * Math.atan(minHalfW / camera.aspect / d);
+  camera.fov = Math.max(fovV, fovW) * 180 / Math.PI;
+  camera.updateProjectionMatrix();
+  placeWord(); buildMask(); buildWord();
+}
+new ResizeObserver(resize).observe(canvas);
+
+// ---------------------------------------------------------------- materials
+const tl = new THREE.TextureLoader();
+const tex = (f, srgb = true) => { const t = tl.load(f); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+const barkMap = tex('tex_bark.jpg'); barkMap.wrapS = barkMap.wrapT = THREE.RepeatWrapping;
+const barkNor = tex('tex_bark_nor.jpg', false); barkNor.wrapS = barkNor.wrapT = THREE.RepeatWrapping;
+const petalMap = tex('tex_petal.png');
+const scanMat = (i) => { const m = tex(`tex_scan${i}.jpg`);
+  return new THREE.MeshStandardMaterial({ map: m, color: new THREE.Color(1.0, 0.79, 0.87), roughness: 0.62, side: THREE.DoubleSide,
+    emissive: new THREE.Color(1.0, 0.86, 0.91), emissiveMap: m, emissiveIntensity: 0.36 }); };
+const leafMat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.5, metalness: 0 });
+function leafGeometry() {
+  // elliptic, finely serrated blade (Blender local: length +X, width Y, normal Z), folded on the midrib; converted to three's Y-up
+  const nu = 22, nv = 9, pos = [], col = [], ix = [];
+  const base = new THREE.Color(0.55, 0.30, 0.22), mid = new THREE.Color(0.78, 0.36, 0.42), tip = new THREE.Color(0.88, 0.50, 0.58), vein = new THREE.Color(0.95, 0.70, 0.72);
+  for (let i = 0; i < nu; i++) { const u = i / (nu - 1);
+    let w = 0.21 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.85)), 0.9) * (1 - 0.25 * u);
+    w *= 1 + 0.05 * Math.pow(Math.abs(Math.sin(u * 60)), 3);
+    for (let j = 0; j < nv; j++) { const v = -1 + 2 * j / (nv - 1), y = v * w, z = 0.35 * Math.abs(y) - 0.12 * u * u;
+      pos.push(u, z, -y);
+      const c = (u < 0.5 ? base.clone().lerp(mid, u / 0.5) : mid.clone().lerp(tip, (u - 0.5) / 0.5));
+      if (Math.abs(v) < 0.15) c.lerp(vein, 0.5); else c.lerp(tip, Math.abs(v) * 0.25);
+      col.push(c.r, c.g, c.b); } }
+  for (let i = 0; i < nu - 1; i++) for (let j = 0; j < nv - 1; j++) { const a = i * nv + j; ix.push(a, a + nv, a + 1, a + nv, a + nv + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
+}
+const MAT = {
+  scan0: scanMat(0), scan1: scanMat(1), scan2: scanMat(2), scan3: scanMat(3),
+  petal: new THREE.MeshStandardMaterial({ map: petalMap, side: THREE.DoubleSide, roughness: 0.6, color: 0xfff2f5,
+    emissive: 0xffffff, emissiveMap: petalMap, emissiveIntensity: 0.2 }),
+  bark: new THREE.MeshStandardMaterial({ map: barkMap, normalMap: barkNor, normalScale: new THREE.Vector2(1.3, 1.3), color: 0xd9ccc6, roughness: 0.82 }),
+};
+
+// ---------------------------------------------------------------- helpers
+const lerp = (a, b, t) => a + (b - a) * t;
+const sn = (t, p) => (Math.sin(t + p) * 0.5 + Math.sin(t * 2.31 + p * 1.7) * 0.3 + Math.sin(t * 4.13 + p * 2.9) * 0.2);
+function interpPath(path, seg, s) {
+  let i = 1; while (i < seg.length - 1 && seg[i] < s) i++;
+  const t = Math.min(Math.max((s - seg[i - 1]) / Math.max(seg[i] - seg[i - 1], 1e-6), 0), 1);
+  return new THREE.Vector3().fromArray(path[i - 1]).lerp(new THREE.Vector3().fromArray(path[i]), t);
+}
+function binGeometry(e, buf) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf, e.pos, e.n * 3), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf, e.nor, e.n * 3), 3, true));
+  g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(buf, e.uv, e.n * 2), 2, true));
+  const Arr = e.index32 ? Uint32Array : Uint16Array;
+  const total = e.groups.reduce((a, gr) => a + gr[2], 0), idx = new Arr(total), mats = [];
+  let start = 0;
+  for (const [name, off, count] of e.groups) { idx.set(new Arr(buf, off, count), start); g.addGroup(start, count, mats.length); mats.push(MAT[name]); start += count; }
+  g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere();
+  return { geo: g, mats };
+}
+function tubeGeometry(points, radii, segs, sides, skin) {
+  const pos = [], nor = [], uv = [], ix = [], si = [], sw = [];
+  const n = points.length; const rRef = radii.reduce((a, b) => a + b, 0) / n;
+  let prevX = null;
+  for (let i = 0; i < n; i++) {
+    const p = points[i], t = new THREE.Vector3().subVectors(points[Math.min(i + 1, n - 1)], points[Math.max(i - 1, 0)]).normalize();
+    let x = prevX ? prevX.clone().addScaledVector(t, -prevX.dot(t)) : new THREE.Vector3().crossVectors(t, new THREE.Vector3(0, 0, 1));
+    if (x.lengthSq() < 1e-8) x = new THREE.Vector3().crossVectors(t, new THREE.Vector3(1, 0, 0));
+    x.normalize(); const y = new THREE.Vector3().crossVectors(t, x); prevX = x;
+    for (let j = 0; j <= sides; j++) {
+      const a = j / sides * Math.PI * 2;
+      const r = radii[i] * (1 + 0.05 * Math.cos(2 * a + i * 0.3) + 0.04 * Math.sin(5 * a + segs[i] * 31) + 0.03 * Math.sin(3 * a + segs[i] * 57));
+      const dn = x.clone().multiplyScalar(Math.cos(a)).addScaledVector(y, Math.sin(a));
+      pos.push(p.x + dn.x * r, p.y + dn.y * r, p.z + dn.z * r); nor.push(dn.x, dn.y, dn.z);
+      uv.push(0.6 * j / sides, segs[i] * 0.6 / (2 * Math.PI * rRef));
+      if (skin) { const [a0, a1, w0, w1] = skin(i); si.push(a0, a1, 0, 0); sw.push(w0, w1, 0, 0); }
+    }
+  }
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < sides; j++) { const a = i * (sides + 1) + j, b = a + sides + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  if (skin) { g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); }
+  g.setIndex(ix); g.computeBoundingSphere(); return g;
+}
+function densify(path, radii, seg, factor) {
+  const P = [], R = [], S = [];
+  for (let i = 0; i < path.length - 1; i++) for (let k = 0; k < factor; k++) {
+    const t = k / factor, a = new THREE.Vector3().fromArray(path[i]), b = new THREE.Vector3().fromArray(path[i + 1]);
+    P.push(a.lerp(b, t)); R.push(lerp(radii[i], radii[i + 1], t)); S.push(lerp(seg[i], seg[i + 1], t));
+  }
+  P.push(new THREE.Vector3().fromArray(path[path.length - 1])); R.push(radii[radii.length - 1]); S.push(seg[seg.length - 1]);
+  return [P, R, S];
+}
+
+// ---------------------------------------------------------------- a slender twig in front of the word (the lock-screen depth effect):
+// it reaches in from the right edge and crosses the lower part of the letters, so "Iko" sits behind the blossoms
+const TWIG = [[1.08, 0.05, 0.22], [0.86, 0.14, 0.26], [0.64, 0.22, 0.29], [0.45, 0.28, 0.31], [0.28, 0.32, 0.32], [0.135, 0.348, 0.32]];
+const WORD_AT = new THREE.Vector3(0.05, 0.37, 0.31);     // where the twig passes the word: the baseline sits a little below this
+function addFrontTwig(S) {
+  const curve = new THREE.CatmullRomCurve3(TWIG.map(p => new THREE.Vector3(...p)), false, 'centripetal');
+  const n = 60, path = [], seg = [], radii = []; let acc = 0, prev = null;
+  for (let i = 0; i < n; i++) { const p = curve.getPoint(i / (n - 1)); if (prev) acc += p.distanceTo(prev); prev = p;
+    path.push(p.toArray()); seg.push(acc); radii.push(lerp(0.014, 0.0048, Math.pow(i / (n - 1), 0.8))); }
+  const li = S.limbs.length, K = 4;
+  S.limbs.push({ path, seg, radii, L: acc, K, parent: null, parent_s: 0, depth: 1 });
+  for (let k = 0; k < K; k++) S.bones.push({ name: `L${li}_b${k}`, r: lerp(0.016, 0.006, k / (K - 1)), f: 0.8 + 0.25 * k, sail: k ? 2 : 1 });
+  const scanT = S.attachments.find(a => a.kind !== 'leaf'), leafT = S.attachments.find(a => a.kind === 'leaf');
+  const place = (tpl, frac, rot, sc, off = [0, 0, 0]) => {
+    const p = new THREE.Vector3(), q = new THREE.Quaternion(), sv = new THREE.Vector3();
+    new THREE.Matrix4().fromArray(tpl.matrix).decompose(p, q, sv);
+    q.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)));
+    const at = curve.getPoint(frac).add(new THREE.Vector3(...off));
+    S.attachments.push({ ...tpl, limb: li, s: acc * frac, matrix: new THREE.Matrix4().compose(at, q, sv.multiplyScalar(sc)).toArray() });
+  };
+  place(scanT, 0.99, [0.3, 0.6, 2.5], 0.5);
+  place(scanT, 0.66, [-0.3, 2.2, 0.2], 0.48, [0, -0.01, 0.01]);
+  place(leafT, 0.34, [0.5, 0.2, 0.6], 0.6);
+  place(scanT, 0.22, [0.6, -1.2, 0.4], 0.62, [0, 0.01, -0.02]);
+  place(leafT, 0.5, [-0.6, 1.1, 2.4], 0.48);
+  place(leafT, 0.74, [0.7, -0.4, -0.3], 0.4);
+  place(leafT, 0.93, [-0.2, 0.9, 1.6], 0.36);
+  place(leafT, 0.14, [0.3, -0.8, 2.9], 0.5);
+  place(leafT, 0.84, [-0.4, 2.6, -0.5], 0.42);
+}
+const mark = document.getElementById('mark');
+function placeWord() {
+  // pin the word's baseline to the twig, wherever the screen's shape puts it
+  const s = toScreen(WORD_AT), r = canvas.getBoundingClientRect();
+  mark.style.top = `${Math.round(s.y - word.offsetHeight * 0.64)}px`;
+}
+
+// ---------------------------------------------------------------- build the branch from the Blender export
+const rig = new THREE.Group(); scene.add(rig);
+const BONES = [], CLUSTERS = [];
+function computeAxes() {
+  for (const b of BONES) {
+    const t = b.tail.clone().sub(b.head).normalize();
+    let A = new THREE.Vector3().crossVectors(t, W.vec); if (A.lengthSq() < 1e-6) A.set(0, 0, 1);
+    b.A = A.normalize(); b.B = new THREE.Vector3().crossVectors(t, b.A).normalize();
+  }
+}
+async function build() {
+  const [S, IDX, BIN] = await Promise.all([fetch('sakura_scene.json').then(r => r.json()), fetch('scan_lite.json').then(r => r.json()),
+                                           fetch('scan_lite.bin').then(r => r.arrayBuffer())]);
+  addFrontTwig(S);
+  const scan = binGeometry(IDX.scan_lite, BIN); const LEAF_GEO = leafGeometry();
+  const phys = {}; for (const b of S.bones) phys[b.name] = b;
+  const limbBones = [];
+  S.limbs.forEach((L, li) => {
+    const chain = [];
+    for (let k = 0; k < L.K; k++) {
+      const head = interpPath(L.path, L.seg, L.L * k / L.K), tail = interpPath(L.path, L.seg, L.L * (k + 1) / L.K);
+      const bone = new THREE.Bone(); bone.name = `L${li}_b${k}`;
+      const parent = k > 0 ? chain[k - 1] : (L.parent !== null ? limbBones[L.parent][Math.min(Math.floor(L.parent_s / S.limbs[L.parent].L * S.limbs[L.parent].K), S.limbs[L.parent].K - 1)] : null);
+      if (parent) { bone.position.copy(head).sub(parent.userData.head); parent.add(bone); } else { bone.position.copy(head); rig.add(bone); }
+      bone.userData.head = head;
+      const ph = phys[bone.name] || { f: 1, sail: 1, r: 0.02 };
+      const rec = { bone, limb: li, k, head, tail, f: ph.f, sail: ph.sail + 0.6, r: ph.r, th: [0, 0], om: [0, 0], ext: [0, 0], phase: head.x * 1.7 + head.y * 0.9 };
+      bone.userData.rec = rec; BONES.push(rec); chain.push(bone);
+    }
+    limbBones.push(chain);
+  });
+  rig.updateMatrixWorld(true);
+  const skeleton = new THREE.Skeleton(BONES.map(b => b.bone));
+  const boneIndex = new Map(BONES.map((b, i) => [b.bone, i]));
+  S.limbs.forEach((L, li) => {
+    const [pts, rad, seg] = densify(L.path, L.radii, L.seg, 3);
+    const skin = (i) => {
+      const f = seg[i] / L.L * L.K - 0.5, k0 = Math.floor(f), w1 = f - k0;
+      return [boneIndex.get(limbBones[li][Math.min(Math.max(k0, 0), L.K - 1)]), boneIndex.get(limbBones[li][Math.min(Math.max(k0 + 1, 0), L.K - 1)]), 1 - w1, w1];
+    };
+    const m = new THREE.SkinnedMesh(tubeGeometry(pts, rad, seg, L.depth === 0 ? 20 : 12, skin), MAT.bark);
+    m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true;
+    rig.add(m); m.bind(skeleton, new THREE.Matrix4());
+  });
+  const M = new THREE.Matrix4();
+  for (const a of S.attachments) {
+    const L = S.limbs[a.limb]; const bone = limbBones[a.limb][Math.min(Math.floor(a.s / L.L * L.K), L.K - 1)];
+    const inv = new THREE.Matrix4().makeTranslation(-bone.userData.head.x, -bone.userData.head.y, -bone.userData.head.z);
+    const obj = a.kind === 'leaf' ? new THREE.Mesh(LEAF_GEO, leafMat) : new THREE.Mesh(scan.geo, scan.mats);
+    obj.castShadow = true; obj.receiveShadow = true;
+    obj.applyMatrix4(inv.clone().multiply(M.fromArray(a.matrix)));
+    bone.add(obj);
+    CLUSTERS.push({ obj, base: obj.quaternion.clone(), ph: Math.random() * 50, rec: bone.userData.rec, leaf: a.kind === 'leaf' });
+  }
+  computeAxes();
+  document.getElementById('loading').hidden = true;
+  initPetals();
+  cueOpen(2200);
+}
+
+// ---------------------------------------------------------------- wind: damped springs forced by a coherent gusting field
+const GAIN = 0.0006, qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0;
+const gust = (t, x) => Math.max(-0.45, sn((t - x * W.vec.x / 3) * 0.22 * 6.283, 0.7));
+function stepPhysics(dt) {
+  time += dt; const red = REDUCED ? 0.4 : 1;
+  for (const b of BONES) {
+    const w = 2 * Math.PI * b.f, zeta = 0.12 + 0.02 * (b.sail - 1);
+    const v = Math.min(W.speed, 6) * red * (1 + Math.min(W.gust - 1, 2) * 0.35 * gust(time, b.head.x));
+    const turb = sn(time * 1.7 + b.phase, b.k) * 0.35 + sn(time * 2.7 + b.phase * 2, 3.1) * 0.15;
+    const taper = Math.pow(0.012 / Math.max(b.r, 0.006), 0.7);
+    const target = Math.min(GAIN * b.sail * taper * v * v * (1 + 0.6 * turb), 0.07);
+    const cross = 0.3 * GAIN * b.sail * taper * v * v * sn(time * 1.7 + b.phase * 3, 11.0);
+    const kExt = b.grab ? 3.0 : 1.0;
+    b.om[0] += (w * w * kExt * (target + b.ext[0] - b.th[0]) - 2 * zeta * w * b.om[0]) * dt;
+    b.om[1] += (w * w * kExt * (cross + b.ext[1] - b.th[1]) - 2 * zeta * w * b.om[1]) * dt;
+    b.th[0] += b.om[0] * dt; b.th[1] += b.om[1] * dt;
+  }
+}
+function applyPose() {
+  for (const b of BONES) { qa.setFromAxisAngle(b.A, b.th[0]); qb.setFromAxisAngle(b.B, b.th[1]); b.bone.quaternion.copy(qa).multiply(qb); }
+  const v = W.speed * (REDUCED ? 0.4 : 1);
+  for (const c of CLUSTERS) {
+    const g = 1 + (W.gust - 1) * 0.5 * gust(time, c.rec.head.x);
+    const kick = Math.min(Math.abs(c.rec.om[0]) + Math.abs(c.rec.om[1]), 3) * 0.04;
+    const a = Math.min(0.003 * v + 0.0008 * v * v, 0.06) * (1 + 0.4 * (g - 1)) + kick * 0.6;
+    qa.setFromEuler(new THREE.Euler(a * sn(time * 3.1, c.ph), a * 0.5 * sn(time * 3.7, c.ph + 3), a * sn(time * 2.6, c.ph + 7)));
+    if (c.leaf) qa.setFromEuler(new THREE.Euler(a * 2.2 * sn(time * 4.2, c.ph), a * sn(time * 3.3, c.ph + 2), a * 1.6 * sn(time * 3.7, c.ph + 5)));
+    c.obj.quaternion.copy(c.base).multiply(qa);
+  }
+}
+
+// ---------------------------------------------------------------- the word as a surface: a glyph mask petals can land on
+const word = document.getElementById('word'), WORD_TEXT = 'Iko';
+let mask = null, maskW = 0, maskH = 0, maskScale = 1;
+function buildMask() {
+  const r = canvas.getBoundingClientRect(), wr = word.getBoundingClientRect();
+  if (!r.width || !wr.width) return;
+  maskScale = 0.5; maskW = Math.ceil(r.width * maskScale); maskH = Math.ceil(r.height * maskScale);
+  const c = document.createElement('canvas'); c.width = maskW; c.height = maskH;
+  const x = c.getContext('2d', { willReadFrequently: true }); const cs = getComputedStyle(word);
+  x.scale(maskScale, maskScale); x.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.letterSpacing = cs.letterSpacing;
+  const m = x.measureText(WORD_TEXT);
+  const cx = wr.left - r.left + wr.width / 2 + parseFloat(cs.paddingLeft) / 2;
+  const base = wr.top - r.top + (wr.height + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  x.fillStyle = '#000'; x.fillText(WORD_TEXT, cx, base);
+  mask = x.getImageData(0, 0, maskW, maskH).data;
+}
+document.fonts.ready.then(() => requestAnimationFrame(() => { buildMask(); buildWord(); }));
+const solid = (sx, sy) => { if (!mask || BLOB.spread) return false; const X = Math.round(sx * maskScale), Y = Math.round(sy * maskScale);
+  return X >= 0 && Y >= 0 && X < maskW && Y < maskH && mask[(Y * maskW + X) * 4 + 3] > 100; };
+
+// ---------------------------------------------------------------- falling petals
+const MAXP = 300; let petals; const P = [];
+function petalGeometry() {
+  const nu = 9, nv = 7, L = 0.1, Wd = 0.11, pos = [], uv = [], ix = [];
+  for (let i = 0; i < nu; i++) { const u = i / (nu - 1);
+    const w = Wd / 2 * Math.pow(Math.sin(Math.PI * Math.min(Math.pow(u, 0.8), 1)), 0.55) * (1 - 0.1 * u) + 0.002;
+    for (let j = 0; j < nv; j++) { const v = -1 + 2 * j / (nv - 1);
+      const x = L * u * (1 - 0.07 * Math.exp(-((v / 0.18) ** 2)) * u ** 10);
+      pos.push(x - L * 0.45, v * w, 0.3 * Wd * v * v * u + 0.01 * u * u); uv.push(u, (v + 1) / 2); } }
+  for (let i = 0; i < nu - 1; i++) for (let j = 0; j < nv - 1; j++) { const a = i * nv + j; ix.push(a, a + nv, a + 1, a + nv, a + nv + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g;
+}
+const viewHalf = (z = 0) => { const h = Math.tan(camera.fov * Math.PI / 360) * (camera.position.z - z); return { h, w: h * camera.aspect }; };
+function spawn(p, from) {
+  const { h, w } = viewHalf();
+  if (from) p.pos.copy(from); else p.pos.set((Math.random() * 2 - 1) * w * 1.3 - W.vec.x * 0.5, h + 0.15 + Math.random() * 0.5, Math.random() * 0.9 - 0.35);
+  p.vel.set(0, -0.05, 0); p.q.setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6));
+  // every petal falls its own way: some flutter and glide side to side, some tumble end over end
+  p.mode = Math.random() < 0.32 ? 1 : 0;                       // 1 = tumbler, 0 = glider
+  p.fall = p.mode ? 0.13 + Math.random() * 0.08 : 0.07 + Math.random() * 0.08;   // terminal fall speed
+  p.drag = 0.7 + Math.random() * 1.1;                          // how quickly air bleeds off its momentum
+  p.swayA = p.mode ? 0.02 + Math.random() * 0.04 : 0.06 + Math.random() * 0.1;   // pendulum swing
+  p.swayF = 1.1 + Math.random() * 1.6; p.rock = 0.35 + Math.random() * 0.5;
+  if (p.mode) p.spin0.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(2.5 + Math.random() * 3.5);
+  else p.spin0.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(0.7);
+  p.spin.copy(p.spin0); p.fresh = 0; p.tint = 0;
+  p.grow = from ? 0 : 1;                                        // petals born on a branch unfold into view
+  p.lands = Math.random() < 0.4; p.stay = 5 + Math.random() * 7;  // only some settle on the letters, and not for long
+  p.ph = Math.random() * 20; p.s = 0.75 + Math.random() * 0.4; p.alive = true; p.rest = 0; p.ground = false;
+}
+function initPetals() {
+  petals = new THREE.InstancedMesh(petalGeometry(), MAT.petal, MAXP); petals.frustumCulled = false; petals.castShadow = true; scene.add(petals);
+  for (let i = 0; i < MAXP; i++) { P.push({ pos: new THREE.Vector3(), vel: new THREE.Vector3(), q: new THREE.Quaternion(), spin: new THREE.Vector3(), spin0: new THREE.Vector3(), alive: false, rest: 0 }); petals.setColorAt(i, new THREE.Color(1, 1, 1)); }
+  const { h, w } = viewHalf();
+  for (let i = 0; i < 40; i++) { spawn(P[i]); P[i].pos.y = -h + Math.pow(Math.random(), 1.6) * 2 * h; P[i].pos.x = (Math.random() * 2 - 1) * w; P[i].pos.z = Math.random() * 0.8 - 0.2; }
+}
+const _m = new THREE.Matrix4(), _s = new THREE.Vector3(), _e = new THREE.Quaternion(), _v = new THREE.Vector3(), _w = new THREE.Vector3();
+let spawnAcc = 0, shedAcc = 0, onWord = 0;
+const _c = new THREE.Color(), BLUE = new THREE.Color(1.15, 1.12, 1.2);
+// a flat-topped stroke (the top of the I, the k's stem, the crown of the o): petals don't perch on slopes
+const flatTop = (x, y) => { let yy = y; while (yy > y - 30 && solid(x, yy - 1)) yy--; return solid(x - 4, yy + 2) && solid(x + 4, yy + 2) && !solid(x - 4, yy - 3) && !solid(x + 4, yy - 3); };
+function toScreen(v3) { _v.copy(v3).project(camera); const r = canvas.getBoundingClientRect(); return { x: (_v.x + 1) / 2 * r.width, y: (1 - _v.y) / 2 * r.height }; }
+function worldPerPx(depth) { const r = canvas.getBoundingClientRect(); return 2 * Math.tan(camera.fov * Math.PI / 360) * depth / r.height; }
+function stepPetals(dt) {
+  if (!petals) return;
+  const { h, w } = viewHalf(); const v = W.speed * (REDUCED ? 0.4 : 1);
+  spawnAcc += dt * (0.7 + 0.12 * v) * (REDUCED ? 0.4 : 1);
+  while (spawnAcc > 1) { spawnAcc -= 1; const p = P.find(p => !p.alive); if (p) spawn(p); }
+  shedAcc += dt * (1.6 + 0.4 * v) * (REDUCED ? 0.4 : 1);
+  while (shedAcc > 1 && CLUSTERS.length) { shedAcc -= 1; const p = P.find(p => !p.alive); const c = CLUSTERS[Math.floor(Math.random() * CLUSTERS.length)];
+    if (p && !c.leaf) { spawn(p, c.obj.getWorldPosition(_cp).add(new THREE.Vector3((Math.random() - .5) * .22, Math.random() * .12, -0.03 - Math.random() * 0.05))); p.vel.set(W.vec.x * .05, -.01, 0); } }
+  let n = 0; onWord = 0; for (const p of P) if (p.alive && p.rest > 0 && !p.ground) onWord++;
+  for (const p of P) {
+    if (!p.alive) continue;
+    if (p.grow < 1) { p.grow = Math.min(1, p.grow + dt / 0.9); p.vel.multiplyScalar(1 - dt * 1.5 * (1 - p.grow)); }
+    const g = 1 + (W.gust - 1) * 0.5 * gust(time, p.pos.x);
+    if (p.rest > 0) {
+      // settled on a letter: tremble in the wind, and a strong gust can lift it off
+      p.rest += dt;
+      p.q.multiply(_e.setFromEuler(new THREE.Euler(0, 0, 0.6 * dt * sn(time * 4, p.ph) * v * 0.1)));
+      if (g > 1.9 && Math.random() < dt * 0.25) { p.rest = 0; p.vel.set(W.vec.x * 0.25, 0.08, 0); }
+      else if (p.ground && p.rest > 14 && Math.random() < dt * 0.15) { p.alive = false; continue; }
+      else if (!p.ground && (p.rest > p.stay || !mask)) { p.rest = 0; p.lands = false; p.vel.set((Math.random() - 0.5) * 0.08, -0.02, 0); }  // slips off
+    } else {
+      if (p.fresh > 0) p.fresh -= dt;
+      _w.copy(W.vec).multiplyScalar(v * 0.15 * g);
+      const ang = time * p.swayF + p.ph, sw = Math.sin(ang);
+      // targets the air pulls the petal toward: drift with the wind + its own pendulum swing,
+      // gliders sink fastest mid-swing and almost hang at the ends of each arc
+      const tx = _w.x + p.swayA * sw + 0.035 * sn(time * 1.3, p.ph);
+      const tz = _w.z * 0.3 + 0.04 * sn(time * 1.1, p.ph + 4);
+      const ty = p.mode ? -p.fall + 0.025 * sn(time * 0.9, p.ph) : -p.fall * (0.45 + 1.1 * sw * sw) + 0.015 * sn(time * 0.7, p.ph);
+      const kd = Math.min(dt * p.drag, 1);
+      p.vel.x += (tx - p.vel.x) * kd; p.vel.z += (tz - p.vel.z) * kd;
+      p.vel.y += (ty - p.vel.y) * Math.min(dt * p.drag * (p.fresh > 0 ? 0.9 : 1.4), 1);
+      const sp = p.vel.length(); if (sp > 0.55) p.vel.multiplyScalar(0.55 / sp);
+      const prev = toScreen(p.pos);
+      p.pos.addScaledVector(p.vel, dt);
+      // tumble or glide: spin relaxes back to the petal's own rate; gliders rock with their swing
+      p.spin.lerp(p.spin0, Math.min(dt * 0.9, 1));
+      p.q.multiply(_e.setFromEuler(new THREE.Euler(p.spin.x * dt, p.spin.y * dt, p.spin.z * dt)));
+      if (!p.mode) p.q.multiply(_e.setFromEuler(new THREE.Euler(0.4 * p.rock * Math.cos(ang) * p.swayF * dt, 0, p.rock * Math.cos(ang) * p.swayF * dt)));
+      // landing: moving down into the glyph from above -> settle on its top edge, lying almost flat
+      if (p.vel.y < 0 && p.pos.z > -0.3 && p.pos.z < 0.5) {
+        const s = toScreen(p.pos);
+        if (p.lands && onWord < 5 && solid(s.x, s.y) && !solid(prev.x, prev.y) && flatTop(s.x, s.y)) {
+          let yy = s.y; while (yy > s.y - 30 && solid(s.x, yy - 1)) yy--;
+          const k = worldPerPx(camera.position.z - p.pos.z); p.pos.y += (s.y - yy - 2) * k;
+          p.vel.set(0, 0, 0); p.rest = 0.001;
+          p.q.setFromEuler(new THREE.Euler(-Math.PI / 2 + (Math.random() - 0.5) * 0.7, (Math.random() - 0.5) * 0.5, Math.random() * 6.28));
+        }
+      }
+      const floor = camera.position.y - viewHalf(p.pos.z).h + 0.02 + p.ph * 0.004;
+      if (p.pos.y < floor && p.pos.z > -0.6 && Math.abs(p.pos.x) < viewHalf(p.pos.z).w) {
+        p.pos.y = floor; p.vel.set(0, 0, 0); p.rest = 0.001; p.ground = true;
+        p.q.setFromEuler(new THREE.Euler(-Math.PI / 2 + (Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.6, Math.random() * 6.28));
+      }
+      if (p.pos.y < -h - 0.6 || Math.abs(p.pos.x) > w * 1.7 + 0.5) { p.alive = false; continue; }
+    }
+    const gr = p.grow < 1 ? p.grow * p.grow * (3 - 2 * p.grow) : 1;
+    _s.setScalar(p.s * (0.15 + 0.85 * gr)); _m.compose(p.pos, p.q, _s);
+    if (p.tint > 0) p.tint = Math.max(0, p.tint - dt * 0.55);
+    _c.setRGB(1, 1, 1).lerp(BLUE, p.tint * p.tint); petals.setColorAt(n, _c);
+    petals.setMatrixAt(n++, _m);
+  }
+  petals.count = n; petals.instanceMatrix.needsUpdate = true; if (petals.instanceColor) petals.instanceColor.needsUpdate = true;
+}
+function shedFrom(rec, energy) {
+  const cl = CLUSTERS.filter(c => c.rec === rec && !c.leaf); const n = Math.min(Math.floor(energy * 7), 12);
+  for (let i = 0; i < n && cl.length; i++) {
+    const p = P.find(p => !p.alive); if (!p) break;
+    const c = cl[Math.floor(Math.random() * cl.length)]; spawn(p, c.obj.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3((Math.random() - .5) * .2, Math.random() * .14, -0.03 - Math.random() * 0.05)));
+    p.vel.set((Math.random() - 0.5) * 0.14 + W.vec.x * 0.06, 0.02 + Math.random() * 0.05, (Math.random() - 0.3) * 0.06); p.fresh = 1;
+  }
+}
+
+
+// ---------------------------------------------------------------- the word as something soft: press it and it gives like jelly, then
+// settles; sweep through it and it unravels where the finger passes, each fleck lifting off as a petal, then the rest follows
+const WZ = 0.02;                                       // the word sits just behind the twig that crosses it
+const BLOB = { mesh: null, tex: null, eTex: null, e: null, eb: null, cov: null, covSum: 1, EX: 72, EY: 36, GX: 24, GY: 12,
+  dx: null, dy: null, vx: null, vy: null, base: null, box: null, k: 1, finger: null, idle: 0, spread: null, done: false, made: 0,
+  fade: 1, reform: false };
+let inApp = false, renderPaused = false;
+const blobMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, toneMapped: false,
+  uniforms: { uMap: { value: null }, uErode: { value: null }, uFade: { value: 1 } },
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D uMap, uErode; uniform float uFade; varying vec2 vUv;
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
+    void main() {
+      vec4 t = texture2D(uMap, vUv);
+      float e = texture2D(uErode, vec2(vUv.x, 1.0 - vUv.y)).r;
+      float n = noise(vUv * vec2(40.0, 20.0)) * 0.6 + noise(vUv * vec2(96.0, 48.0)) * 0.4;   // petal-sized flecks
+      float d = e * 1.3 - n * 0.55;
+      float keep = 1.0 - smoothstep(0.26, 0.36, d);
+      float rim = smoothstep(0.1, 0.28, d) * keep;            // the edge about to lift off blushes sakura pink
+      vec3 col = mix(t.rgb, vec3(1.0, 0.78, 0.86), rim * 0.9);
+      gl_FragColor = vec4(col, t.a * keep * uFade);
+      #include <colorspace_fragment>
+    }`,
+});
+function buildWord() {
+  const r = canvas.getBoundingClientRect(), wr = word.getBoundingClientRect(); if (!r.width || !wr.width) return;
+  const pad = 40, dpr = Math.min(window.devicePixelRatio || 1, 2.5), W0 = wr.width + pad * 2, H0 = wr.height + pad * 2;
+  const cs = getComputedStyle(word), font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const setup = (ctx, sx, sy) => {
+    ctx.setTransform(sx, 0, 0, sy, 0, 0); ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.letterSpacing = cs.letterSpacing;
+    const m = ctx.measureText(WORD_TEXT);
+    return { cx: pad + wr.width / 2 + parseFloat(cs.paddingLeft) / 2, base: pad + (wr.height + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2, asc: m.actualBoundingBoxAscent };
+  };
+  const draw = (ctx, sx, sy) => { const g = setup(ctx, sx, sy); ctx.fillStyle = '#fff'; ctx.fillText(WORD_TEXT, g.cx, g.base); };
+  const c = document.createElement('canvas'); c.width = Math.ceil(W0 * dpr); c.height = Math.ceil(H0 * dpr);
+  {
+    const ctx = c.getContext('2d'), g = setup(ctx, dpr, dpr), top = g.base - g.asc;
+    const layer = (fn) => { const l = document.createElement('canvas'); l.width = c.width; l.height = c.height; const lx = l.getContext('2d'); setup(lx, dpr, dpr); fn(lx); return l; };
+    const edge = (dy, color) => layer((lx) => {          // a thin sliver along one side of every stroke
+      lx.fillStyle = color; lx.fillText(WORD_TEXT, g.cx, g.base);
+      lx.globalCompositeOperation = 'destination-out'; lx.fillStyle = '#000'; lx.fillText(WORD_TEXT, g.cx, g.base + dy);
+    });
+    // soft halo so the glass reads against a pale sky
+    // (drawn outside the letters only, so it never greys the glass itself)
+    const halo = layer((lx) => {
+      lx.shadowColor = 'rgba(70, 105, 185, 0.2)'; lx.shadowBlur = 28 * dpr; lx.shadowOffsetY = 8 * dpr;
+      lx.fillStyle = '#fff'; lx.fillText(WORD_TEXT, g.cx, g.base);
+      lx.shadowColor = 'transparent'; lx.globalCompositeOperation = 'destination-out'; lx.fillText(WORD_TEXT, g.cx, g.base);
+    });
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(halo, 0, 0); ctx.restore();
+    // frosted body: brighter at the top, clearer toward the bottom
+    const body = ctx.createLinearGradient(0, top, 0, g.base);
+    body.addColorStop(0, 'rgba(255, 255, 255, 0.9)'); body.addColorStop(0.5, 'rgba(255, 255, 255, 0.72)'); body.addColorStop(1, 'rgba(255, 255, 255, 0.6)');
+    ctx.fillStyle = body; ctx.fillText(WORD_TEXT, g.cx, g.base);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(edge(2.2, 'rgba(255, 255, 255, 0.95)'), 0, 0);        // light catching the upper edges
+    ctx.drawImage(edge(-1.8, 'rgba(110, 140, 210, 0.3)'), 0, 0);       // a faint cool underside
+    setup(ctx, dpr, dpr); ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'; ctx.strokeText(WORD_TEXT, g.cx, g.base);
+  }
+  // how much letter each erosion cell holds, so petals are only born from the letters themselves
+  const cc = document.createElement('canvas'); cc.width = BLOB.EX; cc.height = BLOB.EY; const cx2 = cc.getContext('2d', { willReadFrequently: true });
+  draw(cx2, BLOB.EX / W0, BLOB.EY / H0);
+  const px = cx2.getImageData(0, 0, BLOB.EX, BLOB.EY).data; BLOB.cov = new Float32Array(BLOB.EX * BLOB.EY); BLOB.covSum = 0;
+  for (let i = 0; i < BLOB.cov.length; i++) { BLOB.cov[i] = px[i * 4 + 3] / 255; BLOB.covSum += BLOB.cov[i]; }
+  if (!BLOB.e) { BLOB.e = new Float32Array(BLOB.EX * BLOB.EY); BLOB.eb = new Uint8Array(BLOB.EX * BLOB.EY); }
+  if (!BLOB.dx) { const n = (BLOB.GX + 1) * (BLOB.GY + 1); BLOB.dx = new Float32Array(n); BLOB.dy = new Float32Array(n); BLOB.vx = new Float32Array(n); BLOB.vy = new Float32Array(n); }
+  if (BLOB.tex) BLOB.tex.dispose();
+  BLOB.tex = new THREE.CanvasTexture(c); BLOB.tex.colorSpace = THREE.SRGBColorSpace; BLOB.tex.anisotropy = 4;
+  if (!BLOB.eTex) { BLOB.eTex = new THREE.DataTexture(BLOB.eb, BLOB.EX, BLOB.EY, THREE.RedFormat, THREE.UnsignedByteType);
+    BLOB.eTex.magFilter = BLOB.eTex.minFilter = THREE.LinearFilter; BLOB.eTex.flipY = false; BLOB.eTex.needsUpdate = true; }
+  blobMat.uniforms.uMap.value = BLOB.tex; blobMat.uniforms.uErode.value = BLOB.eTex;
+  // a finely divided plane at the word's depth, sized so it lands exactly where the layout put the word
+  BLOB.k = worldPerPx(camera.position.z - WZ);
+  const geo = new THREE.PlaneGeometry(W0 * BLOB.k, H0 * BLOB.k, 72, 36);
+  const nd = new THREE.Vector3((wr.left - r.left + wr.width / 2) / r.width * 2 - 1, -((wr.top - r.top + wr.height / 2) / r.height) * 2 + 1, 0.5)
+    .unproject(camera).sub(camera.position).normalize();
+  const ctr = camera.position.clone().addScaledVector(nd, (WZ - camera.position.z) / nd.z);
+  if (BLOB.mesh) { scene.remove(BLOB.mesh); BLOB.mesh.geometry.dispose(); }
+  BLOB.mesh = new THREE.Mesh(geo, blobMat); BLOB.mesh.position.copy(ctr); BLOB.mesh.renderOrder = 1; BLOB.mesh.frustumCulled = false; scene.add(BLOB.mesh);
+  BLOB.base = Float32Array.from(geo.attributes.position.array);
+  BLOB.box = { x: wr.left - r.left - pad, y: wr.top - r.top - pad, w: W0, h: H0 };
+  // the letter's text box (for hit tests) without the soft shadow margin
+  BLOB.hit = { x: wr.left - r.left - 10, y: wr.top - r.top + wr.height * 0.1, w: wr.width + 20, h: wr.height * 0.85 };
+}
+const inWord = (x, y) => !BLOB.done && !inApp && BLOB.hit && x > BLOB.hit.x && x < BLOB.hit.x + BLOB.hit.w && y > BLOB.hit.y && y < BLOB.hit.y + BLOB.hit.h;
+function blobFinger(x, y, vx, vy) {
+  if (!BLOB.box || BLOB.done) return;
+  const b = BLOB.box, lx = x - b.x, ly = y - b.y;
+  if (lx < -30 || ly < -30 || lx > b.w + 30 || ly > b.h + 30) { BLOB.finger = null; return; }
+  BLOB.finger = { x: lx, y: ly, vx, vy, t: performance.now() };
+  // track how far a moving finger has travelled across the letters in this stroke
+  const h = BLOB.hit, sp = Math.hypot(vx, vy);
+  if (sp > 180 && h && y > h.y - 20 && y < h.y + h.h + 20) {
+    const S = BLOB.stroke || (BLOB.stroke = { min: x, max: x });
+    S.min = Math.min(S.min, x); S.max = Math.max(S.max, x);
+    if (!BLOB.spread && S.max - Math.max(S.min, h.x) > 0 && Math.min(S.max, h.x + h.w) - Math.max(S.min, h.x) > h.w * 0.78) {
+      BLOB.dir = [Math.sign(vx) || 1, 0]; BLOB.from = [lx, ly]; startUnravel();
+    }
+  }
+}
+function goneFraction() { let g = 0; for (let n = 0; n < BLOB.e.length; n++) if (BLOB.e[n] >= 0.5) g += BLOB.cov[n]; return g / BLOB.covSum; }
+function blobRelease() {
+  // lifting the finger after a real start on the word lets the rest go too
+  if (BLOB.box && !BLOB.spread && !BLOB.done && BLOB.e && goneFraction() > 0.3) startUnravel();
+  BLOB.stroke = null; BLOB.finger = null;
+}
+function cellWorld(i, j) {
+  // world position of erosion cell (i, j), following the jelly's current shape
+  const b = BLOB.box, u = (i + 0.5) / BLOB.EX, v = (j + 0.5) / BLOB.EY, [ox, oy] = dispAt(u, v);
+  return new THREE.Vector3((u - 0.5) * b.w * BLOB.k + ox * BLOB.k, (0.5 - v) * b.h * BLOB.k - oy * BLOB.k, 0).add(BLOB.mesh.position);
+}
+function dispAt(u, v) {
+  const G = BLOB.GX, H = BLOB.GY, fx = Math.min(Math.max(u, 0), 1) * G, fy = Math.min(Math.max(v, 0), 1) * H;
+  const i = Math.min(Math.floor(fx), G - 1), j = Math.min(Math.floor(fy), H - 1), tx = fx - i, ty = fy - j, W = G + 1;
+  const a = j * W + i, bb = a + 1, c = a + W, d = c + 1;
+  return [ (BLOB.dx[a] * (1 - tx) + BLOB.dx[bb] * tx) * (1 - ty) + (BLOB.dx[c] * (1 - tx) + BLOB.dx[d] * tx) * ty,
+           (BLOB.dy[a] * (1 - tx) + BLOB.dy[bb] * tx) * (1 - ty) + (BLOB.dy[c] * (1 - tx) + BLOB.dy[d] * tx) * ty ];
+}
+function birthPetal(i, j, dirx, diry, chance) {
+  if (BLOB.cov[j * BLOB.EX + i] < 0.25 || Math.random() > chance || BLOB.made > 30) return;
+  const p = P.find(p => !p.alive); if (!p) return; BLOB.made++;
+  spawn(p, cellWorld(i, j).add(new THREE.Vector3(0, 0, 0.02 + Math.random() * 0.04)));
+  p.grow = 0.25; p.tint = 1; p.lands = false; p.fresh = 1.4;
+  const m = 0.03 + Math.random() * 0.07;
+  p.vel.set(dirx * m + (Math.random() - 0.5) * 0.03, -diry * m * 0.5 + 0.02 + Math.random() * 0.03, (Math.random() - 0.3) * 0.04);
+}
+function stepBlob(dt) {
+  if (!BLOB.mesh) return;
+  const G = BLOB.GX, H = BLOB.GY, W = G + 1, b = BLOB.box, f = BLOB.finger, now = performance.now();
+  if (f && now - f.t > 60) { f.vx *= 0.8; f.vy *= 0.8; }   // a finger held still keeps pressing, but stops sweeping
+  // jelly: each node springs home, smoothed with its neighbours; a finger pushes the nodes near it aside and along
+  const K = 95, C = 2 * 0.7 * Math.sqrt(K), L = 70, R = 90, sp = f ? Math.hypot(f.vx, f.vy) : 0;
+  for (let j = 0; j <= H; j++) for (let i = 0; i <= G; i++) {
+    const n = j * W + i, X = i / G * b.w, Y = j / H * b.h;
+    let ax = -K * BLOB.dx[n] - C * BLOB.vx[n], ay = -K * BLOB.dy[n] - C * BLOB.vy[n];
+    let cxs = 0, cys = 0, cn = 0;
+    if (i > 0) { cxs += BLOB.dx[n - 1]; cys += BLOB.dy[n - 1]; cn++; } if (i < G) { cxs += BLOB.dx[n + 1]; cys += BLOB.dy[n + 1]; cn++; }
+    if (j > 0) { cxs += BLOB.dx[n - W]; cys += BLOB.dy[n - W]; cn++; } if (j < H) { cxs += BLOB.dx[n + W]; cys += BLOB.dy[n + W]; cn++; }
+    ax += L * (cxs / cn - BLOB.dx[n]); ay += L * (cys / cn - BLOB.dy[n]);
+    if (f && !BLOB.spread) {
+      const px = X + BLOB.dx[n] - f.x, py = Y + BLOB.dy[n] - f.y, d = Math.hypot(px, py);
+      if (d < R) { const w = (1 - d / R) ** 2, inv = 1 / Math.max(d, 6);
+        ax += (px * inv * 240 + Math.max(-900, Math.min(900, f.vx)) * 0.1) * w;
+        ay += (py * inv * 240 + Math.max(-900, Math.min(900, f.vy)) * 0.1) * w; }
+    }
+    BLOB.vx[n] += ax * dt; BLOB.vy[n] += ay * dt;
+    BLOB.dx[n] += BLOB.vx[n] * dt; BLOB.dy[n] += BLOB.vy[n] * dt;
+    const m = Math.hypot(BLOB.dx[n], BLOB.dy[n]); if (m > 6) { BLOB.dx[n] *= 6 / m; BLOB.dy[n] *= 6 / m; }
+  }
+  const pos = BLOB.mesh.geometry.attributes.position, A = pos.array, base = BLOB.base, k = BLOB.k, NX = 73, NY = 37;
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const n = j * NX + i, [ox, oy] = dispAt(i / (NX - 1), j / (NY - 1));
+    A[n * 3] = base[n * 3] + ox * k; A[n * 3 + 1] = base[n * 3 + 1] - oy * k;
+  }
+  pos.needsUpdate = true;
+  // unravelling: a quick sweep (not a gentle press) frays the letters where the finger passes
+  const E = BLOB.e, EX = BLOB.EX, EY = BLOB.EY, cw = b.w / EX, ch = b.h / EY; let changed = false;
+  const bump = (i, j, amt, dirx, diry, chance) => { const n = j * EX + i, before = E[n]; E[n] = Math.min(1.2, E[n] + amt); changed = true;
+    if (before < 0.5 && E[n] >= 0.5) birthPetal(i, j, dirx, diry, chance); };
+  if (f && !BLOB.spread && sp > 200) {
+    const rate = Math.min((sp - 200) / 320, 1.5) * 30 * dt, rr = 30, dirx = f.vx / sp, diry = f.vy / sp;
+    const i0 = Math.max(0, Math.floor((f.x - rr) / cw)), i1 = Math.min(EX - 1, Math.ceil((f.x + rr) / cw));
+    const j0 = Math.max(0, Math.floor((f.y - rr) / ch)), j1 = Math.min(EY - 1, Math.ceil((f.y + rr) / ch));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const d = Math.hypot((i + 0.5) * cw - f.x, (j + 0.5) * ch - f.y); if (d < rr) bump(i, j, rate * (1 - d / rr), dirx, diry, 0.06);
+    }
+    BLOB.dir = [dirx, diry]; BLOB.from = [f.x, f.y]; BLOB.idle = 0;
+    // once enough of the word has gone, the rest follows on its own
+    if (goneFraction() > 0.34) startUnravel();
+  }
+  if (BLOB.spread) {
+    const S = BLOB.spread; S.r += dt * 200;
+    for (let j = 0; j < EY; j++) for (let i = 0; i < EX; i++) {
+      const n = j * EX + i; if (E[n] >= 1.2) continue;
+      const d = Math.hypot((i + 0.5) * cw - S.x, (j + 0.5) * ch - S.y), front = S.r - d;
+      if (front > 0) bump(i, j, Math.min(front / 30, 1) * dt * 2.2, BLOB.dir[0], BLOB.dir[1], 0.045);
+    }
+    if (S.r > Math.hypot(b.w, b.h) + 60 && !S.end) { S.end = true; BLOB.done = true; setTimeout(enterApp, 250); }
+  } else if (!f) {
+    BLOB.idle += dt;
+    if (BLOB.idle > 1.6 || BLOB.reform) for (let n = 0; n < E.length; n++) if (E[n] > 0) { E[n] = Math.max(0, E[n] - dt * (BLOB.reform ? 0.7 : 0.3)); changed = true; }
+    if (BLOB.reform && !changed) BLOB.reform = false;
+  }
+  if (changed) { for (let n = 0; n < E.length; n++) BLOB.eb[n] = Math.min(255, E[n] * 212); BLOB.eTex.needsUpdate = true; }
+}
+window.__ikoWord = { BLOB, blobFinger, stepBlob };   // for debugging in the console
+const cueEl = document.getElementById('cue'); let cueT = 0;
+function cueOpen(delay) {
+  clearTimeout(cueT);
+  cueT = setTimeout(() => { if (inApp || BLOB.done) return; cueEl.classList.add('open'); cueT = setTimeout(() => cueEl.classList.add('settled'), 900); }, delay);
+}
+function cueClose() { clearTimeout(cueT); cueEl.classList.remove('open', 'settled'); }
+function startUnravel() {
+  if (BLOB.spread) return;
+  BLOB.spread = { x: BLOB.from[0], y: BLOB.from[1], r: 20 }; cueClose();
+  document.getElementById('screen').classList.add('leaving');
+  if (navigator.vibrate) navigator.vibrate(12);
+  soundRustle(BLOB.box.x + BLOB.box.w / 2, 600);
+}
+function enterApp() {
+  inApp = true; const scr = document.getElementById('screen'); scr.classList.add('in-app');
+  const app = document.getElementById('app'); app.inert = false; app.setAttribute('aria-hidden', 'false');
+  if (window.IkoApp) window.IkoApp.show();
+  if (SND.master && SND.running) SND.master.gain.setTargetAtTime(0.4, SND.ctx.currentTime, 1.5);
+  setTimeout(() => { if (inApp) renderPaused = true; }, 1700);
+}
+window.IkoHome = {
+  back() {
+    inApp = false; renderPaused = false; last = performance.now();
+    const scr = document.getElementById('screen'); scr.classList.remove('in-app', 'leaving');
+    const app = document.getElementById('app'); app.inert = true; app.setAttribute('aria-hidden', 'true');
+    // the word gathers itself back out of the air
+    BLOB.spread = null; BLOB.done = false; BLOB.made = 0; BLOB.reform = true; BLOB.e.fill(1); BLOB.idle = 0; cueClose(); cueOpen(1800);
+    requestAnimationFrame(buildMask);
+    if (SND.master && SND.running) SND.master.gain.setTargetAtTime(0.9, SND.ctx.currentTime, 1.5);
+  },
+  chime() { soundChime(); },
+};
+
+// ---------------------------------------------------------------- touch: flick the branch, swipe through the word and the petals
+const pointer = { down: false, x: 0, y: 0, vx: 0, vy: 0, t: 0, grab: null };
+const hint = document.getElementById('hint');
+function nearestBone(x, y) {
+  let best = null, bd = 44;
+  for (const b of BONES) {
+    const a = toScreen(b.bone.getWorldPosition(new THREE.Vector3())), c = toScreen(b.bone.localToWorld(b.tail.clone().sub(b.head)));
+    const dx = c.x - a.x, dy = c.y - a.y, L2 = dx * dx + dy * dy || 1;
+    const t = Math.min(Math.max(((x - a.x) * dx + (y - a.y) * dy) / L2, 0), 1);
+    const d = Math.hypot(a.x + dx * t - x, a.y + dy * t - y);
+    if (d < bd) { bd = d; best = { rec: b, t }; }
+  }
+  return best;
+}
+canvas.addEventListener('pointerdown', (e) => {
+  const r = canvas.getBoundingClientRect(); pointer.down = true; pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top;
+  pointer.sx = pointer.x; pointer.sy = pointer.y; pointer.t = performance.now(); pointer.vx = pointer.vy = 0;
+  canvas.setPointerCapture(e.pointerId);
+  pointer.blob = inWord(pointer.x, pointer.y);
+  const nb = pointer.blob ? null : nearestBone(pointer.x, pointer.y);
+  if (nb) {
+    const chain = BONES.filter(b => b.limb === nb.rec.limb && b.k <= nb.rec.k);
+    pointer.grab = { chain, grabPt: nb.rec.bone.localToWorld(nb.rec.tail.clone().sub(nb.rec.head).multiplyScalar(nb.t)) };
+    pointer.grab.depth = camera.position.z - pointer.grab.grabPt.z; chain.forEach(b => b.grab = true);
+  }
+  if (!hint.classList.contains('gone')) hint.classList.add('gone');
+});
+canvas.addEventListener('pointermove', (e) => {
+  const r = canvas.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top;
+  const now = performance.now(), dt = Math.max((now - pointer.t) / 1000, 1 / 240);
+  pointer.vx = lerp(pointer.vx, (x - pointer.x) / dt, 0.5); pointer.vy = lerp(pointer.vy, (y - pointer.y) / dt, 0.5);
+  pointer.x = x; pointer.y = y; pointer.t = now;
+  if (pointer.down && !pointer.grab) blobFinger(x, y, pointer.vx, pointer.vy);
+  if (pointer.down && pointer.grab) dragBranch();
+  if (pointer.down || e.pointerType === 'mouse') stir(x, y, pointer.vx, pointer.vy, pointer.down ? 1 : 0.35);
+  if (pointer.down) brush(x, y, pointer.vx, pointer.vy, dt);
+});
+function dragBranch() {
+  const g = pointer.grab, k = worldPerPx(g.depth);
+  const disp = new THREE.Vector3((pointer.x - pointer.sx) * k, -(pointer.y - pointer.sy) * k, 0).multiplyScalar(0.5); if (disp.length() > 0.1) disp.setLength(0.1);
+  const n = g.chain.length;
+  g.chain.forEach((b, i) => {
+    const lever = g.grabPt.clone().sub(b.head); lever.z = 0;
+    const axis = new THREE.Vector3().crossVectors(lever, disp), L = Math.max(lever.length(), 0.08);
+    const ang = Math.min(disp.length() / L, 0.5) * (1.2 / n) * (0.3 + 0.7 * (i + 1) / n);
+    if (axis.lengthSq() < 1e-10) { b.ext[0] = b.ext[1] = 0; return; }
+    axis.normalize(); b.ext[0] = axis.dot(b.A) * ang; b.ext[1] = axis.dot(b.B) * ang;
+  });
+}
+function release() {
+  if (pointer.grab) {
+    const g = pointer.grab, k = worldPerPx(g.depth), vel = new THREE.Vector3(pointer.vx * k, -pointer.vy * k, 0);
+    let energy = 0;
+    g.chain.forEach((b, i) => {
+      const lever = g.grabPt.clone().sub(b.head); lever.z = 0; const L = Math.max(lever.length(), 0.08);
+      const axis = new THREE.Vector3().crossVectors(lever, vel); const w = Math.min(vel.length() / L, 1.2) * (0.3 / g.chain.length) * (0.3 + 0.7 * (i + 1) / g.chain.length);
+      if (axis.lengthSq() > 1e-10) { axis.normalize(); b.om[0] += axis.dot(b.A) * w; b.om[1] += axis.dot(b.B) * w; }
+      energy += Math.abs(b.ext[0]) + Math.abs(b.ext[1]) + w * 0.3; b.ext[0] = b.ext[1] = 0; b.grab = false;
+    });
+    g.chain.forEach(b => shedFrom(b, energy / g.chain.length * 0.8));
+    if (navigator.vibrate) navigator.vibrate(8);
+    pointer.grab = null;
+  }
+  if (pointer.blob || BLOB.finger || BLOB.stroke) blobRelease(); pointer.blob = false;
+  pointer.down = false;
+}
+canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
+function brush(x, y, vx, vy, dt) {
+  // a rustle: a finger through the blossoms loosens a petal or two; they drift off along the stroke,
+  // the air soon takes their momentum and they settle into their own fall
+  const speed = Math.hypot(vx, vy); if (speed < 90) return; const now = performance.now();
+  const dx = vx / speed, dy = -vy / speed, push = Math.min(speed / 700, 1.3);
+  for (const c of CLUSTERS) {
+    if (c.leaf) continue;
+    const s = toScreen(c.obj.getWorldPosition(_cp)); const d = Math.hypot(s.x - x, s.y - y); if (d > 60 || now - (c.lastBrush || 0) < 350) continue;
+    c.lastBrush = now; soundRustle(x, speed);
+    const n = Math.random() < 0.55 ? 1 : (speed > 900 && Math.random() < 0.5 ? 2 : 0);
+    for (let i = 0; i < n; i++) {
+      const p = P.find(p => !p.alive); if (!p) break;
+      spawn(p, _cp.clone().add(new THREE.Vector3((Math.random() - .5) * .2, Math.random() * .14, -0.03 - Math.random() * 0.05)));
+      const a = (Math.random() - 0.5) * 1.6, ca = Math.cos(a), sa = Math.sin(a);   // up to ~45 deg off the stroke
+      const m = (0.06 + Math.random() * 0.16) * push;
+      p.vel.set((dx * ca - dy * sa) * m, (dx * sa + dy * ca) * m * 0.6 + 0.02 + Math.random() * 0.05, (Math.random() - .4) * .05);
+      p.drag *= 0.8 + Math.random() * 0.5;
+      p.spin.addScaledVector(new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5), 2 + Math.random() * 3);
+      p.fresh = 1.0 + Math.random() * 0.6;
+    }
+    c.rec.om[0] += (Math.random() - 0.5) * 0.05; c.rec.om[1] += (Math.random() - 0.5) * 0.05;
+  }
+}
+const _cp = new THREE.Vector3();
+function stir(x, y, vx, vy, strength) {
+  // a finger through floating petals nudges them aside in its wake, it doesn't fling them
+  if (!petals) return; const R = 70;
+  for (const p of P) {
+    if (!p.alive || p.fresh > 0) continue;
+    const s = toScreen(p.pos), d = Math.hypot(s.x - x, s.y - y); if (d > R) continue;
+    const f = (1 - d / R) ** 2 * strength, k = worldPerPx(camera.position.z - p.pos.z);
+    if (p.rest > 0) { p.rest = 0; p.ground = false; p.vel.set(0, 0.06 + Math.random() * 0.05, 0); }
+    p.vel.x += vx * k * f * 0.035; p.vel.y += -vy * k * f * 0.025 + 0.01 * f;
+    const sp = p.vel.length(); if (sp > 0.4) p.vel.multiplyScalar(0.4 / sp);
+    p.spin.x += (Math.random() - 0.5) * 3 * f; p.spin.z += (Math.random() - 0.5) * 3 * f;
+  }
+}
+
+// ---------------------------------------------------------------- loop
+let last = performance.now(), acc = 0;
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  soundFrame(dt);
+  if (renderPaused) { requestAnimationFrame(frame); return; }
+  if (BONES.length) { acc += dt; const h = 1 / 120; while (acc >= h) { stepPhysics(h); acc -= h; } applyPose(); stepPetals(dt); }
+  stepBlob(dt);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+setPlace(0); resize(); liveWind();
+build().catch(err => { document.getElementById('loading').textContent = 'The sakura could not load: ' + err.message; });
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
