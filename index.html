@@ -800,15 +800,20 @@ async function soundStart() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     const ctx = SND.ctx = new AC();
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3; comp.connect(ctx.destination);
-    SND.master = ctx.createGain(); SND.master.gain.value = 0; SND.master.connect(comp);
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 3; comp.knee.value = 12; comp.connect(ctx.destination);
+    // phone speakers turn broadband air into hiss: trim the rumble below, soften the top, and round off the very top
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 170; hp.Q.value = 0.5;
+    const shelf = ctx.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 3200; shelf.gain.value = -8;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7500; lp.Q.value = 0.4;
+    hp.connect(shelf); shelf.connect(lp); lp.connect(comp);
+    SND.master = ctx.createGain(); SND.master.gain.value = 0; SND.master.connect(hp);
     SND.loading = Promise.all(['forest', 'wind', 'leaves', 'uguisu', 'mejiro', 'bee'].map(async n => {
       try { SND.buf[n] = await new Promise((res, rej) => soundSrc(n).then(ab => ctx.decodeAudioData(ab, res, rej)).catch(rej)); } catch (e) { /* skip a layer */ }
     }));
   }
   const ctx = SND.ctx; if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
   SND.running = true; soundUI();
-  SND.master.gain.cancelScheduledValues(ctx.currentTime); SND.master.gain.setTargetAtTime(0.9, ctx.currentTime, 1.2);
+  SND.master.gain.cancelScheduledValues(ctx.currentTime); SND.master.gain.setTargetAtTime(0.65, ctx.currentTime, 1.6);
   await SND.loading;
   if (!SND.beds.forest) startBeds();
 }
@@ -842,7 +847,7 @@ function startBeds() {
   SND.beds.forest = makeBed('forest', 0.0, 'lowpass', 3000);
   SND.beds.wind = makeBed('wind', 0.2, 'lowpass', 1400);
   SND.beds.leaves = makeBed('leaves', 0.05, 'lowpass', 2500);
-  scheduleBird(rnd(2.5, 6)); scheduleBee(rnd(25, 50));
+  scheduleBird(rnd(2.5, 6)); scheduleBee(rnd(25, 50)); scheduleBell(rnd(10, 20));
 }
 function playClip(name, seg, { gain = 0.3, pan = 0, rate = 1, lp = 12000, at = 0, panTo = null } = {}) {
   const ctx = SND.ctx, b = SND.buf[name]; if (!b || !SND.running) return 0;
@@ -865,12 +870,30 @@ function scheduleBird(sec) {
       const uguisu = Math.random() < 0.3, name = uguisu ? 'uguisu' : 'mejiro', segs = SPRITES[name];
       const near = Math.random(), pan = rnd(-0.75, 0.75);
       const d = playClip(name, segs[Math.floor(Math.random() * segs.length)], { gain: (uguisu ? 0.1 : 0.07) * (0.45 + near * 0.8),
-        pan, rate: rnd(0.95, 1.05), lp: 3000 + near * 9000 });
+        pan, rate: rnd(0.95, 1.05), lp: 2600 + near * 4400 });
       // sometimes another bird answers from the other side
       if (Math.random() < 0.35) playClip(name, segs[Math.floor(Math.random() * segs.length)],
         { gain: (uguisu ? 0.06 : 0.04), pan: -pan * rnd(0.5, 1), rate: rnd(0.93, 1.07), lp: 3500, at: d + rnd(0.6, 2.5) });
       scheduleBird(rnd(5, 17) / busy + (Math.random() < 0.2 ? rnd(10, 25) : 0));
     } else scheduleBird(4);
+  }, sec * 1000);
+}
+function scheduleBell(sec) {
+  // now and then, when the wind lifts, a far-off glass wind bell (furin): a few soft sine partials, slowly fading
+  clearTimeout(SND.bellT);
+  SND.bellT = setTimeout(() => {
+    if (SND.running && (gust(time, 0) > 0.15 || Math.random() < 0.35)) {
+      const ctx = SND.ctx, t0 = ctx.currentTime + 0.02, f0 = [1175, 1319, 1568, 1760][Math.floor(Math.random() * 4)];
+      const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null; if (pan) { pan.pan.value = rnd(-0.6, 0.6); pan.connect(SND.master); }
+      const hits = Math.random() < 0.5 ? 1 : 2;
+      for (let h = 0; h < hits; h++) for (const [mul, g0, dec] of [[1, 0.022, 3.2], [2.76, 0.008, 1.6], [5.4, 0.003, 0.8]]) {
+        const o = ctx.createOscillator(), g = ctx.createGain(), st = t0 + h * rnd(0.35, 0.7);
+        o.type = 'sine'; o.frequency.value = f0 * mul * (h ? 1.003 : 1);
+        g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(g0 * (h ? 0.6 : 1), st + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, st + dec);
+        o.connect(g); g.connect(pan || SND.master); o.start(st); o.stop(st + dec + 0.1);
+      }
+    }
+    scheduleBell(rnd(22, 48));
   }, sec * 1000);
 }
 function scheduleBee(sec) {
@@ -890,9 +913,9 @@ function soundFrame(dt) {
   const air = (0.35 + 0.65 * v) * (0.55 + 0.75 * g) * hk;
   const drift = 0.75 + 0.25 * sn(time * 0.05, 3.3);           // slow, independent swells so nothing feels looped
   const B = SND.beds;
-  if (B.wind) { B.wind.out.gain.setTargetAtTime(0.5 * air * drift, t, 0.6); B.wind.filt.frequency.setTargetAtTime(700 + 1500 * g * v + 400 * drift, t, 0.6);
+  if (B.wind) { B.wind.out.gain.setTargetAtTime(0.3 * air * drift, t, 0.8); B.wind.filt.frequency.setTargetAtTime(480 + 700 * g * v + 200 * drift, t, 0.8);
     if (B.wind.pan) B.wind.pan.pan.setTargetAtTime(0.35 * sn(time * 0.07, 1.1), t, 1); }
-  if (B.leaves) { B.leaves.out.gain.setTargetAtTime(0.03 + 0.25 * air * g, t, 0.35); B.leaves.filt.frequency.setTargetAtTime(1500 + 4000 * g, t, 0.4);
+  if (B.leaves) { B.leaves.out.gain.setTargetAtTime(0.012 + 0.11 * air * g, t, 0.6); B.leaves.filt.frequency.setTargetAtTime(1100 + 1500 * g, t, 0.6);
     if (B.leaves.pan) B.leaves.pan.pan.setTargetAtTime(0.4 * sn(time * 0.11, 5.2), t, 1); }
   // the forest bed carries a cricket-like trill: let it drift away for a while, then return, always in slow fades
   if (!SND.fs) SND.fs = { on: false, until: t + rnd(8, 16), p: 0 };
@@ -905,8 +928,8 @@ function soundRustle(x, speed) {
   if (!SND.running || !SND.buf.leaves) return; const now = performance.now(); if (now - SND.lastRustle < 140) return; SND.lastRustle = now;
   const b = SND.buf.leaves, len = rnd(0.35, 0.8), off = rnd(0, b.duration - len), ctx = SND.ctx, t0 = ctx.currentTime + 0.01;
   const src = ctx.createBufferSource(); src.buffer = b; src.playbackRate.value = rnd(0.95, 1.15);
-  const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = rnd(2500, 4500); f.Q.value = 0.6;
-  const g = ctx.createGain(); const peak = 0.16 * Math.min(speed / 900, 1) + 0.04;
+  const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = rnd(1300, 2300); f.Q.value = 0.7;
+  const g = ctx.createGain(); const peak = 0.07 * Math.min(speed / 900, 1) + 0.025;
   g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(peak, t0 + 0.06); g.gain.exponentialRampToValueAtTime(0.001, t0 + len);
   src.connect(f); f.connect(g);
   if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, (x / canvas.clientWidth) * 1.6 - 0.8)); g.connect(p); p.connect(SND.master); }
@@ -1220,12 +1243,12 @@ function stepPhysics(dt) {
     const target = Math.min(GAIN * 0.7 * b.sail * taper * v * v * (1 + 0.5 * turb), 0.035);
     const cross = Math.max(-0.012, Math.min(0.012, 0.25 * GAIN * b.sail * taper * v * v * sn(time * 1.7 + b.phase * 3, 11.0)));
     // a finger nearby leans the twig a little (eased, so it follows the hand smoothly and lets go smoothly)
-    b.ext[0] += ((b.fx || 0) - b.ext[0]) * Math.min(dt * 10, 1); b.ext[1] += ((b.fy || 0) - b.ext[1]) * Math.min(dt * 10, 1);
+    b.ext[0] += ((b.fx || 0) - b.ext[0]) * Math.min(dt * 8, 1); b.ext[1] += ((b.fy || 0) - b.ext[1]) * Math.min(dt * 8, 1);
     const kExt = b.grab ? 3.0 : 1.0;
     b.om[0] += (w * w * kExt * (target + b.ext[0] - b.th[0]) - 2 * zeta * w * b.om[0]) * dt;
     b.om[1] += (w * w * kExt * (cross + b.ext[1] - b.th[1]) - 2 * zeta * w * b.om[1]) * dt;
     b.th[0] += b.om[0] * dt; b.th[1] += b.om[1] * dt;
-    b.th[0] = Math.max(-0.06, Math.min(0.06, b.th[0])); b.th[1] = Math.max(-0.04, Math.min(0.04, b.th[1]));
+    b.th[0] = Math.max(-0.08, Math.min(0.08, b.th[0])); b.th[1] = Math.max(-0.06, Math.min(0.06, b.th[1]));
   }
 }
 function applyPose(dt = 1 / 60) {
@@ -1590,7 +1613,7 @@ function enterApp() {
   inApp = true; const scr = document.getElementById('screen'); scr.classList.add('in-app');
   const app = document.getElementById('app'); app.inert = false; app.setAttribute('aria-hidden', 'false');
   if (window.IkoApp) window.IkoApp.show();
-  if (SND.master && SND.running) SND.master.gain.setTargetAtTime(0.4, SND.ctx.currentTime, 1.5);
+  if (SND.master && SND.running) SND.master.gain.setTargetAtTime(0.3, SND.ctx.currentTime, 1.5);
   setTimeout(() => { if (inApp) renderPaused = true; }, 1700);
 }
 window.IkoHome = {
@@ -1601,7 +1624,7 @@ window.IkoHome = {
     // the word gathers itself back out of the air
     BLOB.spread = null; BLOB.done = false; BLOB.made = 0; BLOB.reform = true; BLOB.e.fill(1); BLOB.idle = 0; cueClose(); cueOpen(1800);
     requestAnimationFrame(buildMask);
-    if (SND.master && SND.running) SND.master.gain.setTargetAtTime(0.9, SND.ctx.currentTime, 1.5);
+    if (SND.master && SND.running) SND.master.gain.setTargetAtTime(0.65, SND.ctx.currentTime, 1.5);
   },
   chime() { soundChime(); },
 };
@@ -1622,7 +1645,7 @@ function nearestBone(x, y) {
 }
 canvas.addEventListener('pointerdown', (e) => {
   const r = canvas.getBoundingClientRect(); pointer.down = true; pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top;
-  pointer.sx = pointer.x; pointer.sy = pointer.y; pointer.t = performance.now(); pointer.vx = pointer.vy = 0;
+  pointer.sx = pointer.x; pointer.sy = pointer.y; pointer.t = performance.now(); pointer.vx = pointer.vy = 0; pointer.press = readPress(e);
   canvas.setPointerCapture(e.pointerId);
   pointer.blob = inWord(pointer.x, pointer.y);
   const nb = null;   // branches aren't dragged: a real branch barely gives under a passing hand
@@ -1634,10 +1657,16 @@ canvas.addEventListener('pointerdown', (e) => {
   if (!hint.classList.contains('gone')) hint.classList.add('gone');
   if (!pointer.blob) brush(pointer.x, pointer.y, 0, 0, 0, true);   // even a touch without a swipe rustles the blossoms
 });
+function readPress(e) {
+  if (e.pressure > 0 && Math.abs(e.pressure - 0.5) > 0.01) return Math.min(Math.max((e.pressure - 0.15) / 0.6, 0), 1);
+  if (e.width > 1 && e.pointerType === 'touch') return Math.min(Math.max((Math.max(e.width, e.height) - 20) / 40, 0), 1);
+  return 0.4;
+}
 canvas.addEventListener('pointermove', (e) => {
   const r = canvas.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top;
   const now = performance.now(), dt = Math.max((now - pointer.t) / 1000, 1 / 240);
   pointer.vx = lerp(pointer.vx, (x - pointer.x) / dt, 0.5); pointer.vy = lerp(pointer.vy, (y - pointer.y) / dt, 0.5);
+  pointer.press = readPress(e);
   pointer.x = x; pointer.y = y; pointer.t = now;
   if (pointer.down && !pointer.grab) blobFinger(x, y, pointer.vx, pointer.vy);
   if (pointer.down && pointer.grab) dragBranch();
@@ -1707,7 +1736,7 @@ function brush(x, y, vx, vy, dt, tap = false) {
 const _fa = new THREE.Vector3(), _fb = new THREE.Vector3(), _fl = new THREE.Vector3(), _fd = new THREE.Vector3(), _fx = new THREE.Vector3();
 function fingerField() {
   const live = pointer.down && !pointer.blob, idle = performance.now() - pointer.t;
-  const sp = idle > 90 ? 0 : Math.hypot(pointer.vx, pointer.vy), R = 64;   // a finger resting still just presses
+  const sp = idle > 90 ? 0 : Math.hypot(pointer.vx, pointer.vy), R = 80;   // a finger resting still just presses
   for (const b of BONES) {
     b.fx = 0; b.fy = 0; if (!live) continue;
     b.bone.getWorldPosition(_fa); _fb.copy(b.tail).sub(b.head); b.bone.localToWorld(_fb);
@@ -1717,7 +1746,7 @@ function fingerField() {
     const w = (1 - d / R) ** 2 * (0.35 + 0.65 * t);           // more at the twig's free end
     _fd.set(sp > 1 ? pointer.vx / sp : 0, sp > 1 ? -pointer.vy / sp : -1, 0);   // a still press leans it gently away/down
     _fl.copy(b.tail).sub(b.head); _fx.crossVectors(_fl, _fd); if (_fx.lengthSq() < 1e-10) continue; _fx.normalize();
-    const amt = w * (0.004 + Math.min(sp / 1200, 1) * 0.011);  // ~0.25 to ~0.9 degrees
+    const amt = w * (0.012 + Math.min(sp / 900, 1) * 0.034) * (0.75 + 0.6 * (pointer.press ?? 0.4));  // ~0.7° for a light touch, up to ~3.5° for a firm, quick brush
     b.fx = _fx.dot(b.A) * amt; b.fy = _fx.dot(b.B) * amt;
   }
 }
