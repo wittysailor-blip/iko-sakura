@@ -198,6 +198,33 @@ canvas#sakura { transition: opacity .6s ease; }
 .legend { display: flex; justify-content: center; gap: 16px; margin-top: 12px; font: 400 12px/1 var(--font); color: var(--ink-3); }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .legend svg { width: 18px; height: 18px; }
+
+/* choose: what would you like to do today? (the first screen after the blossoms) */
+.c-hi { margin: 8px 0 0; font: 600 12px/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.c-title { margin: 6px 0 18px; font: 700 28px/1.12 var(--font); letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
+.c-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.c-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 128px; padding: 14px 14px 14px;
+  border: 0; border-radius: 24px; text-align: left; cursor: pointer; background: rgba(255, 255, 255, 0.74);
+  box-shadow: 0 0 0 0.5px var(--line), 0 12px 30px -20px rgba(60, 30, 50, 0.3); transition: transform .2s ease, box-shadow .35s ease; }
+.c-tile:active { transform: scale(0.97); }
+.c-tile .art { width: 46px; height: 46px; flex: none; }
+.c-name { margin-top: auto; font: 600 16px/1.2 var(--font); letter-spacing: -0.01em; color: var(--ink); }
+.c-meta { margin-top: -6px; font: 400 12.5px/1.3 var(--font); color: var(--ink-3); }
+.c-tile.picked { box-shadow: 0 0 0 1.5px rgba(242, 163, 187, 0.95), 0 14px 34px -16px rgba(217, 135, 158, 0.55); }
+.c-tile.picked .art { animation: c-bloom .6s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes c-bloom { 40% { transform: scale(1.14) rotate(-4deg); } 100% { transform: none; } }
+.c-skip { display: block; margin: 18px auto 0; border: 0; background: none; padding: 8px 10px; font: 500 14px/1 var(--font); color: var(--blue-ink); cursor: pointer; }
+.screen.in-app .app.choosing .tabbar { opacity: 0; transform: translateY(16px); pointer-events: none; transition-delay: 0s; }
+.app.choosing .pill { opacity: 0; transition: opacity .3s ease; }
+.g-list { display: grid; gap: 8px; margin-top: 4px; }
+.g-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; border-radius: 16px; background: #f6f5f9; text-align: left; cursor: pointer; }
+.g-row:active { transform: scale(0.98); }
+.g-row .art { width: 34px; height: 34px; flex: none; }
+.g-row b { display: block; font: 600 15px/1.2 var(--font); color: var(--ink); }
+.g-row span { display: block; margin-top: 2px; font: 400 12.5px/1.2 var(--font); color: var(--ink-3); }
+.t-meta svg.art { width: 17px; height: 17px; stroke: none; fill: none; }
+.t-now { display: inline-block; margin-left: 6px; padding: 3px 7px; border-radius: 999px; vertical-align: 2px; font: 600 10.5px/1 var(--font); letter-spacing: .02em;
+  color: #c2577a; background: rgba(242, 163, 187, 0.22); }
 /* tab bar */
 .tabbar { position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); height: 62px; display: grid; grid-template-columns: repeat(3, 1fr);
   border-radius: 24px; background: rgba(255, 255, 255, 0.62); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
@@ -210,7 +237,8 @@ canvas#sakura { transition: opacity .6s ease; }
 .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; padding: 10px 20px calc(env(safe-area-inset-bottom, 0px) + 22px); border-radius: 26px 26px 0 0;
   background: rgba(255, 255, 255, 0.94); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 -10px 40px -20px rgba(60, 30, 50, 0.35);
   transform: translateY(105%); transition: transform .42s cubic-bezier(.2,.8,.2,1); }
-.app.sheet-open .sheet { transform: none; } .app.sheet-open .sheet-bg { opacity: 1; pointer-events: auto; }
+.app.sheet-open #sheet { transform: none; } .app.sheet-open #sheetBg { opacity: 1; pointer-events: auto; }
+.app.goal-open #goalSheet { transform: none; } .app.goal-open #goalBg { opacity: 1; pointer-events: auto; }
 .grab { width: 36px; height: 5px; border-radius: 3px; background: rgba(29, 27, 34, 0.15); margin: 0 auto 14px; }
 .sheet h3 { margin: 0; font: 600 20px/1.2 var(--font); letter-spacing: -0.015em; color: var(--ink); }
 .sheet .tip { margin: 4px 0 14px; font: 400 14px/1.35 var(--font); color: var(--ink-2); }
@@ -272,7 +300,13 @@ canvas#sakura { transition: opacity .6s ease; }
       <span class="pill" id="streakPill"></span>
     </header>
     <div class="a-views">
-      <section class="view on" data-view="today" aria-label="Today">
+      <section class="view on" data-view="choose" aria-label="Choose what to do">
+        <p class="c-hi rise" style="--i:1" id="cHi"></p>
+        <h2 class="c-title rise" style="--i:2" id="cTitle">What would you like to do?</h2>
+        <div class="c-grid" id="cGrid"></div>
+        <button class="c-skip rise" style="--i:9" id="cSkip" type="button">Just show me today</button>
+      </section>
+      <section class="view" data-view="today" aria-label="Today">
         <p class="a-date rise" style="--i:1" id="todayDate"></p>
         <h2 class="a-title rise" style="--i:2" id="todayTitle">Today</h2>
         <div class="card bloom-card rise" style="--i:3">
@@ -315,6 +349,13 @@ canvas#sakura { transition: opacity .6s ease; }
       <div class="seg" id="repeatPick"></div>
       <button type="submit" class="primary" id="addSubmit" disabled>Add</button>
     </form>
+    <div class="sheet-bg" id="goalBg"></div>
+    <div class="sheet" id="goalSheet" role="dialog" aria-labelledby="goalTitle">
+      <div class="grab"></div>
+      <h3 id="goalTitle">A goal for today</h3>
+      <p class="tip" id="goalTip">One small thing to look after.</p>
+      <div class="g-list" id="goalList"></div>
+    </div>
     <div class="toast" id="toast"></div>
   </section>
 </div>
@@ -336,8 +377,65 @@ canvas#sakura { transition: opacity .6s ease; }
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
     book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
     heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+    camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+    droplet: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+    sparkles: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
     sprout: '<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
   };
+  // ---- small, colour-filled plant pictures, one per kind of activity (icon-sized, drawn in the Iko palette)
+  const ART = (() => {
+    const g = (id, a, b, x2 = 0, y2 = 0) => `<linearGradient id="${id}" x1="0" y1="1" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+    const wrap = (defs, body) => `<svg class="art" viewBox="0 0 48 48" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
+    const rot = (d, deg, cx, cy, fill, extra = '') => `<path d="${d}" fill="${fill}" transform="translate(${cx} ${cy}) rotate(${deg})"${extra}/>`;
+    const heart = 'M0 0 C-7 -3 -9 -11 -4.5 -13.5 C-2 -14.6 0 -12.6 0 -10.5 C0 -12.6 2 -14.6 4.5 -13.5 C9 -11 7 -3 0 0Z';
+    const tear = 'M0 0 C-5.6 -5 -6 -14 0 -21 C6 -14 5.6 -5 0 0Z';
+    const florets = () => { let s = ''; const pts = [[24, 12], [17, 15], [31, 15], [12, 21], [20, 20], [28, 20], [36, 21], [15, 27], [23, 26], [31, 27], [19, 32], [28, 32]];
+      const cols = ['#a9c2f5', '#b7a8f2', '#9db8f3', '#c3b2f6', '#8fb0f0', '#b4c8f7'];
+      pts.forEach(([x, y], i) => { const c = cols[i % cols.length];
+        s += `<g transform="translate(${x} ${y}) rotate(${i * 23})"><circle cx="0" cy="-2.6" r="2.7" fill="${c}"/><circle cx="2.6" cy="0" r="2.7" fill="${c}"/><circle cx="0" cy="2.6" r="2.7" fill="${c}"/><circle cx="-2.6" cy="0" r="2.7" fill="${c}"/><circle r="0.9" fill="#fff"/></g>`; });
+      return s; };
+    return {
+      grass: wrap(g('a-gr', '#3f8d4e', '#b2e08f'), `<ellipse cx="24" cy="41.5" rx="15" ry="2.4" fill="#d6ecc9"/>
+        <path d="M20 41 C17 33 12 29 6 27 C13 28 18 32 23 41Z" fill="#78bd6a"/><path d="M29 41 C32 33 36 29 42 26 C36 30 33 35 32 41Z" fill="#6aae5e"/>
+        <path d="M23 41 C21 30 18 22 11 13 C18 20 23 28 26 41Z" fill="url(#a-gr)"/><path d="M25 41 C25 28 28 17 33 8 C30 20 29 30 28.5 41Z" fill="url(#a-gr)"/>
+        <path d="M22 41 C21 35 22 29 24 24 C24 30 24.5 36 25.5 41Z" fill="#96d07f"/><path d="M36 12 c2.6-1.3 5.3.3 5.2 2.8 -2.5.9-4.8.2-5.2-2.8z" fill="#f6b1c5"/>`),
+      clover: wrap(g('a-cl', '#4f9d57', '#9fd889'), `<path d="M24 23 C24 31 22 37 19 43" stroke="#5c9f55" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        ${rot(heart, 0, 24, 23, 'url(#a-cl)')}${rot(heart, 120, 24, 23, 'url(#a-cl)')}${rot(heart, 240, 24, 23, 'url(#a-cl)')}
+        <path d="M24 23 L24 13 M24 23 L32.7 28 M24 23 L15.3 28" stroke="#cfeebf" stroke-width="0.9" stroke-linecap="round"/><circle cx="35" cy="10" r="2.4" fill="#f7c3d3"/>`),
+      iris: wrap(g('a-ir', '#6a55d6', '#a596f3'), `<path d="M24 24 L24 44" stroke="#5d9e5b" stroke-width="2" stroke-linecap="round"/><path d="M24 44 C19 37 17 31 15 24 C20 30 23 36 25.5 44Z" fill="#7fbf73"/>
+        ${rot('M0 0 C-3.6 -6 -3 -14 0 -18 C3 -14 3.6 -6 0 0Z', -38, 24, 23, '#b3a6f5')}${rot('M0 0 C-3.6 -6 -3 -14 0 -18 C3 -14 3.6 -6 0 0Z', 38, 24, 23, '#b3a6f5')}
+        <path d="M24 23 C21 15 22 8 24 4 C26 8 27 15 24 23Z" fill="#c4b9f8"/>
+        <path d="M24 23 C17 21 11 24 9.5 30 C15 32 21 29 24 23Z" fill="url(#a-ir)"/><path d="M24 23 C31 21 37 24 38.5 30 C33 32 27 29 24 23Z" fill="url(#a-ir)"/>
+        <path d="M23 23 C20 23 16 25 14 28" stroke="#ffd36b" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M25 23 C28 23 32 25 34 28" stroke="#ffd36b" stroke-width="1.6" stroke-linecap="round" fill="none"/>`),
+      hydrangea: wrap('', `<path d="M13 41 C10 36 12 31 18 31 C20 36 18 40 13 41Z" fill="#6fae62"/><path d="M35 41 C38 36 36 31 30 31 C28 36 30 40 35 41Z" fill="#5fa057"/>
+        <path d="M24 34 L24 43" stroke="#5d9e5b" stroke-width="2" stroke-linecap="round"/>${florets()}`),
+      lotus: wrap(g('a-lo', '#e56f95', '#fbd3df'), `<ellipse cx="24" cy="38" rx="17" ry="5" fill="#7cbf73"/><path d="M24 38 L35 34.5" stroke="#5fa057" stroke-width="1.2"/>
+        ${rot(tear, -62, 24, 35, '#f7c0cf')}${rot(tear, 62, 24, 35, '#f7c0cf')}${rot(tear, -32, 24, 35, '#f3a1b9')}${rot(tear, 32, 24, 35, '#f3a1b9')}
+        ${rot(tear, 0, 24, 35, 'url(#a-lo)')}${rot('M0 0 C-4 -4 -4 -10 0 -14 C4 -10 4 -4 0 0Z', -16, 24, 36, '#fbd6e1')}${rot('M0 0 C-4 -4 -4 -10 0 -14 C4 -10 4 -4 0 0Z', 16, 24, 36, '#fbd6e1')}`),
+      sprout: wrap(g('a-sp', '#4f9d57', '#b6e39a'), `<ellipse cx="24" cy="41" rx="12" ry="4" fill="#d8b99a"/><ellipse cx="24" cy="40" rx="9" ry="2.4" fill="#c79f7c"/>
+        <path d="M24 40 C24 33 24 28 24 23" stroke="#5c9f55" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <path d="M24 25 C18 26 11 22 10 14 C17 13 23 17 24 25Z" fill="url(#a-sp)"/><path d="M24 22 C29 22 36 18 37 10 C30 9 25 14 24 22Z" fill="url(#a-sp)"/>
+        <path d="M37 27 c0 0 -2.8 3.2 -2.8 5 a2.8 2.8 0 0 0 5.6 0 c0 -1.8 -2.8 -5 -2.8 -5z" fill="#9dd3fb"/>`),
+      dew: wrap(g('a-dw', '#3f8fe6', '#bfe6ff'), `<path d="M8 40 C12 26 24 20 41 22 C34 34 22 42 8 40Z" fill="#7cbf73"/><path d="M10 39 C18 33 28 27 38 23" stroke="#cfeebf" stroke-width="1" fill="none"/>
+        <path d="M24 6 C24 6 15 17 15 24 a9 9 0 0 0 18 0 C33 17 24 6 24 6Z" fill="url(#a-dw)"/><ellipse cx="20.5" cy="22" rx="2" ry="3.4" fill="#fff" opacity=".75"/>`),
+      camellia: wrap('', `<path d="M12 40 C10 33 14 29 20 30 C20 36 17 39 12 40Z" fill="#5fa057"/><path d="M36 40 C38 33 34 29 28 30 C28 36 31 39 36 40Z" fill="#6fae62"/>
+        ${[0, 72, 144, 216, 288].map(a => rot('M0 0 C-7 -2 -8 -11 0 -13 C8 -11 7 -2 0 0Z', a, 24, 22, '#f08aa4')).join('')}
+        ${[36, 108, 180, 252, 324].map(a => rot('M0 0 C-5 -1.5 -5.6 -8 0 -9.5 C5.6 -8 5 -1.5 0 0Z', a, 24, 22, '#f8b9c8')).join('')}
+        <circle cx="24" cy="22" r="3.6" fill="#f6c94f"/><circle cx="24" cy="22" r="1.6" fill="#e7a93a"/>`),
+      ginkgo: wrap(g('a-gk', '#efb042', '#ffe38a'), `<path d="M24 26 L23 43" stroke="#9a7a3c" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M24 27 C13 27 7 19 8 10 C14 6 20 7 24 13 C28 7 34 6 40 10 C41 19 35 27 24 27Z" fill="url(#a-gk)"/>
+        <path d="M24 26 L24 14 M24 26 L15 12 M24 26 L33 12" stroke="#f7cf63" stroke-width=".8"/>`),
+      moonflower: wrap('', `<path d="M36 6 a7 7 0 1 0 6 10 a5.6 5.6 0 1 1 -6 -10z" fill="#c9bdfb"/>
+        ${[0, 72, 144, 216, 288].map(a => rot('M0 0 C-6.5 -2 -8 -10 0 -13.5 C8 -10 6.5 -2 0 0Z', a, 22, 27, '#f3efff', ' stroke="#cfc5ef" stroke-width=".9"')).join('')}
+        <circle cx="22" cy="27" r="4.2" fill="#fbf4c8"/><circle cx="22" cy="27" r="1.6" fill="#e7cf6a"/>`),
+      wisteria: wrap('', `<path d="M8 8 C18 5 30 5 40 9" stroke="#8a6f52" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M30 6 C33 3 38 3 41 5 C38 8 33 8 30 6Z" fill="#7fbf73"/><path d="M12 7 C10 4 6 3 3 5 C6 8 10 8 12 7Z" fill="#6fae62"/>
+        ${[[24, 11, 4.2, '#b9a2ef'], [21, 16, 4, '#c8b5f6'], [26.5, 19.5, 3.7, '#a891ea'], [22, 24, 3.4, '#cdb9f8'], [26, 28, 3, '#b39bee'], [23, 32, 2.6, '#d6c7fb'], [25.5, 35.5, 2.2, '#bda8f1'], [24, 39, 1.8, '#e0d4fc']]
+          .map(([x, y, r, c]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.85}" fill="${c}"/>`).join('')}
+        ${[[16, 10, 3.2], [14, 14, 2.6], [15.5, 18, 2]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.85}" fill="#cbb8f7"/>`).join('')}`),
+    };
+  })();
   const FLOWER = '<circle cx="12" cy="12" r="3"/><path d="M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5"/>';
   const CHECK = '<path d="M20 6 9 17l-5-5"/>', X = '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>';
   const T = {
@@ -349,7 +447,9 @@ canvas#sakura { transition: opacity .6s ease; }
       sDays: 'days in bloom', sDone: 'small things done', sBest: 'longest streak', bud: 'bud', half: 'opening', full: 'full bloom',
       sheet: 'A small thing', tip: "Make it so small you can't say no.", ph: 'e.g. 10 squats after brushing teeth', icon: 'Icon', repeat: 'Repeat',
       daily: 'Every day', weekdays: 'Weekdays', once: 'Just today', addBtn: 'Add', grace: 'Grace day used — your streak is safe.',
-      bloomed: "Today's blossom is open.", wk: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], locale: 'en-GB' },
+      bloomed: "Today's blossom is open.", wk: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], locale: 'en-GB',
+      hi: ['Good morning', 'Good afternoon', 'Good evening'], q: 'What would you like to do?', skip: 'Just show me today',
+      goalT: 'A goal for today', goalTip: 'One small thing to look after.', other: 'Something else', addedT: 'Added to today', now: 'Now' },
     ja: { today: '今日', rhythm: 'リズム', season: '季節', small: '小さなこと', edit: '編集', done: '完了', add: '小さなことを追加',
       of: (a, b) => `${a} / ${b}`, line0: 'いちばん小さなことから。', lineN: (n) => `あと${n}つで今日の花がひらきます。`,
       lineAll: '満開。また明日。', foot: '疲れた日でもできるくらい小さく。それがコツ。',
@@ -358,7 +458,9 @@ canvas#sakura { transition: opacity .6s ease; }
       sDays: '花がひらいた日', sDone: 'できた小さなこと', sBest: '最長連続', bud: 'つぼみ', half: 'ほころび', full: '満開',
       sheet: '小さなこと', tip: '断れないくらい小さくしよう。', ph: '例：歯みがきのあとにスクワット10回', icon: 'アイコン', repeat: 'くりかえし',
       daily: '毎日', weekdays: '平日', once: '今日だけ', addBtn: '追加', grace: '猶予の1日を使いました。連続は続いています。',
-      bloomed: '今日の花がひらきました。', wk: ['月', '火', '水', '木', '金', '土', '日'], locale: 'ja-JP' },
+      bloomed: '今日の花がひらきました。', wk: ['月', '火', '水', '木', '金', '土', '日'], locale: 'ja-JP',
+      hi: ['おはよう', 'こんにちは', 'こんばんは'], q: '今日は何をしよう？', skip: '今日の一覧へ',
+      goalT: '今日の目標', goalTip: 'ひとつだけ、自分をいたわること。', other: 'ほかのこと', addedT: '今日に追加しました', now: 'いま' },
   };
   const L = () => T[document.documentElement.lang === 'ja' ? 'ja' : 'en'];
   const tt = (task) => (document.documentElement.lang === 'ja' && task.ja) ? task.ja : task.en;
@@ -368,14 +470,14 @@ canvas#sakura { transition: opacity .6s ease; }
   const key = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
   const TODAY = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
-  const STORE = 'iko.app.v2';
+  const STORE = 'iko.app.v3';
   function seed() {
     const tasks = [
-      { id: 'run', icon: 'footprints', repeat: 'daily', en: ['Niko niko run', '20 min, a pace you can smile at'], ja: ['にこにこラン', '笑顔でいられるペースで20分'] },
-      { id: 'water', icon: 'water', repeat: 'daily', en: ['A glass of water on waking', 'Before coffee'], ja: ['起きたらコップ1杯の水', 'コーヒーの前に'] },
-      { id: 'stretch', icon: 'stretch', repeat: 'daily', en: ['Stretch calves', '2 minutes'], ja: ['ふくらはぎのストレッチ', '2分'] },
+      { id: 'run', icon: 'footprints', art: 'grass', repeat: 'daily', en: ['Niko niko run', '20 min, a pace you can smile at'], ja: ['にこにこラン', '笑顔でいられるペースで20分'] },
+      { id: 'water', icon: 'water', art: 'dew', repeat: 'daily', en: ['A glass of water on waking', 'Before coffee'], ja: ['起きたらコップ1杯の水', 'コーヒーの前に'] },
+      { id: 'stretch', icon: 'stretch', art: 'lotus', repeat: 'daily', en: ['Stretch calves', '2 minutes'], ja: ['ふくらはぎのストレッチ', '2分'] },
       { id: 'shoes', icon: 'shirt', repeat: 'weekdays', en: ["Lay out tomorrow's kit", 'Make the start easy'], ja: ['明日のウェアを用意', '始めやすくする'] },
-      { id: 'sleep', icon: 'moon', repeat: 'daily', en: ['Phone down by 11', 'Rest is training too'], ja: ['11時にスマホを置く', '休むのも練習'] },
+      { id: 'sleep', icon: 'moon', art: 'moonflower', repeat: 'daily', en: ['Phone down by 11', 'Rest is training too'], ja: ['11時にスマホを置く', '休むのも練習'] },
     ];
     let r = 11; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
     const log = {}, today = TODAY();
@@ -431,10 +533,11 @@ canvas#sakura { transition: opacity .6s ease; }
     $('todayTitle').textContent = l.today; $('listHead').textContent = l.small; $('addLabel').textContent = l.add; $('todayFoot').textContent = l.foot;
     $('editBtn').textContent = $('tasks').classList.contains('editing') ? l.done : l.edit;
     $('tasks').innerHTML = tasksOn(today).map(t => {
-      const [title, meta] = tt(t), done = dn.includes(t.id), st = taskStreak(t).n;
+      const [title, meta] = tt(t), done = dn.includes(t.id), st = taskStreak(t).n, pic = t.art && ART[t.art] ? ART[t.art] : svg(ICONS[t.icon] || ICONS.sprout);
+      const nowTag = S.focus && S.focus.date === key(today) && S.focus.id === t.id && !done ? `<span class="t-now">${l.now}</span>` : '';
       return `<li class="task${done ? ' done' : ''}" data-id="${t.id}">
         <button class="check" type="button" aria-pressed="${done}" aria-label="${title}">${svg(CHECK)}</button>
-        <div class="t-main"><span class="t-title">${esc(title)}</span>${meta ? `<span class="t-meta">${svg(ICONS[t.icon] || ICONS.sprout)}${esc(meta)}</span>` : `<span class="t-meta">${svg(ICONS[t.icon] || ICONS.sprout)}</span>`}</div>
+        <div class="t-main"><span class="t-title">${esc(title)}${nowTag}</span><span class="t-meta">${pic}${meta ? esc(meta) : ''}</span></div>
         ${st > 1 ? `<span class="t-streak">${svg(FLOWER)}${st}</span>` : ''}
         <button class="t-del" type="button" aria-label="Remove ${esc(title)}">${svg(X)}</button></li>`;
     }).join('');
@@ -527,10 +630,9 @@ canvas#sakura { transition: opacity .6s ease; }
   // ---- chrome: header pill, tabs, sheet
   function renderTop() { $('streakPill').innerHTML = svg(FLOWER) + L().streak(dayStreak().n); }
   function renderTabs() { const l = L(); for (const s of app.querySelectorAll('[data-l]')) s.textContent = l[s.dataset.l]; }
-  function render() { renderTop(); renderTabs(); renderToday(); renderRhythm(); renderSeason(); renderSheet(); }
+  function render() { renderTop(); renderTabs(); renderToday(); renderRhythm(); renderSeason(); renderSheet(); if (typeof renderChoose === 'function') renderChoose(); }
   for (const tab of app.querySelectorAll('.tab')) tab.addEventListener('click', () => {
-    for (const t of app.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t === tab));
-    for (const v of app.querySelectorAll('.view')) v.classList.toggle('on', v.dataset.view === tab.dataset.tab);
+    showView(tab.dataset.tab);
     if (tab.dataset.tab === 'rhythm') renderRhythm(); if (tab.dataset.tab === 'season') renderSeason();
   });
   $('tasks').addEventListener('click', (e) => {
@@ -558,7 +660,83 @@ canvas#sakura { transition: opacity .6s ease; }
     S.tasks.push({ id: 't' + Date.now().toString(36), icon: pickIcon, repeat: pickRepeat, date: key(TODAY()), en: [title, ''], ja: [title, ''] });
     save(); $('newTitle').value = ''; $('addSubmit').disabled = true; openSheet(false); render();
   });
-  window.IkoApp = { show() { render(); }, render };
+
+  // ---- choose: right after the blossoms, one calm question
+  const CHOICES = [
+    { k: 'run', art: 'grass', en: ['Niko niko run', '20 min · smiling pace'], ja: ['にこにこラン', '20分・笑顔のペース'], id: 'run' },
+    { k: 'walk', art: 'clover', en: ['Walk', '30 min · no rush'], ja: ['散歩', '30分・ゆっくり'],
+      task: { icon: 'footprints', en: ['A slow walk', '30 min, no rush'], ja: ['ゆっくり散歩', '30分、急がずに'] } },
+    { k: 'sketch', art: 'iris', en: ['Sketch walk', 'Draw one thing'], ja: ['スケッチ散歩', 'ひとつ描く'],
+      task: { icon: 'pencil', en: ['Sketch walk', 'Stop and draw one thing'], ja: ['スケッチ散歩', '立ち止まって、ひとつ描く'] } },
+    { k: 'photo', art: 'hydrangea', en: ['Photo walk', 'Find five frames'], ja: ['写真散歩', '5枚さがす'],
+      task: { icon: 'camera', en: ['Photo walk', 'Find five frames worth keeping'], ja: ['写真散歩', '残したい5枚をさがす'] } },
+    { k: 'stretch', art: 'lotus', en: ['Stretch', '10 min · slowly'], ja: ['ストレッチ', '10分・ゆっくり'], id: 'stretch' },
+    { k: 'goal', art: 'sprout', en: ['A goal for today', 'Water, skin care…'], ja: ['今日の目標', '水分、スキンケア…'], goal: true },
+  ];
+  const GOALS = [
+    { k: 'hydrate', art: 'dew', icon: 'droplet', en: ['Hydrate', '8 glasses of water'], ja: ['水分補給', 'コップ8杯'] },
+    { k: 'skin', art: 'camellia', icon: 'sparkles', en: ['Skin care', 'Morning and night'], ja: ['スキンケア', '朝と夜'] },
+    { k: 'read', art: 'ginkgo', icon: 'book', en: ['Read', '10 pages'], ja: ['読書', '10ページ'] },
+    { k: 'sleep', art: 'moonflower', icon: 'moon', en: ['Sleep early', 'Lights out by 11'], ja: ['早寝', '11時に消灯'], id: 'sleep' },
+    { k: 'breathe', art: 'wisteria', icon: 'heart', en: ['Breathe', 'Five quiet minutes'], ja: ['深呼吸', '静かに5分'] },
+  ];
+  const ja = () => document.documentElement.lang === 'ja';
+  function renderChoose() {
+    const l = L(), h = new Date().getHours();
+    $('cHi').textContent = l.hi[h < 12 ? 0 : h < 18 ? 1 : 2]; $('cTitle').textContent = l.q; $('cSkip').textContent = l.skip;
+    $('cGrid').innerHTML = CHOICES.map((c, i) => { const [n, m] = ja() ? c.ja : c.en;
+      return `<button class="c-tile rise" style="--i:${3 + i}" type="button" data-k="${c.k}">${ART[c.art]}<span class="c-name">${n}</span><span class="c-meta">${m}</span></button>`; }).join('');
+    $('goalTitle').textContent = l.goalT; $('goalTip').textContent = l.goalTip;
+    $('goalList').innerHTML = GOALS.map(g => { const [n, m] = ja() ? g.ja : g.en;
+      return `<button class="g-row" type="button" data-g="${g.k}">${ART[g.art]}<span><b>${n}</b><span>${m}</span></span></button>`; }).join('') +
+      `<button class="g-row" type="button" data-g="other">${ART.sprout}<span><b>${l.other}</b><span>${l.tip}</span></span></button>`;
+  }
+  function showView(name) {
+    app.classList.toggle('choosing', name === 'choose');
+    for (const v of app.querySelectorAll('.view')) v.classList.toggle('on', v.dataset.view === name);
+    for (const t of app.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t.dataset.tab === name));
+  }
+  function enterToday(msg) {
+    renderToday(); renderTop(); showView('today');
+    // today's pieces settle in one after another
+    const items = app.querySelectorAll('[data-view="today"] > *');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) items.forEach((el, i) => el.animate(
+      [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 650, delay: 120 + i * 60, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'backwards' }));
+    if (msg) setTimeout(() => toast(msg), 500);
+  }
+  function addToday(src, k) {
+    // an activity that isn't already one of the day's small things is added for today; either way it becomes 'now'
+    const today = TODAY(), dk = key(today);
+    let t = src.id ? S.tasks.find(x => x.id === src.id && scheduled(x, today)) : null;
+    if (!t) t = S.tasks.find(x => x.id === `${k}-${dk}`);
+    if (!t) {
+      const base = src.task || { icon: src.icon, en: src.en, ja: src.ja };
+      t = { id: `${k}-${dk}`, icon: base.icon, art: src.art, repeat: 'once', date: dk, en: base.en, ja: base.ja };
+      S.tasks.unshift(t);
+    }
+    S.focus = { date: dk, id: t.id }; save();
+    return t;
+  }
+  $('cGrid').addEventListener('click', (e) => {
+    const b = e.target.closest('.c-tile'); if (!b) return; const c = CHOICES.find(x => x.k === b.dataset.k);
+    if (navigator.vibrate) navigator.vibrate(8);
+    if (c.goal) { openGoal(true); return; }
+    b.classList.add('picked');
+    const existed = c.id && S.tasks.some(x => x.id === c.id && scheduled(x, TODAY()));
+    addToday(c, c.k);
+    setTimeout(() => { b.classList.remove('picked'); enterToday(existed ? null : L().addedT); }, 520);
+  });
+  $('cSkip').addEventListener('click', () => enterToday());
+  const openGoal = (o) => app.classList.toggle('goal-open', o);
+  $('goalBg').addEventListener('click', () => openGoal(false));
+  $('goalList').addEventListener('click', (e) => {
+    const b = e.target.closest('.g-row'); if (!b) return;
+    if (b.dataset.g === 'other') { openGoal(false); enterToday(); setTimeout(() => openSheet(true), 650); return; }
+    const g = GOALS.find(x => x.k === b.dataset.g); addToday(g, g.k); openGoal(false);
+    setTimeout(() => enterToday(L().addedT), 250);
+  });
+  window.IkoApp = { show() { render(); showView('choose'); }, render };
   render();
 })();
 </script>
@@ -947,13 +1125,19 @@ function addFrontTwig(S) {
   };
   place(scanT, 0.99, [0.3, 0.6, 2.5], 0.5);
   place(scanT, 0.66, [-0.3, 2.2, 0.2], 0.48, [0, -0.01, 0.01]);
-  place(leafT, 0.34, [0.5, 0.2, 0.6], 0.6);
   place(scanT, 0.22, [0.6, -1.2, 0.4], 0.62, [0, 0.01, -0.02]);
-  place(leafT, 0.5, [-0.6, 1.1, 2.4], 0.48);
-  place(leafT, 0.74, [0.7, -0.4, -0.3], 0.4);
-  place(leafT, 0.93, [-0.2, 0.9, 1.6], 0.36);
-  place(leafT, 0.14, [0.3, -0.8, 2.9], 0.5);
-  place(leafT, 0.84, [-0.4, 2.6, -0.5], 0.42);
+  const leaf = (frac, side, deg, size, tilt) => {
+    // leaf length (local X) points forward along the twig, turned to one side; its face (local Y) toward the viewer
+    const t = curve.getTangent(frac).setZ(0).normalize(), a = side * deg * Math.PI / 180;
+    const X = new THREE.Vector3(t.x * Math.cos(a) - t.y * Math.sin(a), t.x * Math.sin(a) + t.y * Math.cos(a), 0.18).normalize();
+    const Y = new THREE.Vector3(0, -Math.sin(tilt), Math.cos(tilt)); Y.sub(X.clone().multiplyScalar(Y.dot(X))).normalize();
+    const Z = new THREE.Vector3().crossVectors(X, Y);
+    const m = new THREE.Matrix4().makeBasis(X, Y, Z).scale(new THREE.Vector3(size, size, size)).setPosition(curve.getPoint(frac).add(new THREE.Vector3(0, 0, 0.005)));
+    S.attachments.push({ ...leafT, limb: li, s: acc * frac, matrix: m.toArray() });
+  };
+  leaf(0.3, -1, 48, 0.17, 0.35);
+  leaf(0.52, 1, 42, 0.15, -0.3);
+  leaf(0.8, -1, 50, 0.12, 0.25);
 }
 const mark = document.getElementById('mark');
 function placeWord() {
@@ -1381,7 +1565,10 @@ function stepBlob(dt) {
   }
   if (changed) { for (let n = 0; n < E.length; n++) BLOB.eb[n] = Math.min(255, E[n] * 212); BLOB.eTex.needsUpdate = true; }
 }
-window.__ikoWord = { BLOB, blobFinger, stepBlob };   // for debugging in the console
+window.__ikoWord = { BLOB, blobFinger, stepBlob, P, CLUSTERS,
+  clusterTargets: () => CLUSTERS.filter(c => !c.leaf).map(c => { const bs = c.obj.geometry.boundingSphere, ctr = c.obj.localToWorld(bs.center.clone()), wr = bs.radius * c.obj.getWorldScale(new THREE.Vector3()).x, s = toScreen(ctr);
+    return [Math.round(s.x), Math.round(s.y), Math.round(wr / worldPerPx(camera.position.z - ctr.z))]; }),
+  brush: (x, y, vx, vy) => brush(x, y, vx, vy, 1 / 60) };   // for debugging in the console
 const cueEl = document.getElementById('cue'); let cueT = 0;
 function cueOpen(delay) {
   clearTimeout(cueT);
@@ -1434,7 +1621,7 @@ canvas.addEventListener('pointerdown', (e) => {
   pointer.sx = pointer.x; pointer.sy = pointer.y; pointer.t = performance.now(); pointer.vx = pointer.vy = 0;
   canvas.setPointerCapture(e.pointerId);
   pointer.blob = inWord(pointer.x, pointer.y);
-  const nb = pointer.blob ? null : nearestBone(pointer.x, pointer.y);
+  const nb = null;   // branches aren't dragged: a real branch barely gives under a passing hand
   if (nb) {
     const chain = BONES.filter(b => b.limb === nb.rec.limb && b.k <= nb.rec.k);
     pointer.grab = { chain, grabPt: nb.rec.bone.localToWorld(nb.rec.tail.clone().sub(nb.rec.head).multiplyScalar(nb.t)) };
@@ -1485,16 +1672,20 @@ canvas.addEventListener('pointerup', release); canvas.addEventListener('pointerc
 function brush(x, y, vx, vy, dt) {
   // a rustle: a finger through the blossoms loosens a petal or two; they drift off along the stroke,
   // the air soon takes their momentum and they settle into their own fall
-  const speed = Math.hypot(vx, vy); if (speed < 90) return; const now = performance.now();
+  const speed = Math.hypot(vx, vy); if (speed < 40) return; const now = performance.now();
   const dx = vx / speed, dy = -vy / speed, push = Math.min(speed / 700, 1.3);
   for (const c of CLUSTERS) {
     if (c.leaf) continue;
-    const s = toScreen(c.obj.getWorldPosition(_cp)); const d = Math.hypot(s.x - x, s.y - y); if (d > 60 || now - (c.lastBrush || 0) < 350) continue;
+    const bs = c.obj.geometry.boundingSphere, ctr = c.obj.localToWorld(bs.center.clone()), wr = bs.radius * c.obj.getWorldScale(_cs).x;
+    const s = toScreen(ctr), hitR = Math.min(Math.max(wr / worldPerPx(camera.position.z - ctr.z) * 0.8, 40), 110);
+    const d = Math.hypot(s.x - x, s.y - y); if (d > hitR || now - (c.lastBrush || 0) < 260) continue;
     c.lastBrush = now; soundRustle(x, speed);
-    const n = Math.random() < 0.55 ? 1 : (speed > 900 && Math.random() < 0.5 ? 2 : 0);
+    const n = (Math.random() < 0.9 ? 1 : 0) + (speed > 450 && Math.random() < 0.45 ? 1 : 0) + (speed > 900 && Math.random() < 0.2 ? 1 : 0);
     for (let i = 0; i < n; i++) {
-      const p = P.find(p => !p.alive); if (!p) break;
-      spawn(p, _cp.clone().add(new THREE.Vector3((Math.random() - .5) * .2, Math.random() * .14, -0.03 - Math.random() * 0.05)));
+      let p = P.find(p => !p.alive);
+      if (!p) p = P.filter(q => q.ground).sort((a, b) => b.rest - a.rest)[0];   // recycle the longest-resting fallen petal
+      if (!p) break;
+      spawn(p, ctr.clone().add(new THREE.Vector3((Math.random() - .5) * wr * 0.9, (Math.random() - .3) * wr * 0.7, -0.02 - Math.random() * 0.04)));
       const a = (Math.random() - 0.5) * 1.6, ca = Math.cos(a), sa = Math.sin(a);   // up to ~45 deg off the stroke
       const m = (0.06 + Math.random() * 0.16) * push;
       p.vel.set((dx * ca - dy * sa) * m, (dx * sa + dy * ca) * m * 0.6 + 0.02 + Math.random() * 0.05, (Math.random() - .4) * .05);
@@ -1502,10 +1693,15 @@ function brush(x, y, vx, vy, dt) {
       p.spin.addScaledVector(new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5), 2 + Math.random() * 3);
       p.fresh = 1.0 + Math.random() * 0.6;
     }
-    c.rec.om[0] += (Math.random() - 0.5) * 0.05; c.rec.om[1] += (Math.random() - 0.5) * 0.05;
   }
+  // the twig under the finger gives a touch and settles, a few millimetres, not a bend
+  const nb = nearestBone(x, y); if (!nb || now - (nb.rec.lastNudge || 0) < 120) return; nb.rec.lastNudge = now;
+  const lever = nb.rec.tail.clone().sub(nb.rec.head), dir = new THREE.Vector3(vx, -vy, 0).normalize();
+  const axis = new THREE.Vector3().crossVectors(lever, dir); if (axis.lengthSq() < 1e-10) return; axis.normalize();
+  const k = Math.min(speed / 5000, 0.006);
+  nb.rec.om[0] += axis.dot(nb.rec.A) * k; nb.rec.om[1] += axis.dot(nb.rec.B) * k;
 }
-const _cp = new THREE.Vector3();
+const _cp = new THREE.Vector3(), _cs = new THREE.Vector3();
 function stir(x, y, vx, vy, strength) {
   // a finger through floating petals nudges them aside in its wake, it doesn't fling them
   if (!petals) return; const R = 70;
