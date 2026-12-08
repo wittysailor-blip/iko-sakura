@@ -1114,7 +1114,7 @@ function addFrontTwig(S) {
     path.push(p.toArray()); seg.push(acc); radii.push(lerp(0.014, 0.0048, Math.pow(i / (n - 1), 0.8))); }
   const li = S.limbs.length, K = 4;
   S.limbs.push({ path, seg, radii, L: acc, K, parent: null, parent_s: 0, depth: 1 });
-  for (let k = 0; k < K; k++) S.bones.push({ name: `L${li}_b${k}`, r: lerp(0.016, 0.006, k / (K - 1)), f: 0.8 + 0.25 * k, sail: k ? 2 : 1 });
+  for (let k = 0; k < K; k++) S.bones.push({ name: `L${li}_b${k}`, r: lerp(0.016, 0.006, k / (K - 1)), f: 0.8 + 0.25 * k, sail: k ? 1.2 : 1 });
   const scanT = S.attachments.find(a => a.kind !== 'leaf'), leafT = S.attachments.find(a => a.kind === 'leaf');
   const place = (tpl, frac, rot, sc, off = [0, 0, 0]) => {
     const p = new THREE.Vector3(), q = new THREE.Quaternion(), sv = new THREE.Vector3();
@@ -1213,26 +1213,30 @@ const gust = (t, x) => Math.max(-0.45, sn((t - x * W.vec.x / 3) * 0.22 * 6.283, 
 function stepPhysics(dt) {
   time += dt; const red = REDUCED ? 0.4 : 1;
   for (const b of BONES) {
-    const w = 2 * Math.PI * b.f, zeta = 0.12 + 0.02 * (b.sail - 1);
+    const w = 2 * Math.PI * b.f, zeta = 0.38;   // well damped: a branch settles, it doesn't keep whipping
     const v = Math.min(W.speed, 6) * red * (1 + Math.min(W.gust - 1, 2) * 0.35 * gust(time, b.head.x));
     const turb = sn(time * 1.7 + b.phase, b.k) * 0.35 + sn(time * 2.7 + b.phase * 2, 3.1) * 0.15;
     const taper = Math.pow(0.012 / Math.max(b.r, 0.006), 0.7);
-    const target = Math.min(GAIN * b.sail * taper * v * v * (1 + 0.6 * turb), 0.07);
-    const cross = 0.3 * GAIN * b.sail * taper * v * v * sn(time * 1.7 + b.phase * 3, 11.0);
+    const target = Math.min(GAIN * 0.7 * b.sail * taper * v * v * (1 + 0.5 * turb), 0.035);
+    const cross = Math.max(-0.012, Math.min(0.012, 0.25 * GAIN * b.sail * taper * v * v * sn(time * 1.7 + b.phase * 3, 11.0)));
+    // a finger nearby leans the twig a little (eased, so it follows the hand smoothly and lets go smoothly)
+    b.ext[0] += ((b.fx || 0) - b.ext[0]) * Math.min(dt * 10, 1); b.ext[1] += ((b.fy || 0) - b.ext[1]) * Math.min(dt * 10, 1);
     const kExt = b.grab ? 3.0 : 1.0;
     b.om[0] += (w * w * kExt * (target + b.ext[0] - b.th[0]) - 2 * zeta * w * b.om[0]) * dt;
     b.om[1] += (w * w * kExt * (cross + b.ext[1] - b.th[1]) - 2 * zeta * w * b.om[1]) * dt;
     b.th[0] += b.om[0] * dt; b.th[1] += b.om[1] * dt;
+    b.th[0] = Math.max(-0.06, Math.min(0.06, b.th[0])); b.th[1] = Math.max(-0.04, Math.min(0.04, b.th[1]));
   }
 }
-function applyPose() {
+function applyPose(dt = 1 / 60) {
   for (const b of BONES) { qa.setFromAxisAngle(b.A, b.th[0]); qb.setFromAxisAngle(b.B, b.th[1]); b.bone.quaternion.copy(qa).multiply(qb); }
   const v = W.speed * (REDUCED ? 0.4 : 1);
   for (const c of CLUSTERS) {
     const g = 1 + (W.gust - 1) * 0.5 * gust(time, c.rec.head.x);
-    const kick = Math.min(Math.abs(c.rec.om[0]) + Math.abs(c.rec.om[1]), 3) * 0.04;
-    const a = Math.min(0.003 * v + 0.0008 * v * v, 0.06) * (1 + 0.4 * (g - 1)) + kick * 0.6;
-    qa.setFromEuler(new THREE.Euler(a * sn(time * 3.1, c.ph), a * 0.5 * sn(time * 3.7, c.ph + 3), a * sn(time * 2.6, c.ph + 7)));
+    const a = Math.min(0.002 * v + 0.0005 * v * v, 0.03) * (1 + 0.25 * (g - 1));
+    c.rustle = Math.max(0, (c.rustle || 0) - dt * 1.6);
+    const r = c.rustle * c.rustle * 0.045, rt = time * 11 + c.ph;
+    qa.setFromEuler(new THREE.Euler(a * sn(time * 3.1, c.ph) + r * Math.sin(rt), a * 0.5 * sn(time * 3.7, c.ph + 3) + r * 0.6 * Math.sin(rt * 1.3 + 1), a * sn(time * 2.6, c.ph + 7) + r * Math.cos(rt * 0.9)));
     if (c.leaf) qa.setFromEuler(new THREE.Euler(a * 2.2 * sn(time * 4.2, c.ph), a * sn(time * 3.3, c.ph + 2), a * 1.6 * sn(time * 3.7, c.ph + 5)));
     c.obj.quaternion.copy(c.base).multiply(qa);
   }
@@ -1568,7 +1572,7 @@ function stepBlob(dt) {
 window.__ikoWord = { BLOB, blobFinger, stepBlob, P, CLUSTERS,
   clusterTargets: () => CLUSTERS.filter(c => !c.leaf).map(c => { const bs = c.obj.geometry.boundingSphere, ctr = c.obj.localToWorld(bs.center.clone()), wr = bs.radius * c.obj.getWorldScale(new THREE.Vector3()).x, s = toScreen(ctr);
     return [Math.round(s.x), Math.round(s.y), Math.round(wr / worldPerPx(camera.position.z - ctr.z))]; }),
-  brush: (x, y, vx, vy) => brush(x, y, vx, vy, 1 / 60) };   // for debugging in the console
+  brush: (x, y, vx, vy) => brush(x, y, vx, vy, 1 / 60), BONES, get pointer() { return pointer; }, stepPhysics, fingerField };   // for debugging in the console
 const cueEl = document.getElementById('cue'); let cueT = 0;
 function cueOpen(delay) {
   clearTimeout(cueT);
@@ -1628,6 +1632,7 @@ canvas.addEventListener('pointerdown', (e) => {
     pointer.grab.depth = camera.position.z - pointer.grab.grabPt.z; chain.forEach(b => b.grab = true);
   }
   if (!hint.classList.contains('gone')) hint.classList.add('gone');
+  if (!pointer.blob) brush(pointer.x, pointer.y, 0, 0, 0, true);   // even a touch without a swipe rustles the blossoms
 });
 canvas.addEventListener('pointermove', (e) => {
   const r = canvas.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top;
@@ -1669,18 +1674,20 @@ function release() {
   pointer.down = false;
 }
 canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
-function brush(x, y, vx, vy, dt) {
+function brush(x, y, vx, vy, dt, tap = false) {
   // a rustle: a finger through the blossoms loosens a petal or two; they drift off along the stroke,
   // the air soon takes their momentum and they settle into their own fall
-  const speed = Math.hypot(vx, vy); if (speed < 40) return; const now = performance.now();
+  const speed = Math.hypot(vx, vy); const now = performance.now();
   const dx = vx / speed, dy = -vy / speed, push = Math.min(speed / 700, 1.3);
   for (const c of CLUSTERS) {
     if (c.leaf) continue;
     const bs = c.obj.geometry.boundingSphere, ctr = c.obj.localToWorld(bs.center.clone()), wr = bs.radius * c.obj.getWorldScale(_cs).x;
     const s = toScreen(ctr), hitR = Math.min(Math.max(wr / worldPerPx(camera.position.z - ctr.z) * 0.8, 40), 110);
-    const d = Math.hypot(s.x - x, s.y - y); if (d > hitR || now - (c.lastBrush || 0) < 260) continue;
+    const d = Math.hypot(s.x - x, s.y - y); if (d > hitR * 1.15) continue;
+    c.rustle = Math.min(1, (c.rustle || 0) + (0.25 + Math.min(speed / 900, 0.6)) * (1 - d / (hitR * 1.15)));   // the blossoms tremble as the finger passes
+    if (d > hitR || (speed < 25 && !tap) || now - (c.lastBrush || 0) < 220) continue;
     c.lastBrush = now; soundRustle(x, speed);
-    const n = (Math.random() < 0.9 ? 1 : 0) + (speed > 450 && Math.random() < 0.45 ? 1 : 0) + (speed > 900 && Math.random() < 0.2 ? 1 : 0);
+    const n = (Math.random() < (tap ? 0.6 : 0.9) ? 1 : 0) + (speed > 450 && Math.random() < 0.45 ? 1 : 0) + (speed > 900 && Math.random() < 0.2 ? 1 : 0);
     for (let i = 0; i < n; i++) {
       let p = P.find(p => !p.alive);
       if (!p) p = P.filter(q => q.ground).sort((a, b) => b.rest - a.rest)[0];   // recycle the longest-resting fallen petal
@@ -1694,12 +1701,25 @@ function brush(x, y, vx, vy, dt) {
       p.fresh = 1.0 + Math.random() * 0.6;
     }
   }
-  // the twig under the finger gives a touch and settles, a few millimetres, not a bend
-  const nb = nearestBone(x, y); if (!nb || now - (nb.rec.lastNudge || 0) < 120) return; nb.rec.lastNudge = now;
-  const lever = nb.rec.tail.clone().sub(nb.rec.head), dir = new THREE.Vector3(vx, -vy, 0).normalize();
-  const axis = new THREE.Vector3().crossVectors(lever, dir); if (axis.lengthSq() < 1e-10) return; axis.normalize();
-  const k = Math.min(speed / 5000, 0.006);
-  nb.rec.om[0] += axis.dot(nb.rec.A) * k; nb.rec.om[1] += axis.dot(nb.rec.B) * k;
+}
+// the finger as a soft field: each twig within reach leans a little along the stroke, in proportion to how close
+// and how quick the touch is; a slow brush still moves it a touch, a fast one never more than a few degrees
+const _fa = new THREE.Vector3(), _fb = new THREE.Vector3(), _fl = new THREE.Vector3(), _fd = new THREE.Vector3(), _fx = new THREE.Vector3();
+function fingerField() {
+  const live = pointer.down && !pointer.blob, idle = performance.now() - pointer.t;
+  const sp = idle > 90 ? 0 : Math.hypot(pointer.vx, pointer.vy), R = 64;   // a finger resting still just presses
+  for (const b of BONES) {
+    b.fx = 0; b.fy = 0; if (!live) continue;
+    b.bone.getWorldPosition(_fa); _fb.copy(b.tail).sub(b.head); b.bone.localToWorld(_fb);
+    const A = toScreen(_fa), B = toScreen(_fb), dx = B.x - A.x, dy = B.y - A.y, L2 = dx * dx + dy * dy || 1;
+    const t = Math.min(Math.max(((pointer.x - A.x) * dx + (pointer.y - A.y) * dy) / L2, 0), 1);
+    const d = Math.hypot(A.x + dx * t - pointer.x, A.y + dy * t - pointer.y); if (d > R) continue;
+    const w = (1 - d / R) ** 2 * (0.35 + 0.65 * t);           // more at the twig's free end
+    _fd.set(sp > 1 ? pointer.vx / sp : 0, sp > 1 ? -pointer.vy / sp : -1, 0);   // a still press leans it gently away/down
+    _fl.copy(b.tail).sub(b.head); _fx.crossVectors(_fl, _fd); if (_fx.lengthSq() < 1e-10) continue; _fx.normalize();
+    const amt = w * (0.004 + Math.min(sp / 1200, 1) * 0.011);  // ~0.25 to ~0.9 degrees
+    b.fx = _fx.dot(b.A) * amt; b.fy = _fx.dot(b.B) * amt;
+  }
 }
 const _cp = new THREE.Vector3(), _cs = new THREE.Vector3();
 function stir(x, y, vx, vy, strength) {
@@ -1722,7 +1742,7 @@ function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.05); last = now;
   soundFrame(dt);
   if (renderPaused) { requestAnimationFrame(frame); return; }
-  if (BONES.length) { acc += dt; const h = 1 / 120; while (acc >= h) { stepPhysics(h); acc -= h; } applyPose(); stepPetals(dt); }
+  if (BONES.length) { acc += dt; const h = 1 / 120; while (acc >= h) { stepPhysics(h); acc -= h; } fingerField(); applyPose(dt); stepPetals(dt); }
   stepBlob(dt);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
