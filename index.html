@@ -1396,6 +1396,7 @@ canvas#sakura { transition: opacity .6s ease; }
     }
     if (!list || !list.length) { origin = origin || { lat: base.lat, lon: base.lon }; list = KNOWN[base.name] || KNOWN['Ueno Park']; ROUTE.here = false; } else ROUTE.here = true;
     ROUTE.list = decorate(list, ROUTE.here ? origin : null); ROUTE.origin = origin;
+    { const i = ROUTE.list.findIndex(p => hav(origin, p) > 300); ROUTE.sel = i < 0 ? 0 : i; }   // don't suggest the spot you're already standing in
     if (SES && SES.k === 'walk') prepareRoute();
     if (SES && SES.state === 'ready') renderSess();
   }
