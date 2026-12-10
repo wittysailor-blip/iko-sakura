@@ -25,8 +25,13 @@ Open it on your phone at https://wittysailor-blip.github.io/iko-sakura/ (add it 
 - Sessions talk to you (Web Speech): start line, a nearby green place, gentle tips every few minutes ("Smile check…"),
   km splits with pace (with location), halfway and goal, each stretch by name, breathing cues, sketch/photo prompts.
   "Voice guide on/off" sits on the live screen. Speech only plays while the page is open and the screen is on.
-- Ready screens for run, walk, sketch and photo walks show places to go: green spaces near you from OpenStreetMap
-  (Overpass API) once you allow location, otherwise a few hand-picked spots near Ueno or Hakone, each with walking directions.
+- Ready screens for run, walk, sketch and photo walks offer places to go as chips: green spaces near you from OpenStreetMap
+  (Overpass API) once you allow location ("Near me"), otherwise a few hand-picked spots near Ueno or Hakone.
+- A walk has no clock: footprints cross the breezy grass, and a map shows the walking route to the place you picked
+  (MapLibre + OpenFreeMap tiles, walking route from the FOSSGIS OSRM server). The voice reads the route and each turn as you reach it.
+- Sketch and photo walks show only the prompt, in a little 3D scene that matches it (a bright blue sky for "Something blue"),
+  a tally and Pause/Finish. Tap the prompt for the next one.
+- The weather card uses 3D weather art over a sky colour, faded to white behind the text so it stays readable.
 - After a run, walk, sketch or photo walk you're asked for a photo. It goes on your story for 24 hours (kept on this device in
   IndexedDB). The other people in the stories row are illustrated samples; real sharing needs an account system and a backend.
 
@@ -34,7 +39,8 @@ Open it on your phone at https://wittysailor-blip.github.io/iko-sakura/ (add it 
 - Sakura model: "[Updated] 桜 ソメイヨシノ Sakura Cherry Blossom CC0" by ffish.asia / floraZia.com on Sketchfab (CC0), reduced to ~53k triangles.
 - Bark texture: "Sakura Bark" from Poly Haven (CC0).
 - Wind: Open-Meteo current-weather API. Nearby places: © OpenStreetMap contributors (ODbL), via the Overpass API.
-- Rendering: three.js (MIT). Icons: Lucide (ISC). Type: system font, Inter fallback (SIL OFL).
+- Rendering: three.js (MIT). Maps: MapLibre GL JS (BSD-3-Clause), tiles by OpenFreeMap, © OpenMapTiles, data © OpenStreetMap contributors (ODbL); walking routes from routing.openstreetmap.de (FOSSGIS OSRM).
+- 3D weather and scene art: Microsoft Fluent Emoji 3D (MIT) — https://github.com/microsoft/fluentui-emoji Icons: Lucide (ISC). Type: system font, Inter fallback (SIL OFL).
 - Sounds (Wikimedia Commons, trimmed, filtered and re-encoded):
   - "Forest ambience (Gravity Sound)" and "Rustling leaves (Gravity Sound)" by Gravity Sound, CC BY 4.0 —
     https://commons.wikimedia.org/wiki/File:Forest_ambience_(Gravity_Sound).wav ,

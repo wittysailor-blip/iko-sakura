@@ -384,6 +384,112 @@ canvas#sakura { transition: opacity .6s ease; }
   background: rgba(255, 255, 255, 0.85); box-shadow: 0 10px 24px -10px rgba(0,0,0,.4); }
 .sv-petal svg { width: 26px; height: 26px; fill: none; stroke: #e07a9a; stroke-width: 1.6; transition: transform .4s cubic-bezier(.3, 1.6, .5, 1); }
 .sv-petal.sent svg { fill: #f4a6be; transform: scale(1.25) rotate(-10deg); }
+/* ---------------------------------------------------------------- v29: no overlap, 3D weather, prompt scenes, walk map */
+.hint { display: none !important; }
+.sess { display: flex; flex-direction: column; }
+.sess-media { position: relative; flex: 1 1 auto; height: auto !important; min-height: 120px; }
+.sess[data-state="live"] .sess-media, .sess[data-state="paused"] .sess-media { height: auto !important; }
+.sess-panel { position: relative; flex: none; }
+.sess-art .art { width: auto; height: min(66%, 230px); max-width: 64%; }
+/* weather: a 3D sky on the right, fading to light where the words are (NN/g: text over imagery needs a scrim for contrast) */
+.wx, .s-wxc { position: relative; overflow: hidden; isolation: isolate; }
+.wx { min-height: 88px; padding: 16px 18px; background: var(--wxbg) !important; box-shadow: 0 0 0 0.5px var(--line); }
+.wx::before, .s-wxc::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,.86) 38%, rgba(255,255,255,.35) 62%, rgba(255,255,255,0) 80%); }
+.wx .wx-txt, .s-wxc .wx-txt { position: relative; z-index: 2; max-width: 68%; }
+.wx-3d { position: absolute; z-index: 0; right: -6px; top: 50%; width: 118px; height: 118px; margin-top: -59px; animation: wx-float 7s ease-in-out infinite; filter: drop-shadow(0 10px 14px rgba(40, 60, 110, .18)); }
+.wx-3d.b { right: 78px; top: 14%; width: 54px; height: 54px; margin-top: 0; opacity: .85; animation-duration: 9s; animation-delay: -3s; }
+@keyframes wx-float { 50% { transform: translateY(-5px) rotate(-2deg); } }
+.wx[data-kind], .s-wxc[data-kind] { --wxbg: linear-gradient(120deg, #9fd0ff, #5ea9f5); }
+[data-kind="partly"] { --wxbg: linear-gradient(120deg, #b9dbfb, #7db6ee); } [data-kind="cloudy"] { --wxbg: linear-gradient(120deg, #d3dcea, #a8b8d2); }
+[data-kind="fog"] { --wxbg: linear-gradient(120deg, #e5e9ef, #c3ccd8); } [data-kind="rain"] { --wxbg: linear-gradient(120deg, #b7c6de, #7f95bb); }
+[data-kind="snow"] { --wxbg: linear-gradient(120deg, #e8f0fa, #bdd0ea); } [data-kind="storm"] { --wxbg: linear-gradient(120deg, #a9b1cc, #6c7699); }
+[data-kind="night"] { --wxbg: linear-gradient(120deg, #6f78c4, #303a7c); }
+.s-wxc { display: flex; align-items: center; height: 58px; margin: 16px auto 0; max-width: 320px; padding: 0 16px; border-radius: 18px; text-align: left; background: var(--wxbg); }
+.s-wxc .wx-3d { width: 80px; height: 80px; margin-top: -40px; right: 0; } .s-wxc .wx-3d.b { right: 58px; top: 6px; width: 34px; height: 34px; }
+.s-wxc b { display: block; font: 600 14px/1.2 var(--font); color: var(--ink); } .s-wxc .wx-txt span { display: block; margin-top: 2px; font: 400 12px/1.2 var(--font); color: var(--ink-2); }
+/* places: one line of chips instead of a list */
+.s-chips { display: flex; gap: 8px; margin: 14px -24px 0; padding: 2px 24px; overflow-x: auto; scrollbar-width: none; justify-content: safe center; }
+.s-chips::-webkit-scrollbar { display: none; }
+.s-chip { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 500 13px/1 var(--font); color: var(--ink-2); background: rgba(255, 255, 255, 0.6); transition: background .25s, color .25s; }
+.s-chip.on { color: #fff; background: var(--sess-ink); }
+.s-chip svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* voice: a quiet icon in the corner, not a line of text */
+.sess-voice { margin-left: auto; display: none; } .sess[data-state="live"] .sess-voice, .sess[data-state="paused"] .sess-voice { display: grid; }
+.sess-voice svg path:not(:first-child) { transition: opacity .3s; } .sess-voice.off svg path:not(:first-child) { opacity: 0; } .sess-voice.off { color: var(--ink-3); }
+.sess-voice:not(.off) svg path:nth-child(2) { animation: s-wave 2.4s ease-in-out infinite; } .sess-voice:not(.off) svg path:nth-child(3) { animation: s-wave 2.4s ease-in-out .3s infinite; }
+/* prompt scenes */
+.sess-scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.sess.scened .sess-media { opacity: 0; }
+.sess.scened .sess-kicker, .sess.scened .sess-x { background: rgba(255, 255, 255, 0.35); }
+.sc-layer { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .9s ease; }
+.sc-layer.in { opacity: 1; }
+.sc-it { position: absolute; height: auto; transform: translateX(var(--x, 0)); filter: drop-shadow(0 14px 20px rgba(30, 40, 80, .16)); }
+.sc-fx { position: absolute; inset: 0; }
+.sc-sky { background: linear-gradient(180deg, #1678ef 0%, #3d9bfb 38%, #8cc8ff 74%, #d6eeff 100%); }
+.sc-leaves { background: linear-gradient(175deg, #2e6a35 0%, #5c9a45 40%, #b9d572 78%, #f6efb9 100%); }
+.sc-leaves .sc-fx { background: repeating-linear-gradient(108deg, rgba(255, 249, 200, 0) 0 46px, rgba(255, 249, 200, .3) 46px 80px); filter: blur(10px);
+  -webkit-mask-image: linear-gradient(200deg, #000, transparent 75%); mask-image: linear-gradient(200deg, #000, transparent 75%); animation: sc-rays 7s ease-in-out infinite; }
+@keyframes sc-rays { 50% { opacity: .55; } }
+.sc-pattern { background: linear-gradient(180deg, #f7f0fd, #ece0fa); }
+.sc-pattern .sc-fx { inset: -40%; background: url(media/3d/cherry_blossom.png) 0 0 / 58px 58px; opacity: .42; transform: rotate(-12deg); animation: sc-pan 40s linear infinite; }
+@keyframes sc-pan { to { background-position: 290px 290px; } }
+.sc-small { background: linear-gradient(180deg, #fff6f7 0%, #fde6ec 58%, #f8d3de 100%); }
+.sc-shadow { background: linear-gradient(160deg, #fbf0dc 0%, #eed7b0 100%); }
+.sc-shadow .sc-it.shade, .sc-shadow .sc-it.shade2 { filter: brightness(0) blur(6px); opacity: .17; }
+.sc-paper { background: #fbf8f1 repeating-linear-gradient(0deg, transparent 0 31px, rgba(120, 140, 190, .14) 31px 32px); }
+.sc-ground { background: linear-gradient(180deg, #f1f7ea 0%, #d8e9c5 55%, #b2d295 100%); }
+.sc-tree { background: linear-gradient(180deg, #dcefff 0%, #eef7ee 55%, #d6eac3 100%); }
+.sc-it.float { animation: sc-float 7s ease-in-out infinite; } .sc-it.drift { animation: sc-drift 16s ease-in-out infinite; } .sc-it.drift2 { animation: sc-drift 21s ease-in-out infinite reverse; }
+.sc-it.sway { transform-origin: 50% 90%; animation: sc-sway 6s ease-in-out infinite; } .sc-it.sway2 { transform-origin: 50% 90%; animation: sc-sway 8s ease-in-out infinite reverse; }
+.sc-it.twinkle { animation: sc-tw 3.2s ease-in-out infinite; } .sc-it.twinkle2 { animation: sc-tw 4.1s ease-in-out infinite; }
+.sc-it.crawl { animation: sc-crawl 9s ease-in-out infinite; } .sc-it.shade { animation: sc-sway 9s ease-in-out infinite; transform-origin: 30% 80%; } .sc-it.shade2 { animation: sc-sway 11s ease-in-out infinite reverse; }
+@keyframes sc-float { 50% { transform: translate(var(--x, 0), -10px); } }
+@keyframes sc-drift { 50% { transform: translate(calc(var(--x, 0px) + 26px), 0); } }
+@keyframes sc-sway { 0%, 100% { transform: translateX(var(--x, 0)) rotate(-3deg); } 50% { transform: translateX(var(--x, 0)) rotate(3deg); } }
+@keyframes sc-tw { 50% { transform: scale(.75); opacity: .6; } }
+@keyframes sc-crawl { 0%, 100% { transform: translate(0, 0) rotate(-8deg); } 50% { transform: translate(-22px, -8px) rotate(6deg); } }
+.sess.scened .sess-panel { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-end; }
+.sess.scened .sess-media { flex: 0 0 0; min-height: 0; }
+.sc-prompt { margin: 0 auto auto; padding: 0 10px; max-width: 330px; border: 0; background: none; cursor: pointer; position: relative; top: 30%;
+  font: 600 34px/1.12 var(--font); letter-spacing: -0.025em; color: var(--scene-fg, var(--ink)); text-wrap: balance; animation: sc-in .9s cubic-bezier(.22, .61, .36, 1) both; }
+.sess.scened .sc-prompt { text-shadow: 0 1px 18px rgba(255, 255, 255, .5); }
+.sess.scened.scene-dark .sc-prompt { text-shadow: 0 2px 20px rgba(10, 50, 110, .38); }
+@keyframes sc-in { from { opacity: 0; transform: translateY(10px); } }
+.sc-count { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 18px; }
+.sc-dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.9); transition: background .3s, transform .3s; }
+.sc-dot.on { background: #fff; transform: scale(1.15); }
+.sc-n { min-width: 22px; font: 500 22px/1 var(--font); color: var(--scene-fg); font-variant-numeric: tabular-nums; }
+.sc-shot { width: 48px; height: 48px; margin-left: 6px; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 3px rgba(255,255,255,.45), 0 10px 20px -10px rgba(0,0,0,.4); color: var(--sess-ink); font: 300 26px/1 var(--font); }
+.sc-shot:active { transform: scale(.92); }
+.sess.scened .s-btn.soft { background: rgba(255, 255, 255, 0.82); }
+/* walk: footprints on the breeze, then the map */
+.walk-fp { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .8s ease; perspective: 520px; }
+.sess[data-k="walk"][data-state="live"] .walk-fp, .sess[data-k="walk"][data-state="paused"] .walk-fp { opacity: 1; }
+.fp-plane { position: absolute; left: 50%; bottom: 0; width: 190px; height: 115%; transform: translateX(-50%) rotateX(48deg); transform-origin: 50% 100%; }
+.fp-plane i { position: absolute; width: 42px; height: 72px; opacity: 0; animation: fp 4.8s linear infinite; filter: drop-shadow(0 2px 4px rgba(30, 60, 30, .25));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 52'%3E%3Cg fill='%23ffffff'%3E%3Cpath d='M15 18c6 0 9 6 8.5 14-.5 7-3 12-8.5 12S6 39 6.2 32C6.4 24 9 18 15 18z'/%3E%3Cellipse cx='15' cy='48.5' rx='6' ry='3.2'/%3E%3Ccircle cx='9' cy='11' r='2.6'/%3E%3Ccircle cx='14' cy='8.5' r='2.8'/%3E%3Ccircle cx='19.5' cy='10' r='2.4'/%3E%3Ccircle cx='23' cy='14' r='2'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+.fp-plane i:nth-child(odd) { left: 38px; } .fp-plane i:nth-child(even) { left: 110px; transform: scaleX(-1); }
+@keyframes fp { 0% { opacity: 0; } 5% { opacity: .9; } 50% { opacity: .55; } 78%, 100% { opacity: 0; } }
+.sess[data-state="paused"] .fp-plane i { animation-play-state: paused; }
+.s-map { position: relative; height: min(46vh, 400px); margin: 4px -8px 0; border-radius: 26px; overflow: hidden; background: #eef3ea; box-shadow: 0 0 0 0.5px var(--line), 0 18px 40px -24px rgba(30, 50, 40, .35); }
+.map-box { position: absolute; inset: 0; }
+.map-box.fb .map-fb { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-pin { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: #fff; box-shadow: 0 8px 18px -8px rgba(0,0,0,.4); }
+.map-pin .art { width: 30px; height: 30px; transform: rotate(45deg); }
+.map-pin.fb { position: absolute; left: 75%; top: 14%; }
+.map-me { width: 18px; height: 18px; border-radius: 50%; background: #2f7df6; border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(47, 125, 246, .18), 0 2px 6px rgba(0,0,0,.3); animation: me-pulse 2.4s ease-in-out infinite; }
+@keyframes me-pulse { 50% { box-shadow: 0 0 0 14px rgba(47, 125, 246, .08), 0 2px 6px rgba(0,0,0,.3); } }
+.s-mapinfo { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 18px; text-align: left;
+  background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 8px 22px -14px rgba(0,0,0,.35); }
+.s-mapinfo:empty { display: none; }
+.s-mapinfo b { font: 600 15px/1.2 var(--font); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .s-mapinfo span { flex: none; font: 500 13px/1 var(--font); color: var(--sess-ink); }
+.s-walked { min-height: 14px; margin: 10px 0 0; font: 500 12px/1 var(--font); color: var(--ink-3); }
+.sess[data-k="walk"][data-state="live"] .sess-media, .sess[data-k="walk"][data-state="paused"] .sess-media { min-height: 150px; }
+.maplibregl-ctrl-attrib { font-size: 9px !important; }
+.sess.scene-dark .sc-dot { background: rgba(255,255,255,.35); } .sess:not(.scene-dark) .sc-dot { background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1.5px var(--sess-ink); } .sess:not(.scene-dark) .sc-dot.on { background: var(--sess-ink); }
 /* ---------------------------------------------------------------- bouquet */
 .bq-open { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 16px; padding: 12px 14px; border: 0; border-radius: 20px; cursor: pointer; text-align: left;
   background: linear-gradient(120deg, rgba(247, 195, 211, 0.4), rgba(255, 255, 255, 0.75)); box-shadow: 0 0 0 0.5px var(--line); }
@@ -542,13 +648,15 @@ canvas#sakura { transition: opacity .6s ease; }
       <div class="g-list" id="goalList"></div>
     </div>
     <section class="sess" id="sess" aria-hidden="true">
+      <div class="sess-scene" id="sessScene"></div>
       <div class="sess-media" id="sessMedia">
         <video id="vIdle" muted playsinline loop preload="auto"></video>
         <video id="vStart" muted playsinline preload="metadata"></video>
         <video id="vLoop" muted playsinline loop preload="metadata"></video>
         <div class="sess-art" id="sessArt"></div>
+        <div class="walk-fp" aria-hidden="true"><div class="fp-plane"><i style="bottom:0%;animation-delay:0s"></i><i style="bottom:12%;animation-delay:.6s"></i><i style="bottom:24%;animation-delay:1.2s"></i><i style="bottom:36%;animation-delay:1.8s"></i><i style="bottom:48%;animation-delay:2.4s"></i><i style="bottom:60%;animation-delay:3s"></i><i style="bottom:72%;animation-delay:3.6s"></i><i style="bottom:84%;animation-delay:4.2s"></i></div></div>
       </div>
-      <div class="sess-top"><button class="sess-x" id="sessClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><span class="sess-kicker" id="sessKicker"></span></div>
+      <div class="sess-top"><button class="sess-x" id="sessClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><span class="sess-kicker" id="sessKicker"></span><button class="sess-x sess-voice" id="sVoiceTop" type="button" aria-label="Voice guide"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></button></div>
       <div class="sess-panel" id="sessPanel"></div>
     </section>
     <section class="sv" id="sv" aria-label="Story">
@@ -968,7 +1076,7 @@ canvas#sakura { transition: opacity .6s ease; }
       ja: ['にこにこラン', '笑顔で話せるくらいのペースで。ゆっくりでいい。', 'いいランでした'],
       tips: { en: ['Smile check: could you hum a song right now? Then this is your pace.', 'Shoulders soft, hands loose.', 'Short, light steps. Let the ground come to you.', 'If you can’t talk, slow down. That’s the whole trick.'],
               ja: ['スマイルチェック：鼻歌が歌えるなら、それがあなたのペース。', '肩の力をぬいて、手はふんわり。', '小さく軽い歩幅で。', '話せないなら少しゆっくり。それだけ。'] } },
-    walk: { kind: 'move', art: 'clover', goal: 30, bg: '#ecf5e8', ink: '#2f6b3a',
+    walk: { kind: 'move', art: 'clover', goal: 30, walkVid: true, bg: '#ecf5e8', ink: '#2f6b3a',
       en: ['Walk', 'No destination. Notice three things on the way.', 'Nice walk'], ja: ['散歩', '行き先なし。途中で3つ、気づいたことを。', 'いい散歩でした'],
       tips: { en: ['What can you hear that you usually don’t?', 'Find something that’s growing.', 'Look up for a moment.'], ja: ['いつもは聞こえない音は？', '育っているものをひとつ見つけて。', '少しだけ上を見て。'] } },
     sketch: { kind: 'timer', art: 'iris', goal: 20, bg: '#f1effb', ink: '#4d3fa6', counter: ['sketch', 'sketches', 'スケッチ'],
@@ -1010,9 +1118,10 @@ canvas#sakura { transition: opacity .6s ease; }
   function media(k) {
     const a = ACT[k]; SV.style.setProperty('--sess-bg', a.bg); SV.style.setProperty('--sess-ink', a.ink);
     for (const v of [vIdle, vStart, vLoop]) { v.classList.remove('show'); v.pause(); }
-    $('sessArt').innerHTML = a.video ? '' : ART[a.art];
-    SV.classList.toggle('has-video', !!a.video);
-    if (a.video) {
+    const vid = a.video || a.walkVid; SV.dataset.k = k;
+    $('sessArt').innerHTML = vid ? '' : ART[a.art];
+    SV.classList.toggle('has-video', !!vid);
+    if (vid) {
       if (!vIdle.src) { vIdle.poster = 'media/run_idle.jpg'; vIdle.src = 'media/run_idle.mp4'; vStart.src = 'media/run_start.mp4'; vLoop.src = 'media/run_loop.mp4'; }
       vIdle.currentTime = 0; vIdle.classList.add('show'); vIdle.play().catch(() => {});
     }
@@ -1024,6 +1133,7 @@ canvas#sakura { transition: opacity .6s ease; }
     if (a.kind === 'count') SES.n = (S.counts && S.counts[dk] && S.counts[dk][k]) || 0;
     if (a.kind === 'check') SES.checks = Object.assign({}, (S.checks && S.checks[dk] && S.checks[dk][k]) || {});
     media(k); SV.classList.toggle('dim', false); SV.classList.add('on'); SV.setAttribute('aria-hidden', 'false');
+    setScene(null); if (k === 'walk' && ROUTE.list) prepareRoute();
     if (OUTDOOR[k] && !ROUTE.list && !ROUTE.busy) { ROUTE.busy = true; let here = false; try { here = localStorage.getItem('iko.loc') === '1'; } catch (e) {} loadRoutes(here).finally(() => { ROUTE.busy = false; }); }
     renderSess();
   }
@@ -1043,12 +1153,14 @@ canvas#sakura { transition: opacity .6s ease; }
         const pt = { lat: c.latitude, lon: c.longitude };
         if (SES.last) { const d = hav(SES.last, pt); if (d > 2 && d < 80) SES.dist += d; else if (d >= 80) { SES.last = pt; return; } }
         SES.last = pt; SES.gps = true;
+        if (SES.k === 'walk') { if (!SES.gpsPlanned) { SES.gpsPlanned = 1; prepareRoute(); } onGps(pt); }
       }, () => { if (SES) SES.gpsDenied = true; }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 });
     }
     if (a.kind === 'guided') SES.stepAt = 0;
     if (a.dim) SV.classList.add('dim');
     SES.said = { km: 0, half: false, goal: false, tip: -1, br: -1, prompt: 0 };
     say(startLine(SES));
+    if (SES.k === 'walk' && !MAP.plan) prepareRoute().then(p => { if (p && SES && SES.state === 'live') say(routeLine(p)); });
     renderSess(); tickLoop();
   }
   function pauseSess() {
@@ -1094,13 +1206,14 @@ canvas#sakura { transition: opacity .6s ease; }
   function updateLive() {
     const a = SES.a, t = elapsed(), l = u();
     const T = $('sTime'); if (T) T.textContent = fmt(t);
-    if (a.kind === 'move') {
+    if (SES.k === 'walk') mapInfo();
+    else if (a.kind === 'move') {
       const km = SES.dist / 1000; $('sDist').textContent = SES.gps ? km.toFixed(2) : '–';
       $('sPace').textContent = SES.gps && km > 0.05 ? fmt(t / km).replace(/^(\d+):(\d+)$/, '$1:$2') : '–';
       $('sNote').textContent = SES.gpsDenied || !navigator.geolocation ? l.gps : '';
     }
     coach(t);
-    if (a.kind === 'timer' && a.goal) { const p = Math.min(t / (a.goal * 60), 1); $('sRing').style.setProperty('--p', p); }
+    if (a.kind === 'timer' && a.goal && $('sRing')) { const p = Math.min(t / (a.goal * 60), 1); $('sRing').style.setProperty('--p', p); }
     if (a.kind === 'guided') {
       let rem = t, i = 0; while (i < a.steps.length && rem >= a.steps[i][2]) { rem -= a.steps[i][2]; i++; }
       if (i >= a.steps.length) { finishSess(); return; }
@@ -1129,7 +1242,7 @@ canvas#sakura { transition: opacity .6s ease; }
         ${btn('sDone', n === items.length ? l.done : l.saved, 'primary-s')}`;
     } else if (st === 'ready') {
       const meta = a.kind === 'guided' ? `${a.steps.length} ${ja() ? 'ストレッチ' : 'stretches'} · ${l.goal(Math.round(a.steps.reduce((s, x) => s + x[2], 0) / 60))}` : a.goal ? l.goal(a.goal) : '';
-      h = `<h2 class="s-title">${title}</h2><p class="s-sub">${sub}</p>${meta ? `<p class="s-meta">${meta}</p>` : ''}${wxLine()}${OUTDOOR[SES.k] ? routesHtml() : ''}${btn('sStart', l.start, 'go')}`;
+      h = `<h2 class="s-title">${title}</h2><p class="s-sub">${sub}</p>${a.kind === 'guided' ? `<p class="s-meta">${meta}</p>` : ''}${OUTDOOR[SES.k] || a.kind === 'move' ? wxCard() : ''}${OUTDOOR[SES.k] ? placesHtml() : ''}${btn('sStart', l.start, 'go')}`;
     } else if (st === 'done') {
       const t = SES.acc, km = SES.dist / 1000;
       const stats = [[fmt(t), l.time]];
@@ -1143,23 +1256,33 @@ canvas#sakura { transition: opacity .6s ease; }
     } else {
       // live or paused
       const paused = st === 'paused', ctl = `<div class="s-ctl">${btn(paused ? 'sResume' : 'sPause', paused ? l.resume : l.pause, 'soft')}${btn('sFinish', l.finish, 'end')}</div>`;
-      if (a.kind === 'move') {
+      if (SES.k === 'walk') {
+        h = `<div class="s-map" id="sMapSlot"><div class="s-mapinfo" id="sMapInfo"></div></div><p class="s-walked" id="sWalked"></p>${ctl}`;
+      } else if (a.kind === 'move') {
         h = `<div class="s-big" id="sTime">0:00</div><div class="s-row"><div><b id="sDist">–</b><span>${l.dist}</span></div><div><b id="sPace">–</b><span>${l.pace}</span></div></div>
-          <p class="s-note" id="sNote"></p>${voiceBtn()}${ctl}`;
+          <p class="s-note" id="sNote"></p>${ctl}`;
       } else if (a.kind === 'guided') {
         const s = a.steps[SES.step], nx = a.steps[SES.step + 1];
         h = `<p class="s-kick">${SES.step + 1} / ${a.steps.length}</p><h2 class="s-title">${ja() ? s[1] : s[0]}</h2>
-          <div class="s-ring" id="sRing"><span id="sLeft">${s[2]}</span></div><p class="s-note">${nx ? `${l.next}: ${ja() ? nx[1] : nx[0]}` : ''}</p><div class="s-big sm" id="sTime">0:00</div>${voiceBtn()}${ctl}`;
+          <div class="s-ring" id="sRing"><span id="sLeft">${s[2]}</span></div><p class="s-note">${nx ? `${l.next}: ${ja() ? nx[1] : nx[0]}` : ''}</p><div class="s-big sm" id="sTime">0:00</div>${ctl}`;
       } else if (a.kind === 'breath') {
-        h = `<div class="s-orbwrap"><div class="s-orb" id="sOrb"></div></div><p class="s-phase" id="sPhase">${l.bIn}</p><div class="s-big sm" id="sTime">0:00</div>${voiceBtn()}${ctl}`;
+        h = `<div class="s-orbwrap"><div class="s-orb" id="sOrb"></div></div><p class="s-phase" id="sPhase">${l.bIn}</p><div class="s-big sm" id="sTime">0:00</div>${ctl}`;
+      } else if (SCENE_OF[SES.k]) {
+        // sketch and photo walks: no clock, just what to look for, and a tally
+        const tips = ja() ? a.tips.ja : a.tips.en, T = SES.k === 'photo' ? 5 : 0;
+        const tally = T ? [...Array(T)].map((_, i) => `<i class="sc-dot${i < SES.n ? ' on' : ''}"></i>`).join('') : `<b class="sc-n" id="sN">${SES.n}</b>`;
+        h = `<button class="sc-prompt" id="sPrompt" type="button">${tips[SES.tip % tips.length]}</button><div class="sc-count">${tally}<button class="sc-shot" id="sPlus" type="button" aria-label="${SES.k === 'photo' ? 'Frame found' : 'Sketch done'}">+</button></div>${ctl}`;
       } else {
         const tips = a.tips ? (ja() ? a.tips.ja : a.tips.en) : null;
         h = `<div class="s-ring big" id="sRing"><div class="s-big" id="sTime">0:00</div></div>
           ${tips ? `<button class="s-prompt" id="sPrompt" type="button"><span>${l.tryThis}</span>${tips[SES.tip % tips.length]}</button>` : ''}
-          ${a.counter ? `<div class="s-counter"><button class="s-minus" id="sMinus" type="button">−</button><b id="sN">${SES.n}</b><span>${SES.n === 1 ? (ja() ? a.counter[2] : a.counter[0]) : (ja() ? a.counter[2] : a.counter[1])}</span><button class="s-plus" id="sPlus" type="button">+</button></div>` : ''}${voiceBtn()}${ctl}`;
+          ${a.counter ? `<div class="s-counter"><button class="s-minus" id="sMinus" type="button">−</button><b id="sN">${SES.n}</b><span>${SES.n === 1 ? (ja() ? a.counter[2] : a.counter[0]) : (ja() ? a.counter[2] : a.counter[1])}</span><button class="s-plus" id="sPlus" type="button">+</button></div>` : ''}${ctl}`;
       }
     }
     P.innerHTML = h;
+    setScene(st === 'live' || st === 'paused' ? sceneKey(SES) : null);
+    if (SES.k === 'walk' && (st === 'live' || st === 'paused')) mountMap();
+    $('sVoiceTop').classList.toggle('off', !VOICE.on);
     P.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,.61,.36,1)' });
     if (st === 'live') updateLive();
   }
@@ -1241,6 +1364,7 @@ canvas#sakura { transition: opacity .6s ease; }
     }
     if (!list || !list.length) { origin = origin || { lat: base.lat, lon: base.lon }; list = KNOWN[base.name] || KNOWN['Ueno Park']; ROUTE.here = false; } else ROUTE.here = true;
     ROUTE.list = decorate(list, ROUTE.here ? origin : null); ROUTE.origin = origin;
+    if (SES && SES.k === 'walk') prepareRoute();
     if (SES && SES.state === 'ready') renderSess();
   }
   const mapsUrl = (p) => /iPhone|iPad|Mac/.test(navigator.userAgent) ? `https://maps.apple.com/?daddr=${p.lat},${p.lon}&dirflg=w` : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=walking`;
@@ -1252,7 +1376,7 @@ canvas#sakura { transition: opacity .6s ease; }
     return `<div class="s-places"><p class="s-ph">${ROUTE.here ? L2.near : L2.h}</p>${items}${ROUTE.here ? '' : `<button class="s-here" id="sHere" type="button">${L2.here}</button>`}</div>`;
   }
   function headsUp() {
-    const p = ROUTE.list && ROUTE.list[0]; if (!p) return '';
+    const p = selPlace(); if (!p) return '';
     if (p.d == null) return ja() ? `近くなら、${p.ja}。${p.w ? p.w[1] + 'です。' : ''}` : `If you’re nearby, try ${p.n}: ${p.w ? p.w[0] : ''}.`;
     if (p.d > 2500) return '';
     return vo().head(ja() ? p.ja : p.n, sayDist(p.d), DIRS[ja() ? 'ja' : 'en'][Math.round(p.b / 45) % 8]);
@@ -1341,6 +1465,7 @@ canvas#sakura { transition: opacity .6s ease; }
   };
   function startLine(s) {
     const a = s.a, [title, sub] = ja() ? a.ja : a.en, tips = a.tips ? (ja() ? a.tips.ja : a.tips.en) : null;
+    if (s.k === 'walk' && MAP.plan) return `${title}. ${routeLine(MAP.plan)}`;
     if (a.kind === 'move') return `${title}. ${s.k === 'run' ? vo().runGo : vo().walkGo} ${headsUp()}`;
     if (a.kind === 'guided') return `${a.steps.length} ${ja() ? 'つのストレッチ。まずは' : 'stretches. First,'} ${ja() ? a.steps[0][1] : a.steps[0][0]}.`;
     if (a.kind === 'breath') return vo().breathe;
@@ -1362,7 +1487,7 @@ canvas#sakura { transition: opacity .6s ease; }
       if (t < 36 && ph !== 1 && k !== d.br) { d.br = k; say(ph === 0 ? vo().inn : vo().out); }
     } else if (a.kind === 'timer') {
       const pi = Math.floor(t / 300);
-      if (tips && pi > d.prompt) { d.prompt = pi; SES.tip++; const el = $('sPrompt'); if (el) el.lastChild.textContent = tips[SES.tip % tips.length]; say(tips[SES.tip % tips.length]); return; }
+      if (tips && pi > d.prompt) { d.prompt = pi; SES.tip++; const el = $('sPrompt'); if (el) el.textContent = tips[SES.tip % tips.length]; setScene(sceneKey(SES)); say(tips[SES.tip % tips.length]); return; }
       if (a.goal && !a.dim && !d.goal && t >= a.goal * 60) { d.goal = true; say(vo().goal(a.goal)); }
     }
   }
@@ -1375,15 +1500,176 @@ canvas#sakura { transition: opacity .6s ease; }
       if (navigator.vibrate) navigator.vibrate(10); renderSess();
     } catch (err) { toast(ja() ? '写真を読み込めませんでした' : 'Couldn’t read that photo'); }
   });
+  // ================================================================ 3D weather, scenes for prompts, places as chips
+  const E3 = (n) => `media/3d/${n}.png`;
+  const WX3D = { clear: ['sun'], partly: ['sun_behind_small_cloud'], cloudy: ['sun_behind_large_cloud', 'cloud'], fog: ['fog'], rain: ['cloud_with_rain'],
+    snow: ['cloud_with_snow', 'snowflake'], storm: ['cloud_with_lightning_and_rain'], night: ['crescent_moon', 'star'] };
+  function wx3d(kind) { const [a, b] = WX3D[kind] || WX3D.clear; return `<img class="wx-3d" src="${E3(a)}" alt="">${b ? `<img class="wx-3d b" src="${E3(b)}" alt="">` : ''}`; }
+  function wxCard() {
+    if (!WX.data) return ''; const d = WX.data, k = wxKind(d.code, d.day), T = WXT[ja() ? 'ja' : 'en'];
+    return `<div class="s-wxc" data-kind="${k}">${wx3d(k)}<span class="wx-txt"><b>${d.guess ? '' : `${d.t}° · `}${T[k]}</b><span>${ja() ? d.ja : d.name}</span></span></div>`;
+  }
+  // each prompt gets its own little world, so the screen shows what to look for instead of telling you
+  const SCENES = {
+    sky: { fg: '#fff', items: [['sun', 'r:-9%;t:13%;w:124px', 'float'], ['cloud', 'l:-20%;t:45%;w:220px', 'drift'], ['cloud', 'r:-26%;t:57%;w:260px', 'drift2'], ['cloud', 'l:24%;t:70%;w:130px', 'drift']] },
+    leaves: { fg: '#fff', items: [['leaf_fluttering_in_wind', 'l:2%;t:12%;w:104px', 'sway'], ['herb', 'r:-8%;t:46%;w:180px', 'sway2'], ['leaf_fluttering_in_wind', 'l:10%;t:62%;w:84px', 'drift']] },
+    pattern: { fg: '#3b2f55', items: [] },
+    small: { fg: '#4a2a35', items: [['seedling', 'l:50%;t:56%;w:170px;x:-50%', ''], ['lady_beetle', 'l:56%;t:51%;w:56px', 'crawl'], ['sparkles', 'l:12%;t:15%;w:60px', 'twinkle'], ['sparkles', 'r:14%;t:44%;w:40px', 'twinkle2']] },
+    shadow: { fg: '#4b3a22', items: [['sun', 'r:-12%;t:14%;w:110px', 'float'], ['butterfly', 'l:-6%;t:44%;w:300px', 'shade'], ['herb', 'r:-12%;t:58%;w:260px', 'shade2']] },
+    paper: { fg: '#2c2a33', items: [['pencil', 'r:8%;t:58%;w:110px', 'sway']] },
+    ground: { fg: '#2d3b22', items: [['mushroom', 'l:10%;t:60%;w:92px', ''], ['shamrock', 'r:8%;t:64%;w:110px', 'sway'], ['fallen_leaf', 'l:46%;t:72%;w:80px', 'drift'], ['seedling', 'l:30%;t:52%;w:70px', 'sway2']] },
+    tree: { fg: '#24402a', items: [['herb', 'l:50%;t:34%;w:240px;x:-50%', 'sway'], ['bird', 'r:10%;t:16%;w:64px', 'float']] },
+  };
+  const SCENE_OF = { photo: ['sky', 'leaves', 'pattern', 'small', 'shadow'], sketch: ['shadow', 'paper', 'ground', 'tree'] };
+  const sceneKey = (s) => { const l = SCENE_OF[s.k]; return l ? l[s.tip % l.length] : null; };
+  function sceneHtml(key) {
+    const sc = SCENES[key]; if (!sc) return '';
+    const st = (spec) => spec.split(';').map(kv => { const [k, v] = kv.split(':'); return k === 'l' ? `left:${v}` : k === 'r' ? `right:${v}` : k === 't' ? `top:${v}` : k === 'w' ? `width:${v}` : k === 'x' ? `--x:${v}` : ''; }).join(';');
+    return `<div class="sc-layer sc-${key}" style="--fg:${sc.fg}"><i class="sc-fx"></i>${sc.items.map(([n, spec, an], i) => `<img class="sc-it ${an}" style="${st(spec)};animation-delay:${-i * 1.7}s" src="${E3(n)}" alt="">`).join('')}</div>`;
+  }
+  function setScene(key) {
+    const host = $('sessScene'); if (!host) return;
+    if (host.dataset.key === key) return; host.dataset.key = key || '';
+    SV.classList.toggle('scened', !!key); SV.classList.toggle('scene-dark', !!key && SCENES[key].fg === '#fff'); if (!key) { host.innerHTML = ''; return; }
+    const old = [...host.children]; host.insertAdjacentHTML('beforeend', sceneHtml(key));
+    const nu = host.lastElementChild; SV.style.setProperty('--scene-fg', SCENES[key].fg);
+    requestAnimationFrame(() => nu.classList.add('in')); setTimeout(() => old.forEach(o => o.remove()), 900);
+  }
+  const PIN = '<svg viewBox="0 0 24 24"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>';
+  const selPlace = () => ROUTE.list ? ROUTE.list[Math.min(ROUTE.sel || 0, ROUTE.list.length - 1)] : null;
+  function placesHtml() {
+    if (!ROUTE.list) return ''; const sel = Math.min(ROUTE.sel || 0, ROUTE.list.length - 1);
+    return `<div class="s-chips">${ROUTE.list.map((p, i) => `<button class="s-chip${i === sel ? ' on' : ''}" data-p="${i}" type="button">${ja() ? p.ja : p.n}</button>`).join('')}${ROUTE.here ? '' : `<button class="s-chip near" id="sHere" type="button">${PIN}${ja() ? '近く' : 'Near me'}</button>`}</div>`;
+  }
+
+  // ================================================================ the walk: a map to where you're going, and a voice for the turns
+  const MAP = { lib: null, map: null, box: null, plan: null, planFor: '', said: {}, arrived: false, me: null };
+  function loadMapLib() {
+    if (window.maplibregl) return Promise.resolve(); if (MAP.lib) return MAP.lib;
+    MAP.lib = new Promise((res, rej) => {
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'vendor/maplibre-gl.css'; document.head.appendChild(l);
+      const s = document.createElement('script'); s.src = 'vendor/maplibre-gl.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+    return MAP.lib;
+  }
+  async function fetchRoute(o, d) {
+    try {
+      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 9000);
+      const r = await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${o.lon},${o.lat};${d.lon},${d.lat}?overview=full&geometries=geojson&steps=true`, { signal: ctl.signal });
+      const rt = ((await r.json()).routes || [])[0]; if (!rt) throw new Error('no route');
+      return { coords: rt.geometry.coordinates, dist: rt.distance, steps: rt.legs[0].steps.map(s => ({ type: s.maneuver.type, mod: s.maneuver.modifier, exit: s.maneuver.exit, loc: { lon: s.maneuver.location[0], lat: s.maneuver.location[1] }, name: s.name, b: s.maneuver.bearing_after })) };
+    } catch (e) { return { coords: [[o.lon, o.lat], [d.lon, d.lat]], dist: hav(o, d), steps: [], straight: true }; }
+  }
+  function planOrigin() {
+    if (SES && SES.last) return SES.last; if (ROUTE.here && ROUTE.origin) return ROUTE.origin;
+    const b = window.IkoHome && window.IkoHome.place ? window.IkoHome.place() : { lat: 35.7148, lon: 139.7731 }; return { lat: b.lat, lon: b.lon };
+  }
+  async function prepareRoute() {
+    const d = selPlace(); if (!d) return null; const o = planOrigin(), id = `${d.n}|${o.lat.toFixed(4)},${o.lon.toFixed(4)}`;
+    if (MAP.planFor === id && MAP.plan) return MAP.plan;
+    MAP.planFor = id; const plan = await fetchRoute(o, d); if (MAP.planFor !== id) return MAP.plan;
+    plan.o = o; plan.d = d; MAP.plan = plan; MAP.said = {}; MAP.arrived = false; drawRoute(); return plan;
+  }
+  const mins = (m) => Math.max(1, Math.round(m / 75));                       // an easy walk: ~4.5 km/h
+  const distTxt = (m) => m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
+  const DIR = (b) => DIRS[ja() ? 'ja' : 'en'][Math.round(((b % 360) + 360) % 360 / 45) % 8];
+  function instr(s) {
+    const J = ja(), on = s.name ? (J ? `${s.name}へ` : ` onto ${s.name}`) : '', m = s.mod || 'straight';
+    if (s.type === 'depart') return J ? `${DIR(s.b)}へ歩きはじめます。` : `Head ${DIR(s.b)}${s.name ? ` on ${s.name}` : ''}.`;
+    if (s.type === 'roundabout' || s.type === 'rotary') return J ? `ロータリーで${s.exit || 1}番目の出口へ。` : `At the roundabout, take exit ${s.exit || 1}.`;
+    const en = { left: 'Turn left', right: 'Turn right', 'slight left': 'Bear left', 'slight right': 'Bear right', 'sharp left': 'Turn sharp left', 'sharp right': 'Turn sharp right', uturn: 'Turn around', straight: 'Keep straight' };
+    const jp = { left: '左に曲がります', right: '右に曲がります', 'slight left': 'やや左へ', 'slight right': 'やや右へ', 'sharp left': '大きく左へ', 'sharp right': '大きく右へ', uturn: '引き返します', straight: 'まっすぐ進みます' };
+    return J ? `${on ? on + '。' : ''}${jp[m] || jp.straight}。` : `${en[m] || en.straight}${on}.`;
+  }
+  function routeLine(p) {
+    const n = ja() ? p.d.ja : p.d.n, first = p.steps[0] ? ' ' + instr(p.steps[0]) : '';
+    return ja() ? `${n}まで、約${sayDist(p.dist)}、${mins(p.dist)}分ほど。${first}` : `Heading to ${n}. About ${sayDist(p.dist)}, around ${mins(p.dist)} minute${mins(p.dist) > 1 ? 's' : ''}.${first}`;
+  }
+  function remaining(pt) {
+    const c = MAP.plan && MAP.plan.coords; if (!c) return null; let bi = 0, bd = 1e12;
+    c.forEach(([lon, lat], i) => { const d = hav(pt, { lat, lon }); if (d < bd) { bd = d; bi = i; } });
+    let r = bd; for (let i = bi; i < c.length - 1; i++) r += hav({ lon: c[i][0], lat: c[i][1] }, { lon: c[i + 1][0], lat: c[i + 1][1] }); return r;
+  }
+  function mapInfo() {
+    const el = $('sMapInfo'); if (!el || !MAP.plan) return; const p = MAP.plan, here = SES && SES.gps && SES.last;
+    const left = here ? remaining(SES.last) : p.dist;
+    el.innerHTML = MAP.arrived ? `<b>${ja() ? p.d.ja : p.d.n}</b><span>${ja() ? '到着しました' : 'You’re here'}</span>`
+      : `<b>${ja() ? p.d.ja : p.d.n}</b><span>${distTxt(left)} · ${mins(left)} ${ja() ? '分' : 'min'}</span>`;
+    const w = $('sWalked'); if (w) w.textContent = SES && SES.gps ? `${(SES.dist / 1000).toFixed(2)} km ${ja() ? '歩いた' : 'walked'}` : '';
+  }
+  function onGps(pt) {
+    if (!MAP.plan || !SES || SES.k !== 'walk') return;
+    if (MAP.me) MAP.me.setLngLat([pt.lon, pt.lat]);
+    MAP.plan.steps.forEach((s, i) => { if (i > 0 && s.type !== 'arrive' && !MAP.said[i] && hav(pt, s.loc) < 30) { MAP.said[i] = 1; say(instr(s)); } });
+    if (!MAP.arrived && hav(pt, MAP.plan.d) < 40) { MAP.arrived = true; say(ja() ? `${MAP.plan.d.ja}に着きました。少しゆっくりしていって。` : `You’ve arrived at ${MAP.plan.d.n}. Take a moment.`); }
+    mapInfo();
+  }
+  function fallbackMap() {
+    const p = MAP.plan, a = SES ? SES.a : ACT.walk;
+    return `<svg class="map-fb" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice"><defs><pattern id="mfg" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0v22" fill="none" stroke="rgba(60,80,60,.07)"/></pattern></defs>
+      <rect width="320" height="220" fill="#eef3ea"/><rect width="320" height="220" fill="url(#mfg)"/><ellipse cx="236" cy="70" rx="70" ry="44" fill="#d5e8cc"/><ellipse cx="90" cy="160" rx="54" ry="30" fill="#cfe3f3"/>
+      <path d="M70 180 C 120 150, 150 120, 200 100 S 250 70, 250 62" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M70 180 C 120 150, 150 120, 200 100 S 250 70, 250 62" fill="none" stroke="${a.ink}" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>
+      <circle cx="70" cy="180" r="8" fill="#2f7df6" stroke="#fff" stroke-width="3"/></svg><span class="map-pin fb">${ART[a.art]}</span>${p ? '' : ''}`;
+  }
+  function mapBox() {
+    if (!MAP.box) { MAP.box = document.createElement('div'); MAP.box.className = 'map-box'; }
+    return MAP.box;
+  }
+  async function mountMap() {
+    const slot = $('sMapSlot'); if (!slot) return; const box = mapBox(); slot.appendChild(box);
+    if (MAP.map) { requestAnimationFrame(() => MAP.map.resize()); drawRoute(); mapInfo(); return; }
+    box.innerHTML = fallbackMap(); box.classList.add('fb');
+    try {
+      await loadMapLib();
+      const o = planOrigin(), m = new maplibregl.Map({ container: box, style: 'https://tiles.openfreemap.org/styles/positron', center: [o.lon, o.lat], zoom: 14.5, attributionControl: false, pitchWithRotate: false, dragRotate: false });
+      m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' }));
+      const t = setTimeout(() => { if (!m.isStyleLoaded()) { m.remove(); MAP.map = null; box.innerHTML = fallbackMap(); box.classList.add('fb'); } }, 8000);
+      m.on('load', () => {
+        clearTimeout(t); box.classList.remove('fb'); box.querySelectorAll('.map-fb, .map-pin.fb').forEach(e => e.remove());
+        for (const L of m.getStyle().layers) {                                 // calm the base map into Iko's palette
+          try {
+            if (L.type === 'background') m.setPaintProperty(L.id, 'background-color', '#f6f5f1');
+            else if (L.type === 'fill' && /water/.test(L.id)) m.setPaintProperty(L.id, 'fill-color', '#c9e2f5');
+            else if (L.type === 'fill' && /park|wood|grass|landcover|forest/.test(L.id)) { m.setPaintProperty(L.id, 'fill-color', '#d9ebcf'); m.setPaintProperty(L.id, 'fill-opacity', 0.9); }
+            else if (L.type === 'symbol' && /poi/.test(L.id)) m.setLayoutProperty(L.id, 'visibility', 'none');
+          } catch (e) {}
+        }
+        MAP.map = m; drawRoute();
+      });
+    } catch (e) { /* no map library: the sketch map stays */ }
+    mapInfo();
+  }
+  function drawRoute() {
+    const m = MAP.map, p = MAP.plan; if (!m || !p || !m.isStyleLoaded()) return; const ink = (SES ? SES.a : ACT.walk).ink;
+    const gj = { type: 'Feature', geometry: { type: 'LineString', coordinates: p.coords } };
+    if (m.getSource('rt')) m.getSource('rt').setData(gj);
+    else {
+      m.addSource('rt', { type: 'geojson', data: gj });
+      m.addLayer({ id: 'rt-case', type: 'line', source: 'rt', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 9 } });
+      m.addLayer({ id: 'rt', type: 'line', source: 'rt', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ink, 'line-width': 4.5, ...(p.straight ? { 'line-dasharray': [0.2, 2] } : {}) } });
+    }
+    if (MAP.dest) MAP.dest.remove(); if (MAP.me) MAP.me.remove();
+    const de = document.createElement('div'); de.className = 'map-pin'; de.innerHTML = ART[(SES ? SES.a : ACT.walk).art];
+    MAP.dest = new maplibregl.Marker({ element: de, anchor: 'bottom' }).setLngLat([p.d.lon, p.d.lat]).addTo(m);
+    const me = document.createElement('div'); me.className = 'map-me'; MAP.me = new maplibregl.Marker({ element: me }).setLngLat([p.o.lon, p.o.lat]).addTo(m);
+    const b = new maplibregl.LngLatBounds(); p.coords.forEach(c => b.extend(c));
+    m.fitBounds(b, { padding: { top: 46, bottom: 70, left: 40, right: 40 }, duration: 900, maxZoom: 16.5 }); mapInfo();
+  }
+  $('sVoiceTop').addEventListener('click', () => {
+    VOICE.on = !VOICE.on; try { localStorage.setItem('iko.voice', VOICE.on ? '1' : '0'); } catch (e) {}
+    if (!VOICE.on && 'speechSynthesis' in window) speechSynthesis.cancel(); else say(ja() ? '声でお知らせします。' : 'I’ll talk you through it.');
+    $('sVoiceTop').classList.toggle('off', !VOICE.on);
+  });
   $('sessPanel').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || !SES) return; const a = SES.a;
-    if (b.id === 'sHere') { b.textContent = '…'; loadRoutes(true); return; }
+    if (b.id === 'sHere') { b.classList.add('on'); loadRoutes(true); return; }
+    if (b.classList.contains('s-chip') && b.dataset.p != null) { ROUTE.sel = +b.dataset.p; MAP.plan = null; MAP.planFor = ''; if (SES.k === 'walk') prepareRoute(); renderSess(); return; }
     if (b.id === 'sPhoto') { $('photoIn').click(); return; }
     if (b.id === 'sVoice') { VOICE.on = !VOICE.on; try { localStorage.setItem('iko.voice', VOICE.on ? '1' : '0'); } catch (e) {} if (!VOICE.on && 'speechSynthesis' in window) speechSynthesis.cancel(); else say(ja() ? '声でお知らせします。' : 'I’ll talk you through it.'); b.classList.toggle('off', !VOICE.on); b.lastChild.textContent = voiceLabel(); return; }
     if (b.id === 'sStart') startSess(); else if (b.id === 'sPause') pauseSess(); else if (b.id === 'sResume') resumeSess();
     else if (b.id === 'sFinish') finishSess(); else if (b.id === 'sSave') closeSess(true);
-    else if (b.id === 'sPlus' || b.id === 'sMinus') { SES.n = Math.max(0, SES.n + (b.id === 'sPlus' ? 1 : -1)); $('sN').textContent = SES.n; if (navigator.vibrate) navigator.vibrate(6); }
-    else if (b.id === 'sPrompt') { SES.tip++; renderSess(); }
+    else if (b.id === 'sPlus' || b.id === 'sMinus') { SES.n = Math.max(0, SES.n + (b.id === 'sPlus' ? 1 : -1)); if ($('sN')) $('sN').textContent = SES.n; if (SCENE_OF[SES.k]) { if (window.IkoHome) window.IkoHome.chime(); renderSess(); } if (navigator.vibrate) navigator.vibrate(6); }
+    else if (b.id === 'sPrompt') { SES.tip++; renderSess(); const tp = a.tips && (ja() ? a.tips.ja : a.tips.en); if (tp) say(tp[SES.tip % tp.length]); }
     else if (b.classList.contains('s-glass')) { const i = +b.dataset.i; SES.n = i < SES.n ? i : i + 1; persistDay(); if (navigator.vibrate) navigator.vibrate(6); if (SES.n >= a.target && window.IkoHome) window.IkoHome.chime(); renderSess(); }
     else if (b.classList.contains('s-check')) { const i = +b.dataset.i; SES.checks[i] = !SES.checks[i]; persistDay(); if (navigator.vibrate) navigator.vibrate(6); renderSess(); }
     else if (b.id === 'sDone') {
@@ -1448,7 +1734,7 @@ canvas#sakura { transition: opacity .6s ease; }
     let line = T['s' + kind[0].toUpperCase() + kind.slice(1)];
     if ((kind === 'clear' || kind === 'partly') && d.t >= 30) line = T.sHot; else if ((kind === 'clear' || kind === 'partly' || kind === 'cloudy') && d.t <= 5) line = T.sCold;
     el.dataset.kind = kind;
-    el.innerHTML = `<span class="wx-ico">${wxIcon(kind)}</span><span class="wx-txt"><b>${ja() ? d.ja : d.name}${d.guess ? '' : ` · ${d.t}°`} · ${T[kind]}</b><span>${line}</span></span>`;
+    el.innerHTML = `${wx3d(kind)}<span class="wx-txt"><b>${ja() ? d.ja : d.name}${d.guess ? '' : ` · ${d.t}°`} · ${T[kind]}</b><span>${line}</span></span>`;
     const sug = SUGGEST[kind];
     for (const t of document.querySelectorAll('.c-tile')) { t.classList.toggle('suggested', t.dataset.k === sug); t.dataset.good = T.good; }
   }
