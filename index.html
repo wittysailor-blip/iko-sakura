@@ -475,7 +475,7 @@ canvas#sakura { transition: opacity .6s ease; }
 @keyframes fp { 0% { opacity: 0; } 5% { opacity: .9; } 50% { opacity: .55; } 78%, 100% { opacity: 0; } }
 .sess[data-state="paused"] .fp-plane i { animation-play-state: paused; }
 .s-map { position: relative; height: min(46vh, 400px); margin: 4px -8px 0; border-radius: 26px; overflow: hidden; background: #eef3ea; box-shadow: 0 0 0 0.5px var(--line), 0 18px 40px -24px rgba(30, 50, 40, .35); }
-.map-box { position: absolute; inset: 0; }
+.map-box, .map-box.maplibregl-map { position: absolute !important; inset: 0; width: 100%; height: 100%; }
 .map-box.fb .map-fb { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map-pin { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: #fff; box-shadow: 0 8px 18px -8px rgba(0,0,0,.4); }
 .map-pin .art { width: 30px; height: 30px; transform: rotate(45deg); }
@@ -1623,9 +1623,9 @@ canvas#sakura { transition: opacity .6s ease; }
       await loadMapLib();
       const o = planOrigin(), m = new maplibregl.Map({ container: box, style: 'https://tiles.openfreemap.org/styles/positron', center: [o.lon, o.lat], zoom: 14.5, attributionControl: false, pitchWithRotate: false, dragRotate: false });
       m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' }));
-      const t = setTimeout(() => { if (!m.isStyleLoaded()) { m.remove(); MAP.map = null; box.innerHTML = fallbackMap(); box.classList.add('fb'); } }, 8000);
+      const t = setTimeout(() => { if (!MAP.ready) { m.remove(); MAP.map = null; box.innerHTML = fallbackMap(); box.classList.add('fb'); } }, 8000);
       m.on('load', () => {
-        clearTimeout(t); box.classList.remove('fb'); box.querySelectorAll('.map-fb, .map-pin.fb').forEach(e => e.remove());
+        clearTimeout(t); m.resize(); box.classList.remove('fb'); box.querySelectorAll('.map-fb, .map-pin.fb').forEach(e => e.remove());
         for (const L of m.getStyle().layers) {                                 // calm the base map into Iko's palette
           try {
             if (L.type === 'background') m.setPaintProperty(L.id, 'background-color', '#f6f5f1');
@@ -1634,13 +1634,13 @@ canvas#sakura { transition: opacity .6s ease; }
             else if (L.type === 'symbol' && /poi/.test(L.id)) m.setLayoutProperty(L.id, 'visibility', 'none');
           } catch (e) {}
         }
-        MAP.map = m; drawRoute();
+        MAP.map = m; MAP.ready = true; drawRoute();
       });
     } catch (e) { /* no map library: the sketch map stays */ }
     mapInfo();
   }
   function drawRoute() {
-    const m = MAP.map, p = MAP.plan; if (!m || !p || !m.isStyleLoaded()) return; const ink = (SES ? SES.a : ACT.walk).ink;
+    const m = MAP.map, p = MAP.plan; if (!m || !p || !MAP.ready) return; const ink = (SES ? SES.a : ACT.walk).ink;
     const gj = { type: 'Feature', geometry: { type: 'LineString', coordinates: p.coords } };
     if (m.getSource('rt')) m.getSource('rt').setData(gj);
     else {
