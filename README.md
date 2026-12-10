@@ -27,11 +27,13 @@ Open it on your phone at https://wittysailor-blip.github.io/iko-sakura/ (add it 
   "Voice guide on/off" sits on the live screen. Speech only plays while the page is open and the screen is on.
 - Ready screens for run, walk, sketch and photo walks offer places to go as chips: green spaces near you from OpenStreetMap
   (Overpass API) once you allow location ("Near me"), otherwise a few hand-picked spots near Ueno or Hakone.
-- A walk has no clock: footprints cross the breezy grass, and a map shows the walking route to the place you picked
+- Places: Ueno Park, Hakone, and Bengaluru (Cubbon Park, Lalbagh, Sankey Tank, Ulsoor Lake). Phones set to India time start in
+  Bengaluru; tap the place chip on the home screen to switch, or add `?place=blr`, `?place=ueno` or `?place=hakone` to the link.
+- A walk has no clock: footprints cross the breezy grass, and a map shows the walking route to the place you picked. It glances at the whole route, then tilts into a first-person view that follows your heading (tap Overview / Re-centre to switch)
   (MapLibre + OpenFreeMap tiles, walking route from the FOSSGIS OSRM server). The voice reads the route and each turn as you reach it.
 - Sketch and photo walks show only the prompt, in a little 3D scene that matches it (a bright blue sky for "Something blue"),
   a tally and Pause/Finish. Tap the prompt for the next one.
-- The weather card uses 3D weather art over a sky colour, faded to white behind the text so it stays readable.
+- The weather is the page's sky: 3D weather art over the sky colour behind the top of the choose screen (and behind the plant on outdoor ready screens), fading to white behind the text so it stays readable.
 - After a run, walk, sketch or photo walk you're asked for a photo. It goes on your story for 24 hours (kept on this device in
   IndexedDB). The other people in the stories row are illustrated samples; real sharing needs an account system and a backend.
 

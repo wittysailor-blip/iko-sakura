@@ -404,7 +404,7 @@ canvas#sakura { transition: opacity .6s ease; }
 [data-kind="partly"] { --wxbg: linear-gradient(120deg, #b9dbfb, #7db6ee); } [data-kind="cloudy"] { --wxbg: linear-gradient(120deg, #d3dcea, #a8b8d2); }
 [data-kind="fog"] { --wxbg: linear-gradient(120deg, #e5e9ef, #c3ccd8); } [data-kind="rain"] { --wxbg: linear-gradient(120deg, #b7c6de, #7f95bb); }
 [data-kind="snow"] { --wxbg: linear-gradient(120deg, #e8f0fa, #bdd0ea); } [data-kind="storm"] { --wxbg: linear-gradient(120deg, #a9b1cc, #6c7699); }
-[data-kind="night"] { --wxbg: linear-gradient(120deg, #6f78c4, #303a7c); }
+[data-kind="night"] { --wxbg: linear-gradient(160deg, #a3abe6, #5d68b0); }
 .s-wxc { display: flex; align-items: center; height: 58px; margin: 16px auto 0; max-width: 320px; padding: 0 16px; border-radius: 18px; text-align: left; background: var(--wxbg); }
 .s-wxc .wx-3d { width: 80px; height: 80px; margin-top: -40px; right: 0; } .s-wxc .wx-3d.b { right: 58px; top: 6px; width: 34px; height: 34px; }
 .s-wxc b { display: block; font: 600 14px/1.2 var(--font); color: var(--ink); } .s-wxc .wx-txt span { display: block; margin-top: 2px; font: 400 12px/1.2 var(--font); color: var(--ink-2); }
@@ -490,6 +490,32 @@ canvas#sakura { transition: opacity .6s ease; }
 .sess[data-k="walk"][data-state="live"] .sess-media, .sess[data-k="walk"][data-state="paused"] .sess-media { min-height: 150px; }
 .maplibregl-ctrl-attrib { font-size: 9px !important; }
 .sess.scene-dark .sc-dot { background: rgba(255,255,255,.35); } .sess:not(.scene-dark) .sc-dot { background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1.5px var(--sess-ink); } .sess:not(.scene-dark) .sc-dot.on { background: var(--sess-ink); }
+
+/* v30: the weather is the page's sky; first-person map */
+.app > .wx-sky { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 52%; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity .8s ease;
+  background: var(--wxbg, linear-gradient(160deg, #9fd0ff, #5ea9f5)); -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.app.choosing > .wx-sky { opacity: 1; }
+.wx-sky .sky-fade, .sess-sky .sky-fade { position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(100deg, rgba(255,255,255,.92) 0%, rgba(255,255,255,.78) 34%, rgba(255,255,255,.22) 60%, rgba(255,255,255,0) 76%); }
+.wx-sky .sc-it, .sess-sky .sc-it { position: absolute; height: auto; filter: drop-shadow(0 14px 22px rgba(30, 50, 110, .18)); }
+.wx { min-height: 0 !important; margin: -6px 0 18px -2px !important; padding: 0 0 0 2px !important; overflow: visible !important; background: none !important; box-shadow: none !important; }
+.wx::before { display: none !important; }
+.wx .wx-txt { max-width: 62%; }
+.app.choosing .c-title { max-width: 64%; } .app.choosing .c-hi { max-width: 64%; }
+.wx .wx-txt b { font-size: 15px; } .wx .wx-txt span { color: var(--ink-2); }
+.sess-sky { position: absolute; inset: 0; z-index: 0; background: var(--wxbg); }
+.sess-sky:empty { display: none; }
+.sess-sky .sky-fade { background: linear-gradient(180deg, rgba(255,255,255,0) 40%, var(--sess-bg) 100%); }
+.sess-art { z-index: 1; }
+.s-wxl { margin: 14px 0 0; font: 500 13px/1.3 var(--font); color: var(--ink-2); }
+.s-wxc { display: none; }
+.map-me { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #2f7df6; border: 3px solid #fff; animation: none;
+  box-shadow: 0 0 0 10px rgba(47, 125, 246, .16), 0 4px 10px rgba(0,0,0,.3); }
+.map-me svg { width: 16px; height: 16px; fill: #fff; }
+.map-mode { position: absolute; z-index: 3; top: 12px; right: 12px; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 600 12px/1 var(--font); color: var(--ink); background: rgba(255, 255, 255, 0.88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 16px -10px rgba(0,0,0,.4); }
+.map-mode svg { width: 14px; height: 14px; fill: #2f7df6; transform: rotate(0); }
+.map-mode.ov span::after { content: ''; } .map-mode.ov { color: #2f7df6; }
 /* ---------------------------------------------------------------- bouquet */
 .bq-open { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 16px; padding: 12px 14px; border: 0; border-radius: 20px; cursor: pointer; text-align: left;
   background: linear-gradient(120deg, rgba(247, 195, 211, 0.4), rgba(255, 255, 255, 0.75)); box-shadow: 0 0 0 0.5px var(--line); }
@@ -583,6 +609,7 @@ canvas#sakura { transition: opacity .6s ease; }
   <div class="bud-cap" id="budCap" role="status"><b></b><span></span></div>
   <section class="app" id="app" aria-hidden="true" inert>
     <div class="app-veil"></div>
+    <div class="wx-sky" id="wxSky" aria-hidden="true"></div>
     <header class="a-top rise" style="--i:0">
       <button class="a-brand" id="toHome" type="button" aria-label="Back to the blossoms">Iko</button>
       <span class="pill" id="streakPill"></span>
@@ -653,6 +680,7 @@ canvas#sakura { transition: opacity .6s ease; }
         <video id="vIdle" muted playsinline loop preload="auto"></video>
         <video id="vStart" muted playsinline preload="metadata"></video>
         <video id="vLoop" muted playsinline loop preload="metadata"></video>
+        <div class="sess-sky" id="sessSky"></div>
         <div class="sess-art" id="sessArt"></div>
         <div class="walk-fp" aria-hidden="true"><div class="fp-plane"><i style="bottom:0%;animation-delay:0s"></i><i style="bottom:12%;animation-delay:.6s"></i><i style="bottom:24%;animation-delay:1.2s"></i><i style="bottom:36%;animation-delay:1.8s"></i><i style="bottom:48%;animation-delay:2.4s"></i><i style="bottom:60%;animation-delay:3s"></i><i style="bottom:72%;animation-delay:3.6s"></i><i style="bottom:84%;animation-delay:4.2s"></i></div></div>
       </div>
@@ -1257,7 +1285,7 @@ canvas#sakura { transition: opacity .6s ease; }
       // live or paused
       const paused = st === 'paused', ctl = `<div class="s-ctl">${btn(paused ? 'sResume' : 'sPause', paused ? l.resume : l.pause, 'soft')}${btn('sFinish', l.finish, 'end')}</div>`;
       if (SES.k === 'walk') {
-        h = `<div class="s-map" id="sMapSlot"><div class="s-mapinfo" id="sMapInfo"></div></div><p class="s-walked" id="sWalked"></p>${ctl}`;
+        h = `<div class="s-map" id="sMapSlot"><button class="map-mode${MAP.follow === false ? ' ov' : ''}" id="sMapMode" type="button" aria-label="Switch map view"><svg viewBox="0 0 24 24"><path d="M12 3 19 20 12 16 5 20z"/></svg><span>${modeTxt()}</span></button><div class="s-mapinfo" id="sMapInfo"></div></div><p class="s-walked" id="sWalked"></p>${ctl}`;
       } else if (a.kind === 'move') {
         h = `<div class="s-big" id="sTime">0:00</div><div class="s-row"><div><b id="sDist">–</b><span>${l.dist}</span></div><div><b id="sPace">–</b><span>${l.pace}</span></div></div>
           <p class="s-note" id="sNote"></p>${ctl}`;
@@ -1280,7 +1308,7 @@ canvas#sakura { transition: opacity .6s ease; }
       }
     }
     P.innerHTML = h;
-    setScene(st === 'live' || st === 'paused' ? sceneKey(SES) : null);
+    setScene(st === 'live' || st === 'paused' ? sceneKey(SES) : null); sessSky();
     if (SES.k === 'walk' && (st === 'live' || st === 'paused')) mountMap();
     $('sVoiceTop').classList.toggle('off', !VOICE.on);
     P.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,.61,.36,1)' });
@@ -1336,6 +1364,10 @@ canvas#sakura { transition: opacity .6s ease; }
     'Hakone Ekiden': [{ n: 'Lake Ashi lakeside path', ja: '芦ノ湖畔の道', t: 'lake', w: ['flat and calm by the water', '水辺の平らな道'], lat: 35.2042, lon: 139.0237 },
       { n: 'Old Tokaido cedar avenue', ja: '旧東海道 杉並木', t: 'trail', w: ['shade under centuries-old cedars', '樹齢数百年の杉の木陰'], lat: 35.1964, lon: 139.0262 },
       { n: 'Onshi-Hakone Park', ja: '恩賜箱根公園', t: 'park', w: ['lake views from a small hill', '小高い丘から湖をながめて'], lat: 35.1941, lon: 139.0304 }],
+    'Bengaluru': [{ n: 'Cubbon Park', ja: 'カボン公園', t: 'park', w: ['shady paths in the middle of the city', '街の真ん中の木陰の道'], lat: 12.9743, lon: 77.5922 },
+      { n: 'Lalbagh Botanical Garden', ja: 'ラールバーグ植物園', t: 'garden', w: ['the old botanical garden, with a lake and a glasshouse', '湖とガラスの温室がある古い植物園'], lat: 12.9489, lon: 77.5869 },
+      { n: 'Sankey Tank', ja: 'サンキー・タンク', t: 'lake', w: ['a walking path along the lake', '湖沿いの遊歩道'], lat: 13.0100, lon: 77.5738 },
+      { n: 'Ulsoor Lake', ja: 'ウルスール湖', t: 'lake', w: ['a lake with small islands and a lakeside path', '小島のある湖と湖畔の道'], lat: 12.9824, lon: 77.6192 }],
   };
   const KIND_T = { en: { park: 'park', garden: 'garden', pond: 'water', lake: 'water', water: 'water', trail: 'trail', path: 'path', streets: 'quiet streets' }, ja: { park: '公園', garden: '庭園', pond: '水辺', lake: '水辺', water: '水辺', trail: '小道', path: '小道', streets: '路地' } };
   const ROUTE = { list: null, origin: null };
@@ -1353,7 +1385,7 @@ canvas#sakura { transition: opacity .6s ease; }
     return out;
   }
   function decorate(list, origin) {
-    return list.map(p => Object.assign({}, p, origin ? { d: hav(origin, p), b: bearing(origin, p) } : {})).sort((a, b) => (a.d || 0) - (b.d || 0)).slice(0, 3);
+    return list.map(p => Object.assign({}, p, origin ? { d: hav(origin, p), b: bearing(origin, p) } : {})).sort((a, b) => (a.d || 0) - (b.d || 0)).slice(0, 4);
   }
   async function loadRoutes(useHere) {
     const base = window.IkoHome && window.IkoHome.place ? window.IkoHome.place() : { name: 'Ueno Park', lat: 35.7148, lon: 139.7731 };
@@ -1505,9 +1537,30 @@ canvas#sakura { transition: opacity .6s ease; }
   const WX3D = { clear: ['sun'], partly: ['sun_behind_small_cloud'], cloudy: ['sun_behind_large_cloud', 'cloud'], fog: ['fog'], rain: ['cloud_with_rain'],
     snow: ['cloud_with_snow', 'snowflake'], storm: ['cloud_with_lightning_and_rain'], night: ['crescent_moon', 'star'] };
   function wx3d(kind) { const [a, b] = WX3D[kind] || WX3D.clear; return `<img class="wx-3d" src="${E3(a)}" alt="">${b ? `<img class="wx-3d b" src="${E3(b)}" alt="">` : ''}`; }
+  // the sky itself is the background: sky colour + 3D weather, fading to light where the words sit
+  const SKY = {
+    clear: [['sun', 'r:-10%;t:12%;w:170px', 'float'], ['cloud', 'r:-16%;t:42%;w:120px', 'drift']],
+    partly: [['sun', 'r:-6%;t:9%;w:140px', 'float'], ['cloud', 'r:-14%;t:22%;w:170px', 'drift'], ['cloud', 'r:26%;t:4%;w:90px', 'drift2']],
+    cloudy: [['cloud', 'r:-16%;t:12%;w:210px', 'drift'], ['cloud', 'r:8%;t:34%;w:130px', 'drift2'], ['cloud', 'r:34%;t:5%;w:90px', 'drift']],
+    fog: [['fog', 'r:-8%;t:12%;w:170px', 'float'], ['cloud', 'r:24%;t:5%;w:90px', 'drift']],
+    rain: [['cloud_with_rain', 'r:-8%;t:11%;w:170px', 'float'], ['cloud', 'r:28%;t:4%;w:90px', 'drift']],
+    snow: [['cloud_with_snow', 'r:-8%;t:11%;w:170px', 'float'], ['snowflake', 'r:36%;t:8%;w:40px', 'twinkle']],
+    storm: [['cloud_with_lightning_and_rain', 'r:-8%;t:11%;w:170px', 'float'], ['cloud', 'r:28%;t:4%;w:90px', 'drift']],
+    night: [['crescent_moon', 'r:0%;t:11%;w:130px', 'float'], ['star', 'r:38%;t:7%;w:24px', 'twinkle'], ['star', 'r:6%;t:44%;w:18px', 'twinkle2'], ['sparkles', 'r:30%;t:32%;w:36px', 'twinkle']],
+  };
+  function skyHtml(kind) {
+    const st = (spec) => spec.split(';').map(kv => { const [k, v] = kv.split(':'); return k === 'l' ? `left:${v}` : k === 'r' ? `right:${v}` : k === 't' ? `top:${v}` : k === 'w' ? `width:${v}` : ''; }).join(';');
+    return `<i class="sky-fade"></i>${(SKY[kind] || SKY.clear).map(([n, spec, an], i) => `<img class="sc-it ${an}" style="${st(spec)};animation-delay:${-i * 2.3}s" src="${E3(n)}" alt="">`).join('')}`;
+  }
   function wxCard() {
     if (!WX.data) return ''; const d = WX.data, k = wxKind(d.code, d.day), T = WXT[ja() ? 'ja' : 'en'];
-    return `<div class="s-wxc" data-kind="${k}">${wx3d(k)}<span class="wx-txt"><b>${d.guess ? '' : `${d.t}° · `}${T[k]}</b><span>${ja() ? d.ja : d.name}</span></span></div>`;
+    return `<p class="s-wxl">${d.guess ? '' : `${d.t}° · `}${T[k]} · ${ja() ? d.ja : d.name}</p>`;
+  }
+  function sessSky() {
+    // outdoor activities without a video get today's sky behind their plant on the ready screen
+    const host = $('sessSky'); if (!host) return; const on = SES && SES.state === 'ready' && OUTDOOR[SES.k] && !SES.a.video && !SES.a.walkVid && WX.data;
+    if (!on) { host.innerHTML = ''; host.removeAttribute('data-kind'); return; }
+    const k = wxKind(WX.data.code, WX.data.day); if (host.dataset.kind === k) return; host.dataset.kind = k; host.innerHTML = skyHtml(k);
   }
   // each prompt gets its own little world, so the screen shows what to look for instead of telling you
   const SCENES = {
@@ -1600,6 +1653,8 @@ canvas#sakura { transition: opacity .6s ease; }
   function onGps(pt) {
     if (!MAP.plan || !SES || SES.k !== 'walk') return;
     if (MAP.me) MAP.me.setLngLat([pt.lon, pt.lat]);
+    if (SES.prevPt && hav(SES.prevPt, pt) > 4) SES.head = bearing(SES.prevPt, pt); SES.prevPt = pt;
+    if (MAP.follow && MAP.map) { const br = SES.head != null ? SES.head : headingAt(pt); if (MAP.me) MAP.me.setRotation(br); MAP.map.easeTo({ center: [pt.lon, pt.lat], bearing: br, duration: 900 }); }
     MAP.plan.steps.forEach((s, i) => { if (i > 0 && s.type !== 'arrive' && !MAP.said[i] && hav(pt, s.loc) < 30) { MAP.said[i] = 1; say(instr(s)); } });
     if (!MAP.arrived && hav(pt, MAP.plan.d) < 40) { MAP.arrived = true; say(ja() ? `${MAP.plan.d.ja}に着きました。少しゆっくりしていって。` : `You’ve arrived at ${MAP.plan.d.n}. Take a moment.`); }
     mapInfo();
@@ -1634,6 +1689,12 @@ canvas#sakura { transition: opacity .6s ease; }
             else if (L.type === 'symbol' && /poi/.test(L.id)) m.setLayoutProperty(L.id, 'visibility', 'none');
           } catch (e) {}
         }
+        try {                                                                   // soft 3D buildings for the first-person view
+          const src = Object.keys(m.getStyle().sources).find(k => m.getStyle().sources[k].type === 'vector');
+          m.addLayer({ id: 'b3d', type: 'fill-extrusion', source: src, 'source-layer': 'building', minzoom: 15,
+            paint: { 'fill-extrusion-color': '#e9e6e0', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 0.8 } });
+        } catch (e) {}
+        m.on('dragstart', () => { MAP.follow = false; setModeBtn(); });
         MAP.map = m; MAP.ready = true; drawRoute();
       });
     } catch (e) { /* no map library: the sketch map stays */ }
@@ -1651,9 +1712,29 @@ canvas#sakura { transition: opacity .6s ease; }
     if (MAP.dest) MAP.dest.remove(); if (MAP.me) MAP.me.remove();
     const de = document.createElement('div'); de.className = 'map-pin'; de.innerHTML = ART[(SES ? SES.a : ACT.walk).art];
     MAP.dest = new maplibregl.Marker({ element: de, anchor: 'bottom' }).setLngLat([p.d.lon, p.d.lat]).addTo(m);
-    const me = document.createElement('div'); me.className = 'map-me'; MAP.me = new maplibregl.Marker({ element: me }).setLngLat([p.o.lon, p.o.lat]).addTo(m);
-    const b = new maplibregl.LngLatBounds(); p.coords.forEach(c => b.extend(c));
-    m.fitBounds(b, { padding: { top: 50, bottom: 96, left: 44, right: 44 }, duration: 900, maxZoom: 16.5 }); mapInfo();
+    const me = document.createElement('div'); me.className = 'map-me'; me.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3 19 20 12 16 5 20z"/></svg>';
+    const pos = SES && SES.last ? SES.last : p.o, br = headingAt(pos);
+    MAP.me = new maplibregl.Marker({ element: me, rotationAlignment: 'map', pitchAlignment: 'map', rotation: br }).setLngLat([pos.lon, pos.lat]).addTo(m);
+    overview(900); mapInfo();
+    clearTimeout(MAP.navT); MAP.navT = setTimeout(() => { if (MAP.follow !== false) navCam(1800); }, 1500);   // like a sat-nav: glance at the route, then settle behind you
+  }
+  const modeTxt = () => MAP.follow === false ? (ja() ? '現在地へ' : 'Re-centre') : (ja() ? '全体' : 'Overview');
+  function setModeBtn() { const b = $('sMapMode'); if (b) { b.classList.toggle('ov', MAP.follow === false); b.lastChild.textContent = modeTxt(); } }
+  function headingAt(pt) {
+    const c = MAP.plan && MAP.plan.coords; if (!c || c.length < 2) return 0; let bi = 0, bd = 1e12;
+    c.forEach(([lon, lat], i) => { const d = hav(pt, { lat, lon }); if (d < bd) { bd = d; bi = i; } });
+    let j = Math.min(bi + 1, c.length - 1); while (j < c.length - 1 && hav(pt, { lon: c[j][0], lat: c[j][1] }) < 12) j++;
+    return bearing(pt, { lon: c[j][0], lat: c[j][1] });
+  }
+  function overview(dur) {
+    const m = MAP.map, p = MAP.plan; if (!m || !p) return; const b = new maplibregl.LngLatBounds(); p.coords.forEach(c => b.extend(c));
+    m.fitBounds(b, { padding: { top: 50, bottom: 96, left: 44, right: 44 }, duration: dur, maxZoom: 16.5, pitch: 0, bearing: 0 });
+  }
+  function navCam(dur) {
+    const m = MAP.map, p = MAP.plan; if (!m || !p) return; const pos = SES && SES.last ? SES.last : p.o, br = SES && SES.head != null ? SES.head : headingAt(pos);
+    MAP.follow = true; if (MAP.me) MAP.me.setRotation(br);
+    m.easeTo({ center: [pos.lon, pos.lat], zoom: 17.6, pitch: 62, bearing: br, padding: { top: Math.round(m.getContainer().clientHeight * 0.42), bottom: 70, left: 0, right: 0 }, duration: dur });
+    setModeBtn();
   }
   $('sVoiceTop').addEventListener('click', () => {
     VOICE.on = !VOICE.on; try { localStorage.setItem('iko.voice', VOICE.on ? '1' : '0'); } catch (e) {}
@@ -1663,6 +1744,7 @@ canvas#sakura { transition: opacity .6s ease; }
   $('sessPanel').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || !SES) return; const a = SES.a;
     if (b.id === 'sHere') { b.classList.add('on'); loadRoutes(true); return; }
+    if (b.id === 'sMapMode') { if (MAP.follow === false) navCam(1200); else { MAP.follow = false; setModeBtn(); overview(1200); } return; }
     if (b.classList.contains('s-chip') && b.dataset.p != null) { ROUTE.sel = +b.dataset.p; MAP.plan = null; MAP.planFor = ''; if (SES.k === 'walk') prepareRoute(); renderSess(); return; }
     if (b.id === 'sPhoto') { $('photoIn').click(); return; }
     if (b.id === 'sVoice') { VOICE.on = !VOICE.on; try { localStorage.setItem('iko.voice', VOICE.on ? '1' : '0'); } catch (e) {} if (!VOICE.on && 'speechSynthesis' in window) speechSynthesis.cancel(); else say(ja() ? '声でお知らせします。' : 'I’ll talk you through it.'); b.classList.toggle('off', !VOICE.on); b.lastChild.textContent = voiceLabel(); return; }
@@ -1734,7 +1816,8 @@ canvas#sakura { transition: opacity .6s ease; }
     let line = T['s' + kind[0].toUpperCase() + kind.slice(1)];
     if ((kind === 'clear' || kind === 'partly') && d.t >= 30) line = T.sHot; else if ((kind === 'clear' || kind === 'partly' || kind === 'cloudy') && d.t <= 5) line = T.sCold;
     el.dataset.kind = kind;
-    el.innerHTML = `${wx3d(kind)}<span class="wx-txt"><b>${ja() ? d.ja : d.name}${d.guess ? '' : ` · ${d.t}°`} · ${T[kind]}</b><span>${line}</span></span>`;
+    $('wxSky').dataset.kind = kind; $('wxSky').innerHTML = skyHtml(kind);
+    el.innerHTML = `<span class="wx-txt"><b>${ja() ? d.ja : d.name}${d.guess ? '' : ` · ${d.t}°`} · ${T[kind]}</b><span>${line}</span></span>`;
     const sug = SUGGEST[kind];
     for (const t of document.querySelectorAll('.c-tile')) { t.classList.toggle('suggested', t.dataset.k === sug); t.dataset.good = T.good; }
   }
@@ -1798,8 +1881,11 @@ import * as THREE from './three.module.min.js';
 const PLACES = [
   { name: 'Ueno Park', ja: '上野公園', lat: 35.7148, lon: 139.7731, speed: 2.95, dir: 332, gust: 14.2 },
   { name: 'Hakone Ekiden', ja: '箱根駅伝', lat: 35.2394, lon: 139.0936, speed: 1.89, dir: 302, gust: 4.3 },
+  { name: 'Bengaluru', ja: 'ベンガルール', lat: 12.9743, lon: 77.5922, speed: 2.5, dir: 270, gust: 6.0 },   // Cubbon Park; live wind replaces these
 ];
-let place = 0;
+// friends in India start in Bengaluru (by time zone, no location prompt); ?place=blr|ueno|hakone picks one
+let place = (() => { const q = new URLSearchParams(location.search).get('place'); if (q) return { blr: 2, bengaluru: 2, hakone: 1, ueno: 0 }[q.toLowerCase()] ?? 0;
+  try { return /Kolkata|Calcutta/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 2 : 0; } catch (e) { return 0; } })();
 const W = { speed: 0, gust: 1, vec: new THREE.Vector3(1, 0, 0) };
 function setPlace(i) {
   const p = PLACES[i];
