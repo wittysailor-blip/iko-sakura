@@ -1653,7 +1653,7 @@ canvas#sakura { transition: opacity .6s ease; }
     MAP.dest = new maplibregl.Marker({ element: de, anchor: 'bottom' }).setLngLat([p.d.lon, p.d.lat]).addTo(m);
     const me = document.createElement('div'); me.className = 'map-me'; MAP.me = new maplibregl.Marker({ element: me }).setLngLat([p.o.lon, p.o.lat]).addTo(m);
     const b = new maplibregl.LngLatBounds(); p.coords.forEach(c => b.extend(c));
-    m.fitBounds(b, { padding: { top: 46, bottom: 70, left: 40, right: 40 }, duration: 900, maxZoom: 16.5 }); mapInfo();
+    m.fitBounds(b, { padding: { top: 50, bottom: 96, left: 44, right: 44 }, duration: 900, maxZoom: 16.5 }); mapInfo();
   }
   $('sVoiceTop').addEventListener('click', () => {
     VOICE.on = !VOICE.on; try { localStorage.setItem('iko.voice', VOICE.on ? '1' : '0'); } catch (e) {}
