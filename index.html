@@ -96,6 +96,12 @@ canvas#sakura { position: absolute; inset: 0; width: 100%; height: 100%; display
 .screen.leaving .mark p, .screen.leaving .bar, .screen.leaving .hint { opacity: 0; transition: opacity .7s ease; }
 .screen .bar, .screen .mark p { transition: opacity .7s ease; }
 canvas#sakura { transition: opacity .6s ease; }
+.bud-cap { position: absolute; z-index: 6; left: 24px; right: 24px; bottom: calc(env(safe-area-inset-bottom, 0px) + 70px); text-align: center; opacity: 0; transform: translateY(8px);
+  transition: opacity 1.2s ease, transform 1.4s cubic-bezier(.22,.61,.36,1); pointer-events: none; }
+.bud-cap.on { opacity: 1; transform: none; pointer-events: auto; }
+.bud-cap b { display: block; font: 600 22px/1.25 var(--font); letter-spacing: -0.015em; color: #24324a; text-shadow: 0 0 24px rgba(255,255,255,.9); text-wrap: balance; }
+.bud-cap span { display: block; margin-top: 8px; font: 400 15px/1.4 var(--font); color: rgba(36, 50, 74, .72); text-shadow: 0 0 18px rgba(255,255,255,.9); }
+.screen.zooming .mark, .screen.zooming .bar, .screen.zooming .hint { opacity: 0; pointer-events: none; transition: opacity .8s ease; }
 .screen.in-app canvas#sakura { pointer-events: none; }
 .screen.in-app .mark, .screen.in-app .bar, .screen.in-app .hint, .screen.in-app .menu { opacity: 0; pointer-events: none; }
 
@@ -111,7 +117,7 @@ canvas#sakura { transition: opacity .6s ease; }
 .screen.in-app .app-veil { opacity: 1; transition: opacity 1.2s cubic-bezier(.4, 0, .2, 1); }
 .app > :not(.app-veil) { position: relative; z-index: 1; }
 .app > .tabbar, .app > .sheet, .app > .sheet-bg, .app > .toast { position: absolute; }
-.app > .sess { position: absolute; z-index: 40; } .app > .bq { position: absolute; z-index: 45; }
+.app > .sess { position: absolute; z-index: 40; } .app > .bq { position: absolute; z-index: 45; } .app > .sv { position: absolute; z-index: 50; }
 .app > .sheet-bg { z-index: 5; } .app > .sheet { z-index: 6; } .app > .toast { z-index: 7; } .app > .tabbar { z-index: 2; }
 .rise { opacity: 0; transform: translateY(12px); transition: opacity .35s ease, transform .35s ease; }
 .screen.in-app .rise { opacity: 1; transform: none; transition: opacity .9s ease, transform 1s cubic-bezier(.22, .61, .36, 1);
@@ -321,6 +327,63 @@ canvas#sakura { transition: opacity .6s ease; }
 .sess[data-state="live"] .sess-media, .sess[data-state="paused"] .sess-media { height: 50%; }
 .sess-media { transition: height .7s cubic-bezier(.22, .61, .36, 1); }
 .sess:not(.has-video)[data-state="live"] .sess-media, .sess:not(.has-video)[data-state="paused"] .sess-media { height: 34%; }
+/* ---------------------------------------------------------------- voice toggle, where-to-go, photo prompt */
+.s-voice { display: inline-flex; align-items: center; gap: 6px; margin: 4px auto 14px; padding: 7px 12px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 500 12px/1 var(--font); color: var(--sess-ink); background: rgba(255, 255, 255, 0.55); }
+.s-voice svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.s-voice.off { color: var(--ink-3); } .s-voice.off svg path:not(:first-child) { opacity: 0; }
+.s-voice:not(.off) svg path:nth-child(2) { animation: s-wave 2.4s ease-in-out infinite; } .s-voice:not(.off) svg path:nth-child(3) { animation: s-wave 2.4s ease-in-out .3s infinite; }
+@keyframes s-wave { 50% { opacity: .25; } }
+.s-places { margin: 16px auto 0; max-width: 340px; text-align: left; }
+.s-ph { margin: 0 0 6px 4px; font: 600 11px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--sess-ink); opacity: .8; }
+.s-place { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-top: 6px; border-radius: 14px; text-decoration: none; background: rgba(255, 255, 255, 0.62); }
+.s-place .art { width: 26px; height: 26px; flex: none; }
+.s-place > span { flex: 1; min-width: 0; } .s-place b { display: block; font: 600 14px/1.2 var(--font); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s-place > span > span { display: block; margin-top: 1px; font: 400 12px/1.2 var(--font); color: var(--ink-2); }
+.s-place i { font: 600 12px/1 var(--font); font-style: normal; color: var(--sess-ink); }
+.s-here { display: block; margin: 8px auto 0; padding: 6px 10px; border: 0; background: none; cursor: pointer; font: 500 12px/1 var(--font); color: var(--sess-ink); }
+.s-photo { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 16px; padding: 12px 14px; border: 0; border-radius: 18px; cursor: pointer; text-align: left;
+  background: rgba(255, 255, 255, 0.72); box-shadow: 0 0 0 0.5px var(--line); animation: s-in .6s cubic-bezier(.22, .61, .36, 1) .5s both; }
+.s-photo > svg { width: 40px; height: 40px; flex: none; padding: 9px; border-radius: 50%; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; background: var(--sess-ink); }
+.s-photo b { display: block; font: 600 15px/1.2 var(--font); color: var(--ink); } .s-photo span span { display: block; margin-top: 2px; font: 400 12px/1.35 var(--font); color: var(--ink-2); }
+@keyframes s-in { from { opacity: 0; transform: translateY(8px); } }
+.s-shot { position: relative; width: fit-content; margin: 18px auto 0; animation: s-pop .8s cubic-bezier(.3, 1.4, .5, 1) both; }
+.s-shot img { display: block; width: 150px; height: 190px; object-fit: cover; border-radius: 18px; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--sess-ink), 0 18px 30px -16px rgba(40, 30, 60, .5); transform: rotate(-3deg); }
+.s-shot span { display: block; margin-top: 12px; font: 500 12px/1.3 var(--font); color: var(--sess-ink); }
+/* ---------------------------------------------------------------- stories */
+.stories { display: flex; gap: 14px; margin: 0 -20px 14px; padding: 2px 20px 4px; overflow-x: auto; scrollbar-width: none; }
+.stories::-webkit-scrollbar { display: none; }
+.st { flex: none; width: 62px; padding: 0; border: 0; background: none; cursor: pointer; text-align: center; }
+.st-ring { position: relative; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; padding: 3px;
+  background: conic-gradient(from 200deg, #f7a8c0, #ffd6a5, #a8d8f0, #c7b8f5, #f7a8c0); }
+.st-ring > * { width: 100%; height: 100%; border-radius: 50%; border: 2.5px solid #fff; overflow: hidden; }
+.st-ring img { object-fit: cover; }
+.st-art { display: grid; place-items: center; } .st-art .art { width: 64%; height: 64%; border-radius: 0; }
+.st.me .st-ring { background: rgba(29, 27, 34, 0.12); } .st.me.has .st-ring { background: conic-gradient(from 200deg, #f7a8c0, #ffd6a5, #a8d8f0, #c7b8f5, #f7a8c0); }
+.st-plus { display: grid; place-items: center; background: rgba(255, 255, 255, 0.85); font: 300 26px/1 var(--font); color: var(--blue-ink); }
+.st-n { display: block; margin-top: 5px; font: 500 11px/1.2 var(--font); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv { position: absolute; inset: 0; z-index: 50; background: #111; visibility: hidden; opacity: 0; transform: scale(.96); transition: opacity .35s ease, transform .45s cubic-bezier(.22, .61, .36, 1), visibility 0s .45s; }
+.sv.on { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.sv-bars { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 12px; right: 12px; display: flex; gap: 4px; }
+.sv-bars i { flex: 1; height: 2.5px; border-radius: 2px; background: rgba(255, 255, 255, 0.35); overflow: hidden; position: relative; }
+.sv-bars i::after { content: ''; position: absolute; inset: 0; background: #fff; transform-origin: left; transform: scaleX(0); }
+.sv-bars i.done::after { transform: none; } .sv-bars i.now::after { animation: sv-fill 5.2s linear forwards; }
+@keyframes sv-fill { to { transform: none; } }
+.sv-media { position: absolute; inset: 0; } .sv-media img { width: 100%; height: 100%; object-fit: cover; }
+.sv-media:has(img)::before, .sv-media:has(img)::after { content: ''; position: absolute; left: 0; right: 0; pointer-events: none; }
+.sv-media:has(img)::before { top: 0; height: 140px; background: linear-gradient(rgba(0,0,0,.42), transparent); }
+.sv-media:has(img)::after { bottom: 0; height: 200px; background: linear-gradient(transparent, rgba(0,0,0,.5)); }
+.sv-art { width: 100%; height: 100%; display: grid; place-items: center; } .sv-art .art { width: 58%; height: auto; animation: s-sway 6s ease-in-out infinite; }
+.sv-top { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + 24px); left: 16px; right: 8px; display: flex; align-items: center; gap: 8px; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+.sv-top b { font: 600 15px/1 var(--font); } .sv-top span { flex: 1; font: 400 12px/1 var(--font); opacity: .85; }
+.sv-x { position: static; background: rgba(255, 255, 255, 0.2); } .sv-x svg { stroke: #fff; }
+.sv-cap { position: absolute; z-index: 2; left: 20px; right: 84px; bottom: calc(env(safe-area-inset-bottom, 0px) + 34px); margin: 0; font: 500 17px/1.35 var(--font); color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.45); }
+.sv-art ~ .sv-cap, .sv:has(.sv-art) .sv-cap, .sv:has(.sv-art) .sv-top { color: var(--ink); text-shadow: none; }
+.sv:has(.sv-art) .sv-x { background: rgba(29, 27, 34, 0.08); } .sv:has(.sv-art) .sv-x svg { stroke: var(--ink); } .sv:has(.sv-art) .sv-bars i { background: rgba(29, 27, 34, 0.15); } .sv:has(.sv-art) .sv-bars i::after { background: var(--ink); }
+.sv-petal { position: absolute; z-index: 2; right: 18px; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); width: 52px; height: 52px; border: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(255, 255, 255, 0.85); box-shadow: 0 10px 24px -10px rgba(0,0,0,.4); }
+.sv-petal svg { width: 26px; height: 26px; fill: none; stroke: #e07a9a; stroke-width: 1.6; transition: transform .4s cubic-bezier(.3, 1.6, .5, 1); }
+.sv-petal.sent svg { fill: #f4a6be; transform: scale(1.25) rotate(-10deg); }
 /* ---------------------------------------------------------------- bouquet */
 .bq-open { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 16px; padding: 12px 14px; border: 0; border-radius: 20px; cursor: pointer; text-align: left;
   background: linear-gradient(120deg, rgba(247, 195, 211, 0.4), rgba(255, 255, 255, 0.75)); box-shadow: 0 0 0 0.5px var(--line); }
@@ -411,6 +474,7 @@ canvas#sakura { transition: opacity .6s ease; }
   </div>
   <div class="loading" id="loading">Loading…</div>
   <div class="hint" id="hint">Brush the blossoms</div>
+  <div class="bud-cap" id="budCap" role="status"><b></b><span></span></div>
   <section class="app" id="app" aria-hidden="true" inert>
     <div class="app-veil"></div>
     <header class="a-top rise" style="--i:0">
@@ -428,6 +492,7 @@ canvas#sakura { transition: opacity .6s ease; }
       <section class="view" data-view="today" aria-label="Today">
         <p class="a-date rise" style="--i:1" id="todayDate"></p>
         <h2 class="a-title rise" style="--i:2" id="todayTitle">Today</h2>
+        <div class="stories rise" style="--i:3" id="stories" aria-label="Stories from today"></div>
         <div class="card bloom-card rise" style="--i:3">
           <svg class="bloom" id="bloom" viewBox="-60 -60 120 120" aria-hidden="true"></svg>
           <div class="bloom-copy"><b id="bloomCount"></b><span id="bloomLine"></span></div>
@@ -486,6 +551,14 @@ canvas#sakura { transition: opacity .6s ease; }
       <div class="sess-top"><button class="sess-x" id="sessClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><span class="sess-kicker" id="sessKicker"></span></div>
       <div class="sess-panel" id="sessPanel"></div>
     </section>
+    <section class="sv" id="sv" aria-label="Story">
+      <div class="sv-bars" id="svBars"></div>
+      <div class="sv-media" id="svMedia"></div>
+      <div class="sv-top"><b id="svWho"></b><span id="svMeta"></span><button class="sess-x sv-x" id="svClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+      <p class="sv-cap" id="svCap"></p>
+      <button class="sv-petal" id="svPetal" type="button" aria-label="Send a petal"><svg viewBox="-12 -12 24 24"><path d="M0 9C-7 4-8-3-4-8c2-2 3-1 4 1 1-2 2-3 4-1 4 5 3 12-4 17z"/></svg></button>
+    </section>
+    <input type="file" id="photoIn" accept="image/*" capture="environment" hidden>
     <section class="bq" id="bq" aria-hidden="true">
       <button class="sess-x bq-x" id="bqClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <p class="bq-kick">Iko</p><h2 id="bqTitle"></h2><p class="bq-sub" id="bqSub"></p>
@@ -668,6 +741,7 @@ canvas#sakura { transition: opacity .6s ease; }
     $('bloomLine').textContent = done === 0 ? l.line0 : done >= ts.length ? l.lineAll : l.lineN(ts.length - done);
   }
   function renderToday() {
+    setTimeout(() => renderStories(), 0);
     const l = L(), today = TODAY(), dn = doneOn(today);
     $('todayDate').textContent = today.toLocaleDateString(l.locale, { weekday: 'long', day: 'numeric', month: 'long' });
     $('todayTitle').textContent = l.today; $('listHead').textContent = l.small; $('addLabel').textContent = l.add; $('todayFoot').textContent = l.foot;
@@ -950,6 +1024,7 @@ canvas#sakura { transition: opacity .6s ease; }
     if (a.kind === 'count') SES.n = (S.counts && S.counts[dk] && S.counts[dk][k]) || 0;
     if (a.kind === 'check') SES.checks = Object.assign({}, (S.checks && S.checks[dk] && S.checks[dk][k]) || {});
     media(k); SV.classList.toggle('dim', false); SV.classList.add('on'); SV.setAttribute('aria-hidden', 'false');
+    if (OUTDOOR[k] && !ROUTE.list && !ROUTE.busy) { ROUTE.busy = true; let here = false; try { here = localStorage.getItem('iko.loc') === '1'; } catch (e) {} loadRoutes(here).finally(() => { ROUTE.busy = false; }); }
     renderSess();
   }
   const elapsed = () => SES.acc + (SES.state === 'live' ? (performance.now() - SES.since) / 1000 : 0);
@@ -972,14 +1047,16 @@ canvas#sakura { transition: opacity .6s ease; }
     }
     if (a.kind === 'guided') SES.stepAt = 0;
     if (a.dim) SV.classList.add('dim');
+    SES.said = { km: 0, half: false, goal: false, tip: -1, br: -1, prompt: 0 };
+    say(startLine(SES));
     renderSess(); tickLoop();
   }
   function pauseSess() {
-    if (!SES || SES.state !== 'live') return; SES.acc = elapsed(); SES.state = 'paused';
+    if (!SES || SES.state !== 'live') return; SES.acc = elapsed(); SES.state = 'paused'; say(vo().paused);
     vLoop.pause(); vStart.pause(); if (window.IkoHome) window.IkoHome.steps(false); renderSess();
   }
   function resumeSess() {
-    if (!SES || SES.state !== 'paused') return; SES.state = 'live'; SES.since = performance.now();
+    if (!SES || SES.state !== 'paused') return; SES.state = 'live'; SES.since = performance.now(); say(vo().back);
     if (vLoop.classList.contains('show')) vLoop.play().catch(() => {}); else if (vStart.classList.contains('show')) vStart.play().catch(() => {});
     if (SES.k === 'run' && window.IkoHome) window.IkoHome.steps(true); renderSess(); tickLoop();
   }
@@ -987,10 +1064,11 @@ canvas#sakura { transition: opacity .6s ease; }
   function finishSess() {
     if (!SES) return; if (SES.state === 'live') SES.acc = elapsed();
     SES.state = 'done'; stopWatch(); if (window.IkoHome) { window.IkoHome.steps(false); window.IkoHome.chime(); }
+    say(doneLine(SES));
     vLoop.pause(); SV.classList.remove('dim'); renderSess();
   }
   function closeSess(save) {
-    if (!SES) return; stopWatch(); if (window.IkoHome) window.IkoHome.steps(false);
+    if (!SES) return; stopWatch(); if (window.IkoHome) window.IkoHome.steps(false); if ('speechSynthesis' in window) speechSynthesis.cancel();
     const s = SES; SES = null; SV.classList.remove('on', 'dim'); SV.setAttribute('aria-hidden', 'true');
     for (const v of [vIdle, vStart, vLoop]) v.pause();
     if (save) record(s);
@@ -1020,14 +1098,13 @@ canvas#sakura { transition: opacity .6s ease; }
       const km = SES.dist / 1000; $('sDist').textContent = SES.gps ? km.toFixed(2) : '–';
       $('sPace').textContent = SES.gps && km > 0.05 ? fmt(t / km).replace(/^(\d+):(\d+)$/, '$1:$2') : '–';
       $('sNote').textContent = SES.gpsDenied || !navigator.geolocation ? l.gps : '';
-      const tips = (ja() ? a.tips.ja : a.tips.en), ti = Math.floor(t / 150) % tips.length;
-      if (ti !== SES.tip) { SES.tip = ti; const el = $('sTip'); el.classList.remove('in'); void el.offsetWidth; el.textContent = tips[ti]; el.classList.add('in'); }
     }
+    coach(t);
     if (a.kind === 'timer' && a.goal) { const p = Math.min(t / (a.goal * 60), 1); $('sRing').style.setProperty('--p', p); }
     if (a.kind === 'guided') {
       let rem = t, i = 0; while (i < a.steps.length && rem >= a.steps[i][2]) { rem -= a.steps[i][2]; i++; }
       if (i >= a.steps.length) { finishSess(); return; }
-      if (i !== SES.step) { SES.step = i; if (window.IkoHome) window.IkoHome.chime(); renderSess(); return; }
+      if (i !== SES.step) { SES.step = i; if (window.IkoHome) window.IkoHome.chime(); say(`${vo().next} ${ja() ? a.steps[i][1] : a.steps[i][0]}.${i === a.steps.length - 1 ? (ja() ? ' 最後です。' : ' Last one.') : ''}`); renderSess(); return; }
       $('sRing').style.setProperty('--p', rem / a.steps[i][2]); $('sLeft').textContent = Math.ceil(a.steps[i][2] - rem);
     }
     if (a.kind === 'breath') {
@@ -1052,7 +1129,7 @@ canvas#sakura { transition: opacity .6s ease; }
         ${btn('sDone', n === items.length ? l.done : l.saved, 'primary-s')}`;
     } else if (st === 'ready') {
       const meta = a.kind === 'guided' ? `${a.steps.length} ${ja() ? 'ストレッチ' : 'stretches'} · ${l.goal(Math.round(a.steps.reduce((s, x) => s + x[2], 0) / 60))}` : a.goal ? l.goal(a.goal) : '';
-      h = `<h2 class="s-title">${title}</h2><p class="s-sub">${sub}</p>${meta ? `<p class="s-meta">${meta}</p>` : ''}${wxLine()}${btn('sStart', l.start, 'go')}`;
+      h = `<h2 class="s-title">${title}</h2><p class="s-sub">${sub}</p>${meta ? `<p class="s-meta">${meta}</p>` : ''}${wxLine()}${OUTDOOR[SES.k] ? routesHtml() : ''}${btn('sStart', l.start, 'go')}`;
     } else if (st === 'done') {
       const t = SES.acc, km = SES.dist / 1000;
       const stats = [[fmt(t), l.time]];
@@ -1060,24 +1137,26 @@ canvas#sakura { transition: opacity .6s ease; }
       if (a.counter) stats.push([SES.n, SES.n === 1 ? a.counter[0] : (ja() ? a.counter[2] : a.counter[1])]);
       if (a.kind === 'guided') stats.push([a.steps.length, ja() ? 'ストレッチ' : 'stretches']);
       h = `<p class="s-kick">${l.petal}</p><h2 class="s-title">${doneT}</h2><div class="s-stats">${stats.map(([v, k]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
-        <div class="s-petal">${ART[a.art]}</div>${btn('sSave', l.done, 'primary-s')}`;
+        ${SES.photo ? `<div class="s-shot"><img src="${SES.photo}" alt=""><span>${ja() ? '24時間、ストーリーに。' : 'On your story for 24 hours.'}</span></div>` : `<div class="s-petal">${ART[a.art]}</div>`}
+        ${PHOTO[SES.k] && !SES.photo ? `<button class="s-photo" id="sPhoto" type="button"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg><span><b>${(ja() ? PHOTO[SES.k].ja : PHOTO[SES.k].en)[0]}</b><span>${(ja() ? PHOTO[SES.k].ja : PHOTO[SES.k].en)[1]}</span></span></button>` : ''}
+        ${btn('sSave', l.done, 'primary-s')}`;
     } else {
       // live or paused
       const paused = st === 'paused', ctl = `<div class="s-ctl">${btn(paused ? 'sResume' : 'sPause', paused ? l.resume : l.pause, 'soft')}${btn('sFinish', l.finish, 'end')}</div>`;
       if (a.kind === 'move') {
         h = `<div class="s-big" id="sTime">0:00</div><div class="s-row"><div><b id="sDist">–</b><span>${l.dist}</span></div><div><b id="sPace">–</b><span>${l.pace}</span></div></div>
-          <p class="s-tip in" id="sTip">${(ja() ? a.tips.ja : a.tips.en)[0]}</p><p class="s-note" id="sNote"></p>${ctl}`;
+          <p class="s-note" id="sNote"></p>${voiceBtn()}${ctl}`;
       } else if (a.kind === 'guided') {
         const s = a.steps[SES.step], nx = a.steps[SES.step + 1];
         h = `<p class="s-kick">${SES.step + 1} / ${a.steps.length}</p><h2 class="s-title">${ja() ? s[1] : s[0]}</h2>
-          <div class="s-ring" id="sRing"><span id="sLeft">${s[2]}</span></div><p class="s-note">${nx ? `${l.next}: ${ja() ? nx[1] : nx[0]}` : ''}</p><div class="s-big sm" id="sTime">0:00</div>${ctl}`;
+          <div class="s-ring" id="sRing"><span id="sLeft">${s[2]}</span></div><p class="s-note">${nx ? `${l.next}: ${ja() ? nx[1] : nx[0]}` : ''}</p><div class="s-big sm" id="sTime">0:00</div>${voiceBtn()}${ctl}`;
       } else if (a.kind === 'breath') {
-        h = `<div class="s-orbwrap"><div class="s-orb" id="sOrb"></div></div><p class="s-phase" id="sPhase">${l.bIn}</p><div class="s-big sm" id="sTime">0:00</div>${ctl}`;
+        h = `<div class="s-orbwrap"><div class="s-orb" id="sOrb"></div></div><p class="s-phase" id="sPhase">${l.bIn}</p><div class="s-big sm" id="sTime">0:00</div>${voiceBtn()}${ctl}`;
       } else {
         const tips = a.tips ? (ja() ? a.tips.ja : a.tips.en) : null;
         h = `<div class="s-ring big" id="sRing"><div class="s-big" id="sTime">0:00</div></div>
           ${tips ? `<button class="s-prompt" id="sPrompt" type="button"><span>${l.tryThis}</span>${tips[SES.tip % tips.length]}</button>` : ''}
-          ${a.counter ? `<div class="s-counter"><button class="s-minus" id="sMinus" type="button">−</button><b id="sN">${SES.n}</b><span>${SES.n === 1 ? (ja() ? a.counter[2] : a.counter[0]) : (ja() ? a.counter[2] : a.counter[1])}</span><button class="s-plus" id="sPlus" type="button">+</button></div>` : ''}${ctl}`;
+          ${a.counter ? `<div class="s-counter"><button class="s-minus" id="sMinus" type="button">−</button><b id="sN">${SES.n}</b><span>${SES.n === 1 ? (ja() ? a.counter[2] : a.counter[0]) : (ja() ? a.counter[2] : a.counter[1])}</span><button class="s-plus" id="sPlus" type="button">+</button></div>` : ''}${voiceBtn()}${ctl}`;
       }
     }
     P.innerHTML = h;
@@ -1090,8 +1169,217 @@ canvas#sakura { transition: opacity .6s ease; }
     if (SES.a.kind === 'check') { (S.checks || (S.checks = {}))[dk] = Object.assign((S.checks[dk] || {}), { [k]: SES.checks }); }
     save();
   }
+  // ================================================================ voice: the session talks to you, so your eyes stay on the path
+  const VOICE = { on: (() => { try { return localStorage.getItem('iko.voice') !== '0'; } catch (e) { return true; } })() };
+  const voiceLabel = () => ja() ? (VOICE.on ? '声でガイド中' : '声のガイドはオフ') : (VOICE.on ? 'Voice guide on' : 'Voice guide off');
+  const SPEAKER = '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+  const voiceBtn = () => `<button class="s-voice${VOICE.on ? '' : ' off'}" id="sVoice" type="button">${SPEAKER}<span>${voiceLabel()}</span></button>`;
+  if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
+  const VOICES = { en: ['Samantha', 'Karen', 'Moira', 'Tessa', 'Serena', 'Google UK English Female', 'Google US English'], ja: ['Kyoko', 'O-Ren', 'Google 日本語'] };
+  function say(text) {
+    if (!text || !('speechSynthesis' in window)) return;
+    if (!VOICE.on) return;
+    try {
+      const lang = ja() ? 'ja' : 'en', u = new SpeechSynthesisUtterance(text), vs = speechSynthesis.getVoices();
+      u.lang = lang === 'ja' ? 'ja-JP' : 'en-US'; u.rate = lang === 'ja' ? 1 : 0.94; u.pitch = 1.02; u.volume = 0.95;
+      const v = VOICES[lang].map(n => vs.find(x => x.name.startsWith(n))).find(Boolean) || vs.find(x => x.lang && x.lang.startsWith(lang));
+      if (v) u.voice = v;
+      if (window.IkoHome && window.IkoHome.duck) window.IkoHome.duck(true);
+      u.onend = u.onerror = () => { if (!speechSynthesis.pending && window.IkoHome && window.IkoHome.duck) window.IkoHome.duck(false); };
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  const VO = {
+    en: { start: (n, g) => `${n}. ${g}`, runGo: 'Easy pace. You should be able to smile and talk the whole way. I’ll check in now and then.',
+      walkGo: 'No rush. I’ll check in now and then.', km: (k, p) => `${k} kilometre${k > 1 ? 's' : ''}. ${p} per kilometre. Lovely and easy.`,
+      half: (m) => `${m} minutes. Halfway there. Keep it soft.`, goal: (m) => `${m} minutes. That’s your goal. Keep going if it feels good, or finish whenever you like.`,
+      paused: 'Paused.', back: 'Back to it.', done: 'Well done. A petal for today.', next: 'Next,', breathe: 'Breathe in for four. Hold for two. And out, slowly, for six.',
+      inn: 'In', out: 'Out', head: (n, d, dir) => `${n} is about ${d} to the ${dir}, if you’d like somewhere green.`, pace: (m, s) => `${m} minutes ${s} seconds` },
+    ja: { start: (n, g) => `${n}。${g}`, runGo: 'ゆっくりのペースで。ずっと笑顔で話せるくらいに。ときどき声をかけますね。',
+      walkGo: '急がずに。ときどき声をかけますね。', km: (k, p) => `${k}キロ。1キロ${p}。いいペースです。`,
+      half: (m) => `${m}分。半分まで来ました。やわらかく。`, goal: (m) => `${m}分。目標達成です。気持ちよければそのまま、いつでも終えてOK。`,
+      paused: '一時停止。', back: '再開します。', done: 'おつかれさまでした。今日の花びらです。', next: '次は、', breathe: '4秒吸って、2秒止めて、6秒かけてゆっくりはきます。',
+      inn: '吸って', out: 'はいて', head: (n, d, dir) => `${dir}に約${d}、${n}があります。緑の中を走りたければどうぞ。`, pace: (m, s) => `${m}分${s}秒` },
+  };
+  const vo = () => VO[ja() ? 'ja' : 'en'];
+  const DIRS = { en: ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'], ja: ['北', '北東', '東', '南東', '南', '南西', '西', '北西'] };
+  const sayDist = (m) => ja() ? (m < 1000 ? `${Math.round(m / 50) * 50}メートル` : `${(m / 1000).toFixed(1)}キロ`) : (m < 1000 ? `${Math.round(m / 50) * 50} metres` : `${(m / 1000).toFixed(1)} kilometres`);
+
+  // ================================================================ where to go: green places nearby (OpenStreetMap), or a few we know
+  const KNOWN = {
+    'Ueno Park': [{ n: 'Shinobazu Pond loop', ja: '不忍池ひとまわり', t: 'pond', w: ['a flat loop around the lotus pond', 'ハスの池をぐるっと平らな一周'], lat: 35.7118, lon: 139.7706 },
+      { n: 'Sakura-dori, Ueno Park', ja: '上野公園 さくら通り', t: 'park', w: ['the cherry avenue through the park', '公園をぬける桜並木'], lat: 35.7146, lon: 139.7735 },
+      { n: 'Yanaka backstreets', ja: '谷中の路地', t: 'streets', w: ['quiet old lanes and temples', '静かな路地とお寺'], lat: 35.7247, lon: 139.7671 }],
+    'Hakone Ekiden': [{ n: 'Lake Ashi lakeside path', ja: '芦ノ湖畔の道', t: 'lake', w: ['flat and calm by the water', '水辺の平らな道'], lat: 35.2042, lon: 139.0237 },
+      { n: 'Old Tokaido cedar avenue', ja: '旧東海道 杉並木', t: 'trail', w: ['shade under centuries-old cedars', '樹齢数百年の杉の木陰'], lat: 35.1964, lon: 139.0262 },
+      { n: 'Onshi-Hakone Park', ja: '恩賜箱根公園', t: 'park', w: ['lake views from a small hill', '小高い丘から湖をながめて'], lat: 35.1941, lon: 139.0304 }],
+  };
+  const KIND_T = { en: { park: 'park', garden: 'garden', pond: 'water', lake: 'water', water: 'water', trail: 'trail', path: 'path', streets: 'quiet streets' }, ja: { park: '公園', garden: '庭園', pond: '水辺', lake: '水辺', water: '水辺', trail: '小道', path: '小道', streets: '路地' } };
+  const ROUTE = { list: null, origin: null };
+  function bearing(a, b) { const r = Math.PI / 180, y = Math.sin((b.lon - a.lon) * r) * Math.cos(b.lat * r), x = Math.cos(a.lat * r) * Math.sin(b.lat * r) - Math.sin(a.lat * r) * Math.cos(b.lat * r) * Math.cos((b.lon - a.lon) * r);
+    return (Math.atan2(y, x) / r + 360) % 360; }
+  async function findPlaces(origin) {
+    const q = `[out:json][timeout:8];(way["leisure"="park"]["name"](around:2000,${origin.lat},${origin.lon});way["leisure"="garden"]["name"](around:1500,${origin.lat},${origin.lon});way["natural"="water"]["name"](around:2000,${origin.lat},${origin.lon});relation["route"="foot"]["name"](around:3000,${origin.lat},${origin.lon}););out center 40;`;
+    const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+    const els = (await r.json()).elements || [], seen = new Set(), out = [];
+    for (const e of els) {
+      const c = e.center || e; if (!c.lat || !e.tags || !e.tags.name || seen.has(e.tags.name)) continue; seen.add(e.tags.name);
+      const t = e.tags.leisure === 'garden' ? 'garden' : e.tags.natural === 'water' ? 'water' : e.tags.route ? 'trail' : 'park';
+      out.push({ n: e.tags['name:en'] && !ja() ? e.tags['name:en'] : e.tags.name, ja: e.tags['name:ja'] || e.tags.name, t, lat: c.lat, lon: c.lon });
+    }
+    return out;
+  }
+  function decorate(list, origin) {
+    return list.map(p => Object.assign({}, p, origin ? { d: hav(origin, p), b: bearing(origin, p) } : {})).sort((a, b) => (a.d || 0) - (b.d || 0)).slice(0, 3);
+  }
+  async function loadRoutes(useHere) {
+    const base = window.IkoHome && window.IkoHome.place ? window.IkoHome.place() : { name: 'Ueno Park', lat: 35.7148, lon: 139.7731 };
+    let origin = null, list = null;
+    if (useHere && navigator.geolocation) {
+      origin = await new Promise((res) => navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lon: p.coords.longitude }), () => res(null), { timeout: 10000, maximumAge: 300000 }));
+      if (origin) { try { list = await findPlaces(origin); } catch (e) { list = null; } try { localStorage.setItem('iko.loc', '1'); } catch (e) {} }
+    }
+    if (!list || !list.length) { origin = origin || { lat: base.lat, lon: base.lon }; list = KNOWN[base.name] || KNOWN['Ueno Park']; ROUTE.here = false; } else ROUTE.here = true;
+    ROUTE.list = decorate(list, ROUTE.here ? origin : null); ROUTE.origin = origin;
+    if (SES && SES.state === 'ready') renderSess();
+  }
+  const mapsUrl = (p) => /iPhone|iPad|Mac/.test(navigator.userAgent) ? `https://maps.apple.com/?daddr=${p.lat},${p.lon}&dirflg=w` : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=walking`;
+  function routesHtml() {
+    const L2 = ja() ? { h: '行き先のヒント', here: '現在地の近くをさがす', near: '近くの緑', dir: '道案内' } : { h: 'Where to go', here: 'Find places near me', near: 'Green places nearby', dir: 'Directions' };
+    if (!ROUTE.list) return '';
+    const items = ROUTE.list.map(p => { const kind = p.w ? p.w[ja() ? 1 : 0] : (KIND_T[ja() ? 'ja' : 'en'])[p.t] || p.t, dist = p.d != null ? ` · ${p.d < 1000 ? Math.round(p.d / 10) * 10 + ' m' : (p.d / 1000).toFixed(1) + ' km'}` : '';
+      return `<a class="s-place" href="${mapsUrl(p)}" target="_blank" rel="noopener">${ART[p.t === 'park' || p.t === 'garden' ? 'clover' : p.t === 'trail' || p.t === 'streets' ? 'grass' : 'dew']}<span><b>${ja() ? p.ja : p.n}</b><span>${kind}${dist}</span></span><i>${L2.dir}</i></a>`; }).join('');
+    return `<div class="s-places"><p class="s-ph">${ROUTE.here ? L2.near : L2.h}</p>${items}${ROUTE.here ? '' : `<button class="s-here" id="sHere" type="button">${L2.here}</button>`}</div>`;
+  }
+  function headsUp() {
+    const p = ROUTE.list && ROUTE.list[0]; if (!p) return '';
+    if (p.d == null) return ja() ? `近くなら、${p.ja}。${p.w ? p.w[1] + 'です。' : ''}` : `If you’re nearby, try ${p.n}: ${p.w ? p.w[0] : ''}.`;
+    if (p.d > 2500) return '';
+    return vo().head(ja() ? p.ja : p.n, sayDist(p.d), DIRS[ja() ? 'ja' : 'en'][Math.round(p.b / 45) % 8]);
+  }
+
+  // ================================================================ stories: after doing the thing, share a photo for a day
+  const STORY_DB = 'iko-stories', STORY_SEQ = { n: 0 };
+  const idb = () => new Promise((res, rej) => { try { const r = indexedDB.open(STORY_DB, 1); r.onupgradeneeded = () => r.result.createObjectStore('s', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
+  const MEM = [];
+  async function putStory(st) { MEM.push(st); try { const db = await idb(); await new Promise((res, rej) => { const tx = db.transaction('s', 'readwrite'); tx.objectStore('s').put(st); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); } catch (e) {} }
+  async function allStories() {
+    let list = [];
+    try { const db = await idb(); list = await new Promise((res, rej) => { const r = db.transaction('s').objectStore('s').getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); } catch (e) { list = MEM.slice(); }
+    return list;
+  }
+  function shrink(file) {
+    return new Promise((res, rej) => { const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => { const m = 1080, k = Math.min(1, m / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.82)); };
+      img.onerror = rej; img.src = url; });
+  }
+  // a few sample friends so the row isn't empty in the prototype (illustrated, clearly marked as samples)
+  const SAMPLE = [
+    { who: 'Mei', k: 'sketch', h: 2, en: 'Ginkgo leaves by the shrine', ja: '神社のイチョウ' }, { who: 'Ren', k: 'run', h: 5, en: '5 km by the river, smiling', ja: '川沿い5キロ、にこにこ' },
+    { who: 'Aoi', k: 'photo', h: 9, en: 'Light through the leaves', ja: '木もれ日' }, { who: 'Kai', k: 'stretch', h: 14, en: 'Morning stretch, day 12', ja: '朝ストレッチ 12日目' },
+  ];
+  async function renderStories() {
+    const el = $('stories'); if (!el) return;
+    const seq = ++STORY_SEQ.n, got = await allStories(); if (seq !== STORY_SEQ.n) return;      // a newer render already started
+    const now = Date.now(), mine = got.filter(s => now - s.t < 24 * 3600e3).sort((a, b) => b.t - a.t), streak = dayStreak().n;
+    STORIES.mine = mine;
+    const me = mine[0];
+    el.innerHTML = `<button class="st me${me ? ' has' : ''}" data-s="me" type="button"><span class="st-ring">${me ? `<img src="${me.img}" alt="">` : `<span class="st-plus">+</span>`}</span><span class="st-n">${ja() ? 'あなた' : 'You'}${streak ? ` · ${streak}` : ''}</span></button>` +
+      SAMPLE.map((x, i) => `<button class="st" data-s="${i}" type="button"><span class="st-ring"><span class="st-art" style="background:${ACT[x.k].bg}">${ART[ACT[x.k].art]}</span></span><span class="st-n">${x.who}</span></button>`).join('');
+  }
+  const STORIES = { mine: [], seq: [], i: 0, timer: 0 };
+  function openStory(start) {
+    const seq = [...STORIES.mine.map(s => ({ mine: true, ...s })), ...SAMPLE.map(x => ({ sample: true, ...x }))];
+    if (!seq.length) return; STORIES.seq = seq; STORIES.i = Math.max(0, Math.min(start, seq.length - 1)); $('sv').classList.add('on'); showStory();
+  }
+  function showStory() {
+    clearTimeout(STORIES.timer); const s = STORIES.seq[STORIES.i]; if (!s) { closeStory(); return; }
+    const a = ACT[s.k] || ACT.run, mins = s.mine ? (Date.now() - s.t) / 60e3 : s.h * 60;
+    $('svBars').innerHTML = STORIES.seq.map((_, i) => `<i class="${i < STORIES.i ? 'done' : i === STORIES.i ? 'now' : ''}"></i>`).join('');
+    $('svMedia').innerHTML = s.mine ? `<img src="${s.img}" alt="">` : `<div class="sv-art" style="background:linear-gradient(160deg, ${a.bg}, #fff)">${ART[a.art]}</div>`;
+    $('svWho').textContent = s.mine ? (ja() ? 'あなた' : 'You') : s.who;
+    const ago = mins < 2 ? (ja() ? 'たった今' : 'just now') : mins < 60 ? `${Math.round(mins)}${ja() ? '分前' : 'm'}` : `${Math.round(mins / 60)}${ja() ? '時間前' : 'h'}`;
+    $('svMeta').textContent = `${tx(a, 0)} · ${ago}${s.sample ? (ja() ? ' · サンプル' : ' · sample') : ''}`;
+    $('svCap').textContent = s.mine ? s.cap : (ja() ? s.ja : s.en);
+    $('svPetal').classList.remove('sent'); $('svPetal').hidden = !!s.mine;
+    STORIES.timer = setTimeout(() => { STORIES.i++; showStory(); }, 5200);
+  }
+  function closeStory() { clearTimeout(STORIES.timer); $('sv').classList.remove('on'); }
+  $('stories').addEventListener('click', (e) => {
+    const b = e.target.closest('.st'); if (!b) return;
+    if (b.dataset.s === 'me') { if (STORIES.mine.length) openStory(0); else showView('choose'); return; }
+    openStory(STORIES.mine.length + +b.dataset.s);
+  });
+  $('sv').addEventListener('click', (e) => {
+    if (e.target.closest('#svClose')) { closeStory(); return; }
+    if (e.target.closest('#svPetal')) { $('svPetal').classList.add('sent'); if (navigator.vibrate) navigator.vibrate(8); if (window.IkoHome) window.IkoHome.chime(); return; }
+    const r = $('sv').getBoundingClientRect(); STORIES.i += (e.clientX - r.left) < r.width * 0.3 ? -1 : 1; if (STORIES.i < 0) STORIES.i = 0; showStory();
+  });
+
+  // ================================================================ how alive the tree is (read by the home screen)
+  function vitality() {
+    const today = TODAY(), active = new Set();
+    for (const [d, ids] of Object.entries(S.log || {})) if (ids && ids.length) active.add(d);
+    for (const s of S.sess || []) if (!s.sample) active.add(s.d);
+    let away = 0; for (; away < 400; away++) if (active.has(key(addDays(today, -away)))) break;
+    let recent = 0; for (let i = 0; i < 21; i++) if (active.has(key(addDays(today, -i)))) recent++;
+    return { away, fullness: Math.min(1, 0.35 + 0.65 * recent / 15) };
+  }
+
+  // ================================================================ what the voice says, and when
+  const OUTDOOR = { run: 1, walk: 1, sketch: 1, photo: 1 };
+  const PHOTO = {
+    run: { en: ['Add a photo from your run', 'The view, your shoes, whoever ran with you. It stays on your story for a day.', 'How about a photo of the view, for your story?'],
+           ja: ['ランの写真を追加', '景色でも、シューズでも。ストーリーに1日だけ残ります。', '景色の写真を1枚、ストーリーにどうですか。'] },
+    walk: { en: ['Add a photo from your walk', 'Something you noticed on the way. It stays for a day.', 'Did you notice something on the way? Take a photo for your story.'],
+            ja: ['散歩の写真を追加', '途中で気づいたものを。1日だけ残ります。', '途中で気づいたもの、写真に残してみませんか。'] },
+    sketch: { en: ['Photograph your sketch', 'Share it on your story for 24 hours. Rough is welcome.', 'Take a photo of your sketch for your story. Rough is welcome.'],
+              ja: ['スケッチを撮る', '24時間、ストーリーでシェア。ラフで大丈夫。', 'スケッチを撮って、ストーリーにのせてみて。ラフで大丈夫。'] },
+    photo: { en: ['Share your favourite frame', 'It stays on your story for 24 hours.', 'Pick your favourite frame and share it on your story.'],
+             ja: ['お気に入りの1枚をシェア', 'ストーリーに24時間残ります。', 'お気に入りの1枚を、ストーリーにどうぞ。'] },
+  };
+  function startLine(s) {
+    const a = s.a, [title, sub] = ja() ? a.ja : a.en, tips = a.tips ? (ja() ? a.tips.ja : a.tips.en) : null;
+    if (a.kind === 'move') return `${title}. ${s.k === 'run' ? vo().runGo : vo().walkGo} ${headsUp()}`;
+    if (a.kind === 'guided') return `${a.steps.length} ${ja() ? 'つのストレッチ。まずは' : 'stretches. First,'} ${ja() ? a.steps[0][1] : a.steps[0][0]}.`;
+    if (a.kind === 'breath') return vo().breathe;
+    if (tips && OUTDOOR[s.k]) return `${title}. ${headsUp()} ${ja() ? '最初のお題。' : 'First prompt.'} ${tips[s.tip % tips.length]}`;
+    return `${title}. ${sub}`;
+  }
+  function doneLine(s) { const ph = PHOTO[s.k]; return `${tx(s.a, 2)}. ${ph ? (ja() ? ph.ja : ph.en)[2] : vo().done}`; }
+  function coach(t) {
+    const a = SES.a, d = SES.said, tips = a.tips ? (ja() ? a.tips.ja : a.tips.en) : null; if (!d) return;
+    if (a.kind === 'move') {
+      const km = Math.floor(SES.dist / 1000);
+      if (SES.gps && km > d.km) { d.km = km; const p = t / (SES.dist / 1000); say(vo().km(km, vo().pace(Math.floor(p / 60), Math.round(p % 60)))); return; }
+      if (a.goal && !d.half && t >= a.goal * 30) { d.half = true; say(vo().half(Math.round(a.goal / 2))); return; }
+      if (a.goal && !d.goal && t >= a.goal * 60) { d.goal = true; say(vo().goal(a.goal)); return; }
+      const ti = t < 60 ? -1 : Math.floor((t - 60) / 180);
+      if (tips && ti > d.tip) { d.tip = ti; d.tipN = (d.tipN || 0) + 1; say(tips[(d.tipN - 1) % tips.length]); }
+    } else if (a.kind === 'breath') {
+      const c = t % 12, ph = c < 4 ? 0 : c < 6 ? 1 : 2, k = Math.floor(t / 12) * 3 + ph;
+      if (t < 36 && ph !== 1 && k !== d.br) { d.br = k; say(ph === 0 ? vo().inn : vo().out); }
+    } else if (a.kind === 'timer') {
+      const pi = Math.floor(t / 300);
+      if (tips && pi > d.prompt) { d.prompt = pi; SES.tip++; const el = $('sPrompt'); if (el) el.lastChild.textContent = tips[SES.tip % tips.length]; say(tips[SES.tip % tips.length]); return; }
+      if (a.goal && !a.dim && !d.goal && t >= a.goal * 60) { d.goal = true; say(vo().goal(a.goal)); }
+    }
+  }
+  $('photoIn').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f || !SES) return;
+    try {
+      const img = await shrink(f), s = SES, km = s.dist / 1000;
+      const cap = [tx(s.a, 2), fmt(s.acc), s.gps && km > 0.05 ? km.toFixed(1) + ' km' : '', s.n && s.a.counter ? `${s.n} ${s.n === 1 ? (ja() ? s.a.counter[2] : s.a.counter[0]) : (ja() ? s.a.counter[2] : s.a.counter[1])}` : ''].filter(Boolean).join(' · ');
+      s.photo = img; await putStory({ id: 'st' + Date.now(), t: Date.now(), k: s.k, img, cap });
+      if (navigator.vibrate) navigator.vibrate(10); renderSess();
+    } catch (err) { toast(ja() ? '写真を読み込めませんでした' : 'Couldn’t read that photo'); }
+  });
   $('sessPanel').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || !SES) return; const a = SES.a;
+    if (b.id === 'sHere') { b.textContent = '…'; loadRoutes(true); return; }
+    if (b.id === 'sPhoto') { $('photoIn').click(); return; }
+    if (b.id === 'sVoice') { VOICE.on = !VOICE.on; try { localStorage.setItem('iko.voice', VOICE.on ? '1' : '0'); } catch (e) {} if (!VOICE.on && 'speechSynthesis' in window) speechSynthesis.cancel(); else say(ja() ? '声でお知らせします。' : 'I’ll talk you through it.'); b.classList.toggle('off', !VOICE.on); b.lastChild.textContent = voiceLabel(); return; }
     if (b.id === 'sStart') startSess(); else if (b.id === 'sPause') pauseSess(); else if (b.id === 'sResume') resumeSess();
     else if (b.id === 'sFinish') finishSess(); else if (b.id === 'sSave') closeSess(true);
     else if (b.id === 'sPlus' || b.id === 'sMinus') { SES.n = Math.max(0, SES.n + (b.id === 'sPlus' ? 1 : -1)); $('sN').textContent = SES.n; if (navigator.vibrate) navigator.vibrate(6); }
@@ -1213,7 +1501,7 @@ canvas#sakura { transition: opacity .6s ease; }
     return `<p class="s-wx">${wxIcon(k)}${ja() ? d.ja : d.name}${d.guess ? '' : ` · ${d.t}°`} · ${T[k]}</p>`;
   }
 
-  window.IkoApp = { show() { render(); showView('choose'); loadWeather(); }, render };
+  window.IkoApp = { show() { render(); showView('choose'); loadWeather(); }, render, vitality };
   render();
 })();
 </script>
@@ -1703,8 +1991,73 @@ async function build() {
   computeAxes();
   document.getElementById('loading').hidden = true;
   initPetals();
-  cueOpen(2200);
+  applyVitality();
+  cueOpen(VITAL.away >= 7 ? 11500 : 2200);
 }
+// ---------------------------------------------------------------- the tree remembers you: fuller when you show up, thinner and
+// tired when you've been away, but never bare: after a long absence it shows you the new buds, so starting again feels possible
+const VITAL = { fullness: 1, wither: 0, away: 0, buds: [], zoom: null };
+function applyVitality() {
+  const q = new URLSearchParams(location.search);
+  let v = window.IkoApp && window.IkoApp.vitality ? window.IkoApp.vitality() : { away: 0, fullness: 1 };
+  if (q.has('away')) { const a = +q.get('away') || 0; v = { away: a, fullness: a >= 7 ? 0.38 : 0.8 }; }
+  if (q.has('full')) v = { away: 0, fullness: 1 };
+  VITAL.away = v.away; VITAL.fullness = v.fullness; VITAL.wither = Math.min(1, Math.max(0, (v.away - 4) / 14));
+  // thin the blossoms from the outside in (a stable order, so the same clusters stay from visit to visit)
+  const blossoms = CLUSTERS.filter(c => !c.leaf), keep = Math.max(3, Math.round(blossoms.length * VITAL.fullness));
+  blossoms.map((c, i) => [c, (Math.sin(i * 12.9898) * 43758.5453) % 1]).sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]))
+    .forEach(([c], i) => { c.obj.visible = i < keep; });
+  CLUSTERS.filter(c => c.leaf).forEach((c, i) => { c.obj.visible = VITAL.wither < 0.5 || i % 2 === 0; });
+  // tired colour: paler, browner blossoms and duller leaves
+  const w = VITAL.wither;
+  for (const k of ['scan0', 'scan1', 'scan2', 'scan3']) {
+    MAT[k].color.setRGB(1.0, 0.79, 0.87).lerp(new THREE.Color(0.86, 0.76, 0.74), w * 0.8);
+    MAT[k].emissiveIntensity = 0.36 * (1 - 0.5 * w);
+  }
+  leafMat.color.setRGB(1, 1, 1).lerp(new THREE.Color(0.78, 0.62, 0.45), w);
+  if (VITAL.away >= 7) growBuds();
+}
+function growBuds() {
+  // two small fresh buds on the twig in front of the word: rose-red tips in green sepals
+  const twig = BONES.filter(b => b.limb === BONES[BONES.length - 1].limb); if (!twig.length) return;
+  const budMat = new THREE.MeshStandardMaterial({ color: 0xe0607f, roughness: 0.45, emissive: 0xff8fae, emissiveIntensity: 0.25 });
+  const sepMat = new THREE.MeshStandardMaterial({ color: 0x6aa55a, roughness: 0.6 });
+  const spots = [[twig[1], 0.55, 0.5], [twig[2], 0.4, -0.6]];
+  for (const [rec, t, side] of spots) {
+    const g = new THREE.Group(), body = new THREE.Mesh(new THREE.SphereGeometry(0.011, 16, 12), budMat);
+    body.scale.set(1, 1.55, 1); body.position.y = 0.014; g.add(body);
+    for (let i = 0; i < 3; i++) { const s = new THREE.Mesh(new THREE.ConeGeometry(0.006, 0.016, 6), sepMat); s.position.set(Math.cos(i * 2.1) * 0.005, 0.007, Math.sin(i * 2.1) * 0.005); s.rotation.z = Math.cos(i * 2.1) * 0.5; s.rotation.x = -Math.sin(i * 2.1) * 0.5; g.add(s); }
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.0024, 0.012, 6), sepMat); stem.position.y = -0.001; g.add(stem);
+    const p = rec.head.clone().lerp(rec.tail, t); g.position.copy(p).sub(rec.bone.userData.head); g.rotation.z = side; g.rotation.x = 0.3;
+    rec.bone.add(g); VITAL.buds.push(g);
+  }
+  setTimeout(startBudZoom, 1800);
+}
+const ZOOM_TXT = { en: ['It’s never too late to start again.', 'Two new buds have been waiting for you.'], ja: ['また始めるのに、遅すぎることはない。', '新しいつぼみが、ふたつ待っていました。'] };
+function startBudZoom() {
+  if (inApp || !VITAL.buds.length) return;
+  const b = VITAL.buds[0], wp = new THREE.Vector3(); b.updateWorldMatrix(true, false); b.getWorldPosition(wp);
+  const from = camera.position.clone(), to = new THREE.Vector3(wp.x - 0.02, wp.y + 0.03, wp.z + 0.75);
+  VITAL.zoom = { t: 0, from, to, phase: 'in' };
+  const cap = document.getElementById('budCap'), T = ZOOM_TXT[LANG] || ZOOM_TXT.en;
+  cap.querySelector('b').textContent = T[0]; cap.querySelector('span').textContent = T[1];
+  document.getElementById('screen').classList.add('zooming');
+}
+function stepZoom(dt) {
+  const fadeTo = VITAL.zoom ? 0 : 1, u = blobMat.uniforms.uFade; u.value += (fadeTo - u.value) * Math.min(dt * 3, 1);   // the word steps back while we look closely
+  const Z = VITAL.zoom; if (!Z) return;
+  const ease = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  if (Z.phase === 'in') { Z.t = Math.min(1, Z.t + dt / 2.8); camera.position.lerpVectors(Z.from, Z.to, ease(Z.t)); if (Z.t >= 1) { Z.phase = 'hold'; Z.t = 0; document.getElementById('budCap').classList.add('on'); } }
+  else if (Z.phase === 'hold') { Z.t += dt; if (Z.t > 4.2) endZoom(); }
+  else if (Z.phase === 'out') { Z.t = Math.min(1, Z.t + dt / 2.2); camera.position.lerpVectors(Z.to, Z.from, ease(Z.t)); if (Z.t >= 1) { VITAL.zoom = null; document.getElementById('screen').classList.remove('zooming'); } }
+}
+function endZoom() {
+  const Z = VITAL.zoom; if (!Z || Z.phase === 'out') return;
+  if (Z.phase === 'in') Z.to = camera.position.clone();
+  Z.phase = 'out'; Z.t = 0; document.getElementById('budCap').classList.remove('on');
+}
+document.getElementById('budCap').addEventListener('click', endZoom);
+
 
 // ---------------------------------------------------------------- wind: damped springs forced by a coherent gusting field
 const GAIN = 0.0006, qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1812,9 +2165,9 @@ function stepPetals(dt) {
   const { h, w } = viewHalf(); const v = W.speed * (REDUCED ? 0.4 : 1);
   spawnAcc += dt * (0.7 + 0.12 * v) * (REDUCED ? 0.4 : 1);
   while (spawnAcc > 1) { spawnAcc -= 1; const p = P.find(p => !p.alive); if (p) spawn(p); }
-  shedAcc += dt * (1.6 + 0.4 * v) * (REDUCED ? 0.4 : 1);
+  shedAcc += dt * (1.6 + 0.4 * v) * (1 + 1.6 * VITAL.wither) * (REDUCED ? 0.4 : 1);
   while (shedAcc > 1 && CLUSTERS.length) { shedAcc -= 1; const p = P.find(p => !p.alive); const c = CLUSTERS[Math.floor(Math.random() * CLUSTERS.length)];
-    if (p && !c.leaf) { spawn(p, c.obj.getWorldPosition(_cp).add(new THREE.Vector3((Math.random() - .5) * .22, Math.random() * .12, -0.03 - Math.random() * 0.05))); p.vel.set(W.vec.x * .05, -.01, 0); } }
+    if (p && !c.leaf && c.obj.visible) { spawn(p, c.obj.getWorldPosition(_cp).add(new THREE.Vector3((Math.random() - .5) * .22, Math.random() * .12, -0.03 - Math.random() * 0.05))); p.vel.set(W.vec.x * .05, -.01, 0); } }
   let n = 0; onWord = 0; for (const p of P) if (p.alive && p.rest > 0 && !p.ground) onWord++;
   for (const p of P) {
     if (!p.alive) continue;
@@ -2262,7 +2615,7 @@ function frame(now) {
   soundFrame(dt);
   if (renderPaused) { requestAnimationFrame(frame); return; }
   if (BONES.length) { acc += dt; const h = 1 / 120; while (acc >= h) { stepPhysics(h); acc -= h; } fingerField(); applyPose(dt); stepPetals(dt); }
-  stepBlob(dt);
+  stepBlob(dt); stepZoom(dt);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }

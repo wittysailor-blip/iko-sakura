@@ -17,12 +17,23 @@ sample history.
 The sky is always light: pale blue overhead melting into blossom pink, rosier at dawn and dusk and a soft lavender at
 night. Preview other times with `?hour=6.5` (any hour, 0–24).
 
-Open it on your phone at https://wittysailor-blip.github.io/iko-sakura/ (also at https://iko-sakura.vercel.app) (add it to the Home Screen for full screen).
+Open it on your phone at https://wittysailor-blip.github.io/iko-sakura/ (add it to the Home Screen for full screen).
+
+## Coming back, voice and stories
+- The tree reflects how often you show up: fuller with regular days, thinner and paler after a long gap. After 7+ days away it
+  zooms in on two new buds ("It's never too late to start again."). Preview with `?away=20`, or `?full` for a full tree.
+- Sessions talk to you (Web Speech): start line, a nearby green place, gentle tips every few minutes ("Smile check…"),
+  km splits with pace (with location), halfway and goal, each stretch by name, breathing cues, sketch/photo prompts.
+  "Voice guide on/off" sits on the live screen. Speech only plays while the page is open and the screen is on.
+- Ready screens for run, walk, sketch and photo walks show places to go: green spaces near you from OpenStreetMap
+  (Overpass API) once you allow location, otherwise a few hand-picked spots near Ueno or Hakone, each with walking directions.
+- After a run, walk, sketch or photo walk you're asked for a photo. It goes on your story for 24 hours (kept on this device in
+  IndexedDB). The other people in the stories row are illustrated samples; real sharing needs an account system and a backend.
 
 ## Credits
 - Sakura model: "[Updated] 桜 ソメイヨシノ Sakura Cherry Blossom CC0" by ffish.asia / floraZia.com on Sketchfab (CC0), reduced to ~53k triangles.
 - Bark texture: "Sakura Bark" from Poly Haven (CC0).
-- Wind: Open-Meteo current-weather API.
+- Wind: Open-Meteo current-weather API. Nearby places: © OpenStreetMap contributors (ODbL), via the Overpass API.
 - Rendering: three.js (MIT). Icons: Lucide (ISC). Type: system font, Inter fallback (SIL OFL).
 - Sounds (Wikimedia Commons, trimmed, filtered and re-encoded):
   - "Forest ambience (Gravity Sound)" and "Rustling leaves (Gravity Sound)" by Gravity Sound, CC BY 4.0 —
