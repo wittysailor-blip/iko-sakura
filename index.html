@@ -7,6 +7,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#024dcf">
 <title>Iko</title>
+<link rel="modulepreload" href="three.module.min.js">
+<link rel="modulepreload" href="vendor/meshopt_decoder.module.js">
+<link rel="preload" href="scan_lite.mesh.gz" as="fetch" crossorigin>
+<link rel="preload" href="sakura_scene.json" as="fetch" crossorigin>
+<link rel="preload" href="tex_scan1.webp" as="image" crossorigin><link rel="preload" href="tex_scan0.webp" as="image" crossorigin><link rel="preload" href="tex_scan2.webp" as="image" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=Geist:wght@400;500&display=swap" media="print" onload="this.media='all'">
@@ -2403,6 +2408,7 @@ canvas#sakura { transition: opacity .6s ease; }
 </script>
 <script type="module">
 import * as THREE from './three.module.min.js';
+import { MeshoptDecoder } from './vendor/meshopt_decoder.module.js';
 
 // ---------------------------------------------------------------- live wind (Open-Meteo, falls back to values captured from it)
 const PLACES = [
@@ -2460,6 +2466,8 @@ function soundUI() {
 soundUI();
 window.__ikoSound = SND;   // handy for debugging in the console
 async function soundStart() {
+  if (!SND.tag) { try { const a = new Audio('data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAAGQAAA0MAPz8/SEhISFBQUFBXV1dXX19fX2dnZ2dvb29vd3d3d39/f3+IiIiIkJCQkJiYmJigoKCgqKioqK+vr6+3t7e3v7+/v8jIyMjQ0NDQ2NjY2ODg4ODo6Ojo8PDw8Pj4+Pj/////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQCUgAAAAAAAAND4Ab03QAAAAAAAAAAAAAAAAD/8xDEAAAAA0gAAAAATEFNRTMuMTBMQU1FM//zEsQNAAADSAAAAAAuMTAwVVVVVUxBTUUzLv/zEMQbAAADSAAAAAAxMDBVVVVVTEFNRTMu//MQxCgAAANIAAAAADEwMFVVVVVMQU1FMy7/8xDENQAAA0gAAAAAMTAwVVVVVUxBTUUzLv/zEMRCAAADSAAAAAAxMDBVVVVVTEFNRTMu//MQxE8AAANIAAAAADEwMFVVVVVVVVVVVVX/8xDEXAAAA0gAAAAAVVVVVVVVVVVVVVVVVf/zEMRpAAADSAAAAABVVVVVVVVVVVVVVVVV//MSxHYAAANIAAAAAFVVVVVVVVVVVVVVVVVV//MQxIQAAANIAAAAAFVVVVVVVVVVVVVVVVX/8xDEkQAAA0gAAAAAVVVVVVVVVVVVVVVVVf/zEMSeAAADSAAAAABVVVVVVVVVVVVVVVVV//MQxKsAAANIAAAAAFVVVVVVVVVVVVVVVVX/8xDEuAAAA0gAAAAAVVVVVVVVVVVVVVVVVf/zEMTFAAADSAAAAABVVVVVVVVVVVVVVVVV//MQxNIAAANIAAAAAFVVVVVVVVVVVVVVVVX/8xLE3wAAA0gAAAAAVVVVVVVVVVVVVVVVVVX/8xDE7QAAA0gAAAAAVVVVVVVVVVVVVVVVVf/zEMTyAAADSAAAAABVVVVVVVVVVVVVVVVV//MQxPIAAANIAAAAAFVVVVVVVVVVVVVVVVX/8xDE8gAAA0gAAAAAVVVVVVVVVVVVVVVVVf/zEMTyAAADSAAAAABVVVVVVVVVVVVVVVVV//MQxPIAAANIAAAAAFVVVVVVVVVVVVVVVVX/8xDE8gAAA0gAAAAAVVVVVVVVVVVVVVVVVQ=='); a.loop = true; a.setAttribute('playsinline', ''); a.play().catch(() => {}); SND.tag = a; } catch (e) {} }
+  else SND.tag.play().catch(() => {});
   if (!SND.ctx) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
@@ -2482,7 +2490,7 @@ async function soundStart() {
   if (!SND.beds.forest) startBeds();
 }
 function soundStop() {
-  if (!SND.ctx) return; SND.running = false; soundUI();
+  if (!SND.ctx) return; SND.running = false; soundUI(); if (SND.tag) SND.tag.pause();
   SND.master.gain.cancelScheduledValues(SND.ctx.currentTime); SND.master.gain.setTargetAtTime(0, SND.ctx.currentTime, 0.25);
   setTimeout(() => { if (!SND.running && SND.ctx) SND.ctx.suspend(); }, 1200);
 }
@@ -2616,11 +2624,15 @@ soundBtn.addEventListener('click', (e) => {
   try { localStorage.setItem('iko.sound', SND.on ? 'on' : 'off'); } catch (err) {}
 });
 // browsers only allow sound after a touch: the first touch anywhere starts it (unless it was muted)
-const firstTouch = () => { if (SND.on && !SND.running) soundStart(); };
-window.addEventListener('pointerup', firstTouch, { once: true });
-window.addEventListener('touchend', firstTouch, { once: true });
+const wakeSound = (e) => {
+  if (e && e.target && e.target.closest && e.target.closest('#sound')) return;          // the chip handles itself
+  if (!SND.on) return;
+  if (!SND.running) soundStart(); else if (SND.ctx && SND.ctx.state !== 'running') { SND.ctx.resume().catch(() => {}); if (SND.tag) SND.tag.play().catch(() => {}); }
+};
+window.addEventListener('pointerup', wakeSound);
+window.addEventListener('touchend', wakeSound);
 document.addEventListener('visibilitychange', () => { if (!SND.ctx) return;
-  if (document.hidden) SND.ctx.suspend(); else if (SND.running) SND.ctx.resume(); });
+  if (document.hidden) { SND.ctx.suspend(); if (SND.tag) SND.tag.pause(); } else if (SND.running) { SND.ctx.resume().catch(() => {}); if (SND.tag) SND.tag.play().catch(() => {}); } });
 
 
 // ---------------------------------------------------------------- the sky behind the blossoms follows the hour and the season
@@ -2704,10 +2716,10 @@ new ResizeObserver(resize).observe(canvas);
 // ---------------------------------------------------------------- materials
 const tl = new THREE.TextureLoader();
 const tex = (f, srgb = true) => { const t = tl.load(f); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
-const barkMap = tex('tex_bark.jpg'); barkMap.wrapS = barkMap.wrapT = THREE.RepeatWrapping;
-const barkNor = tex('tex_bark_nor.jpg', false); barkNor.wrapS = barkNor.wrapT = THREE.RepeatWrapping;
-const petalMap = tex('tex_petal.png');
-const scanMat = (i) => { const m = tex(`tex_scan${i}.jpg`);
+const barkMap = tex('tex_bark.webp'); barkMap.wrapS = barkMap.wrapT = THREE.RepeatWrapping;
+const barkNor = tex('tex_bark_nor.webp', false); barkNor.wrapS = barkNor.wrapT = THREE.RepeatWrapping;
+const petalMap = tex('tex_petal.webp');
+const scanMat = (i) => { const m = tex(`tex_scan${i}.webp`);
   return new THREE.MeshStandardMaterial({ map: m, color: new THREE.Color(1.0, 0.79, 0.87), roughness: 0.62, side: THREE.DoubleSide,
     emissive: new THREE.Color(1.0, 0.86, 0.91), emissiveMap: m, emissiveIntensity: 0.36 }); };
 const leafMat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.5, metalness: 0 });
@@ -2853,10 +2865,37 @@ async function getFile(url, kind, tries = 3) {
     } catch (e) { if (i === tries - 1) throw e; await new Promise(res => setTimeout(res, 800 * (i + 1))); }
   }
 }
+const SCAN_META = {"n":101987,"min":[-3.3668084144592285,-0.12632735073566437,-2.4779069423675537],"max":[3.5637993812561035,6.241640090942383,2.724083662033081],"p":531116,"nn":209223,"u":320999,"groups":[["scan0",49749,18921],["scan1",52248,59858],["scan2",40044,44909],["scan3",16179,14953]]};
+async function getScan() {
+  if ('DecompressionStream' in window) {
+    try { const gz = await getFile('scan_lite.mesh.gz', 'bin'); return await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); } catch (e) {}
+  }
+  return getFile('scan_lite.mesh', 'bin');
+}
+async function meshGeometry(M, buf) {
+  await MeshoptDecoder.ready;
+  const src = new Uint8Array(buf), n = M.n; let o = 0;
+  const P = new Uint8Array(n * 8); MeshoptDecoder.decodeVertexBuffer(P, n, 8, src.subarray(o, o += M.p));
+  const N = new Uint8Array(n * 4); MeshoptDecoder.decodeVertexBuffer(N, n, 4, src.subarray(o, o += M.nn), 'OCTAHEDRAL');
+  const U = new Uint8Array(n * 4); MeshoptDecoder.decodeVertexBuffer(U, n, 4, src.subarray(o, o += M.u));
+  const p16 = new Uint16Array(P.buffer), n8 = new Int8Array(N.buffer), pos = new Float32Array(n * 3), nor = new Int8Array(n * 3);
+  for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) { pos[i * 3 + c] = M.min[c] + p16[i * 4 + c] / 65532 * (M.max[c] - M.min[c]); nor[i * 3 + c] = n8[i * 4 + c]; }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3, true));
+  g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(U.buffer), 2, true));
+  const total = M.groups.reduce((a, gr) => a + gr[1], 0), idx = new Uint32Array(total), mats = []; let start = 0;
+  for (const [name, count, len] of M.groups) {
+    const T = new Uint8Array(count * 4); MeshoptDecoder.decodeIndexBuffer(T, count, 4, src.subarray(o, o += len));
+    idx.set(new Uint32Array(T.buffer), start); g.addGroup(start, count, mats.length); mats.push(MAT[name]); start += count;
+  }
+  g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere();
+  return { geo: g, mats };
+}
 async function build() {
-  const [S, IDX, BIN] = await Promise.all([getFile('sakura_scene.json', 'json'), getFile('scan_lite.json', 'json'), getFile('scan_lite.bin', 'bin')]);
+  const [S, BUF] = await Promise.all([getFile('sakura_scene.json', 'json'), getScan()]);
   addFrontTwig(S);
-  const scan = binGeometry(IDX.scan_lite, BIN); const LEAF_GEO = leafGeometry();
+  const scan = await meshGeometry(SCAN_META, BUF); const LEAF_GEO = leafGeometry();
   const phys = {}; for (const b of S.bones) phys[b.name] = b;
   const limbBones = [];
   S.limbs.forEach((L, li) => {
@@ -3529,6 +3568,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 setPlace(0); resize(); liveWind();
+if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 build().catch(err => { console.error(err); const l = document.getElementById('loading'); l.innerHTML = 'The blossoms didn’t load. <button type="button" style="border:0;background:none;color:#0a5fcc;font:inherit;text-decoration:underline;cursor:pointer">Try again</button>'; l.querySelector('button').onclick = () => location.reload(); });
 document.addEventListener('visibilitychange', () => { last = performance.now(); });
 requestAnimationFrame(frame);
