@@ -825,6 +825,26 @@ canvas#sakura { transition: opacity .6s ease; }
 .s-fl-ic .fl3 { width: 42px; height: 42px; }
 html.night .c-ic, html.night .c-tile.suggested .c-ic { background: #000 !important; }
 html.night .s-fl-ic { background: #000 !important; }
+/* v48: one flower per activity; soft rounded squares (not circles) with room around the flower; compact tab bar;
+   a moonlit breath orb at night */
+.c-ic { width: 70px; height: 70px; border-radius: 24px; }
+.c-tile .c-ic .fl3 { width: 44px; height: 44px; }
+.s-fl-ic { width: 62px; height: 62px; border-radius: 21px; }
+.s-fl-ic .fl3 { width: 38px; height: 38px; }
+html.night .c-ic, html.night .c-tile.suggested .c-ic, html.night .s-fl-ic { background: rgba(255, 255, 255, 0.07) !important; }
+html.night .c-tile[data-k="walk"] .c-ic { background: #000 !important; }
+.fl3-art { width: 190px; height: 190px; object-fit: contain; filter: drop-shadow(0 16px 24px rgba(30, 20, 40, .22)); }
+.fl3-bloom { width: var(--big, 150px); height: var(--big, 150px); object-fit: contain; }
+.fl3-more { width: 50px; height: 50px; object-fit: contain; }
+.fl3-stamp { width: 54px; height: 54px; object-fit: contain; }
+.tabbar { left: 50% !important; right: auto !important; width: 196px; height: 48px !important; border-radius: 24px !important; transform: translateX(-50%) !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px) !important; }
+.screen.in-app .app.choosing .tabbar { transform: translateX(-50%) !important; }
+.tab svg { width: 22px !important; height: 22px !important; }
+.app { --skyh: min(108.33vw, calc(100svh - 300px)); }
+.view[data-view="choose"] { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 66px) !important; }
+html.night .ca-orb, html.night .s-orb, html.night .sess.scn .w-orb, html.night .w-orb {
+  background: radial-gradient(circle at 40% 35%, #a9a3d6 0%, #6b62a8 45%, #3a3470 100%) !important; box-shadow: 0 18px 44px -20px rgba(120, 110, 220, .45) !important; }
 /* ---------------------------------------------------------------- bouquet */
 .bq-open { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 16px; padding: 12px 14px; border: 0; border-radius: 20px; cursor: pointer; text-align: left;
   background: linear-gradient(120deg, rgba(247, 195, 211, 0.4), rgba(255, 255, 255, 0.75)); box-shadow: 0 0 0 0.5px var(--line); }
@@ -1483,12 +1503,14 @@ html.night .map-box canvas, html.night .map-box .map-fb { filter: invert(1) hue-
   // a five-minute breath works on any day (rain, night, no time) so the habit doesn't break; and Today is where the
   // flowers you've grown are waiting. Sketch and photo walks live inside the walk now (it ends in a photo postcard);
   // stretch and other goals are one tap away from Today.
+  // Each activity has ONE flower, used everywhere it appears (home, its screen, the bloom, the postcard, the garden):
+  // walk = tulip, run = sunflower, breathe = lavender, today = hydrangea. Four shapes and colours that can't be confused.
   const CHOICES = [
-    { k: 'walk', art: 'clover', fl: 'cosmos', en: ['Walk', '30 min'], ja: ['散歩', '30分'],
+    { k: 'walk', art: 'clover', fl: 'tulip', en: ['Walk', '30 min'], ja: ['散歩', '30分'],
       task: { icon: 'footprints', en: ['A slow walk', '30 min, no rush'], ja: ['ゆっくり散歩', '30分、急がずに'] } },
     { k: 'run', art: 'grass', fl: 'sunflower', en: ['Run', '20 min'], ja: ['ラン', '20分'], id: 'run' },
-    { k: 'breathe', art: 'wisteria', fl: 'lotus', en: ['Breathe', '5 min'], ja: ['深呼吸', '5分'], icon: 'heart' },
-    { k: 'today', art: 'camellia', fl: 'sakura', en: ['Today', 'your flowers'], ja: ['今日', '咲いた花'], today: true },
+    { k: 'breathe', art: 'wisteria', fl: 'lavender', en: ['Breathe', '5 min'], ja: ['深呼吸', '5分'], icon: 'heart' },
+    { k: 'today', art: 'camellia', fl: 'hydrangea', en: ['Today', 'your flowers'], ja: ['今日', '咲いた花'], today: true },
   ];
   const GOALS = [
     { k: 'hydrate', art: 'dew', icon: 'droplet', en: ['Hydrate', '8 glasses of water'], ja: ['水分補給', 'コップ8杯'] },
@@ -1598,6 +1620,8 @@ html.night .map-box canvas, html.night .map-box .map-fb { filter: invert(1) hue-
   const PACE = { inn: 5, out: 5 }, ONE = { inn: 4, out: 5 };
   const easeIO = (x) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, x)))) / 2;
   const breathAt = (c, P) => c < P.inn ? { ph: 0, sc: 0.6 + 0.4 * easeIO(c / P.inn) } : { ph: 2, sc: 1 - 0.4 * easeIO((c - P.inn) / P.out) };
+  const ACT_FL = { walk: 'tulip', run: 'sunflower', breathe: 'lavender' };
+  const flImg = (k, cls = 'fl3', head) => `<img class="${cls}" src="media/flowers/${ACT_FL[k] || 'cosmos'}${head && (k === 'walk' || k === 'run') ? '_head' : ''}.webp" alt="">`;
   const SV = $('sess'), vIdle = $('vIdle'), vStart = $('vStart'), vLoop = $('vLoop');
   let SES = null;
   const U = { en: { start: 'Start', pause: 'Pause', resume: 'Resume', finish: 'Finish', done: 'Done', discard: 'Discard', time: 'time', dist: 'km', pace: 'min / km',
@@ -1613,7 +1637,7 @@ html.night .map-box canvas, html.night .map-box .map-fb { filter: invert(1) hue-
     const a = ACT[k]; SV.style.setProperty('--sess-bg', a.bg); SV.style.setProperty('--sess-ink', a.ink);
     for (const v of [vIdle, vStart, vLoop]) { v.classList.remove('show'); v.pause(); }
     const vid = a.video || a.walkVid; SV.dataset.k = k;
-    $('sessArt').innerHTML = vid ? '' : ART[a.art];
+    $('sessArt').innerHTML = vid ? '' : (ACT_FL[k] ? flImg(k, 'fl3-art') : ART[a.art]);
     SV.classList.toggle('has-video', !!vid);
     if (vid) {
       if (!vIdle.src) { vIdle.poster = 'media/run_idle.jpg'; vIdle.src = 'media/run_idle.mp4'; }
@@ -2163,7 +2187,7 @@ html.night .map-box canvas, html.night .map-box .map-fb { filter: invert(1) hue-
   const selPlace = () => ROUTE.list && ROUTE.here && ROUTE.sel != null && ROUTE.sel >= 0 ? ROUTE.list[Math.min(ROUTE.sel, ROUTE.list.length - 1)] : null;   // no location, no destination
   // Places: once we know where you are, the parks around you, each with its own flower (no chips). Until then, one
   // clear button that asks for your location. Tapping the chosen place again means "no destination".
-  const PLACE_FL = ['tulip', 'hydrangea', 'rose', 'cosmos', 'sunflower', 'lotus', 'sakura'];
+  const PLACE_FL = ['rose', 'cosmos', 'sakura'];                                  // places never borrow an activity's flower
   function placesHtml() {
     const J = ja();
     if (!ROUTE.here || !ROUTE.list || !ROUTE.list.length)
@@ -2513,7 +2537,7 @@ html.night .map-box canvas, html.night .map-box .map-fb { filter: invert(1) hue-
     return `<svg class="w-grow" viewBox="-60 -150 120 160" aria-hidden="true"><ellipse cx="0" cy="2" rx="34" ry="6" fill="rgba(0,0,0,.18)"/>
       <path class="g-stem" d="M0 0 C-4 -30 6 -60 0 -96" fill="none" stroke="#7fbf6a" stroke-width="4" stroke-linecap="round" pathLength="1"/>
       <path class="g-leaf l1" d="M0 -30 C16 -40 30 -34 34 -26 C22 -20 10 -22 0 -30Z" fill="#8fd078"/><path class="g-leaf l2" d="M1 -56 C-14 -68 -30 -62 -34 -54 C-22 -48 -10 -50 1 -56Z" fill="#7cc466"/>
-      <g class="g-head" transform="translate(0 -100)"><ellipse class="g-bud" rx="9" ry="13" fill="${col}" stroke="rgba(0,0,0,.08)"/><g class="g-open">${seasonFlower(col, 76).replace('<svg', '<svg x="-38" y="-38"')}</g></g></svg>`;
+      <g class="g-head" transform="translate(0 -100)"><ellipse class="g-bud" rx="9" ry="13" fill="#e98a7e" stroke="rgba(0,0,0,.08)"/><g class="g-open"><image href="media/flowers/tulip_head.webp" x="-40" y="-52" width="80" height="80"/></g></g></svg>`;
   }
   function growSet(g) {
     const el = SV.querySelector('.w-grow'); if (!el) return;
@@ -2597,9 +2621,9 @@ html.night .map-box canvas, html.night .map-box .map-fb { filter: invert(1) hue-
     const km = SES.dist / 1000, stat = [fmt(SES.acc), SES.gps && km > 0.05 ? km.toFixed(2) + ' km' : '', SES.n && a.counter ? `${SES.n} ${SES.n === 1 ? (ja() ? a.counter[2] : a.counter[0]) : (ja() ? a.counter[2] : a.counter[1])}` : ''].filter(Boolean).join(' · ');
     const ph2 = SES.phase || 'bloom';
     const stp = SES.k === 'walk' && SES.steps != null ? SES.steps : null, nfl = stp != null ? flowersFor(stp) : 1, big = stp != null ? bloomSize(stp, SES.goal || stepGoal()) : 150;
-    const extra = nfl > 1 ? `<div class="w-more">${Array.from({ length: Math.min(nfl - 1, 5) }, (_, i) => `<span style="--d:${0.5 + i * 0.18}s">${seasonFlower(koCol((koAt() + i + 1) % 72), 54)}</span>`).join('')}${nfl > 6 ? `<b>+${nfl - 6}</b>` : ''}</div>` : '';
+    const extra = nfl > 1 ? `<div class="w-more">${Array.from({ length: Math.min(nfl - 1, 5) }, (_, i) => `<span style="--d:${0.5 + i * 0.18}s">${flImg(SES.k, 'fl3-more', 1)}</span>`).join('')}${nfl > 6 ? `<b>+${nfl - 6}</b>` : ''}</div>` : '';
     const stat2 = stp != null ? [`${stp.toLocaleString()} ${ja() ? '歩' : 'steps'}`, nfl > 1 ? (ja() ? `花 ${nfl}輪` : `${nfl} flowers`) : ''].filter(Boolean).join(' · ') : stat;
-    if (ph2 === 'bloom') return `<div class="w-center"><div class="w-bloom">${seasonFlower(col, big)}</div>${extra}<div class="w-glass"><h2 class="w-title">${doneT}</h2><p class="w-sub">${stat2}</p></div></div>
+    if (ph2 === 'bloom') return `<div class="w-center"><div class="w-bloom" style="--big:${big}px">${flImg(SES.k, 'fl3-bloom', 1)}</div>${extra}<div class="w-glass"><h2 class="w-title">${doneT}</h2><p class="w-sub">${stat2}</p></div></div>
       <button class="s-btn primary-s" id="wNotice" type="button">${T.notice}</button><div class="w-row two"><button class="w-link" id="wBreathe1" type="button">${T.breathe1}</button><button class="w-link" id="sSave" type="button">${T.keepFlower}</button></div>`;
     if (ph2 === 'breathe2') return `<div class="w-center"><div class="w-orb" id="wOrb"></div><div class="w-glass"><p class="w-big" id="wBreath">${T.inn}</p><p class="w-sub" id="wLeft">60</p></div></div><button class="w-link" id="wNotice" type="button">${T.skip}</button>`;
     if (ph2 === 'notice') return `<div class="w-center"><div class="w-glass"><h2 class="w-title">${T.notice}</h2></div>
@@ -2619,7 +2643,7 @@ html.night .map-box canvas, html.night .map-box .map-fb { filter: invert(1) hue-
   }
   function postBack() {
     const m = SES.meta || postMeta();
-    return `<div class="pc-back"><div class="pc-stamp">${seasonFlower(m.col, 54)}<span>${m.ko}</span></div><p class="pc-line">${(SES.line || '').replace(/</g, '&lt;')}</p>
+    return `<div class="pc-back"><div class="pc-stamp"><img class="fl3-stamp" src="media/flowers/${(ACT_FL[SES.k] || 'tulip')}${SES.k === 'walk' || SES.k === 'run' ? '_head' : ''}.webp" alt=""><span>${m.ko}</span></div><p class="pc-line">${(SES.line || '').replace(/</g, '&lt;')}</p>
       <dl><dt>${ja() ? '日付' : 'Date'}</dt><dd>${m.date}</dd><dt>${ja() ? '天気' : 'Weather'}</dt><dd>${m.wx || '–'}</dd><dt>${ja() ? '季節' : 'Season'}</dt><dd>${m.ko} · ${m.koT}</dd><dt>${ja() ? '場所' : 'Near'}</dt><dd>${m.place}</dd></dl></div>`;
   }
   async function makePostcard() {
@@ -2632,7 +2656,7 @@ html.night .map-box canvas, html.night .map-box .map-fb { filter: invert(1) hue-
     g.globalCompositeOperation = 'soft-light'; g.fillStyle = 'rgba(255, 226, 190, .35)'; g.fillRect(bx, by, bw, bh); g.restore();     // Iko's paper look
     g.strokeStyle = 'rgba(80, 60, 40, .08)'; g.lineWidth = 2; g.strokeRect(bx, by, bw, bh);
     // the flower of this microseason, as a sticker on the corner of the photo
-    const fl = await new Promise((res) => { const x = new Image(); x.onload = () => res(x); x.onerror = () => res(null); x.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(seasonFlower(m.col, 260).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')); });
+    const fl = await new Promise((res) => { const x = new Image(); x.onload = () => res(x); x.onerror = () => res(null); x.src = `media/flowers/${ACT_FL[SES.k] || 'tulip'}${SES.k === 'walk' || SES.k === 'run' ? '_head' : ''}.webp`; });
     if (fl) {                                                                   // a die-cut sticker: white edge, soft shadow, no tape
       const S2 = 300, o = document.createElement('canvas'); o.width = o.height = S2; const og = o.getContext('2d'); og.drawImage(fl, 20, 20, S2 - 40, S2 - 40);
       const w = document.createElement('canvas'); w.width = w.height = S2; const wg = w.getContext('2d');
@@ -2670,8 +2694,8 @@ html.night .map-box canvas, html.night .map-box .map-fb { filter: invert(1) hue-
     return out.sort((a, b) => a.d < b.d ? -1 : 1);
   }
   // which 3D flower a session grows: walks change with the microseason, the rest keep their own
-  const GARDEN_FL = { run: 'sunflower', breathe: 'lotus', stretch: 'lavender', sketch: 'hydrangea', photo: 'hydrangea', read: 'rose', sleep: 'lavender', hydrate: 'tulip', skin: 'rose' };
-  function gardenFlower(s) { if (s.k === 'walk') return ['cosmos', 'tulip', 'rose', 'sakura'][koAt(new Date(s.d + 'T12:00')) % 4]; return GARDEN_FL[s.k] || 'cosmos'; }
+  const GARDEN_FL = { walk: 'tulip', run: 'sunflower', breathe: 'lavender', stretch: 'rose', sketch: 'cosmos', photo: 'cosmos', read: 'rose', sleep: 'sakura', hydrate: 'cosmos', skin: 'rose' };
+  function gardenFlower(s) { return GARDEN_FL[s.k] || 'cosmos'; }
   function gardenSvg(list, W = 360, H = 230, max = 42) {
     const items = list.slice(-max); let r = 9; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
     let h = `<svg class="garden-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="M0 ${H * 0.34} C${W * 0.25} ${H * 0.22} ${W * 0.55} ${H * 0.3} ${W} ${H * 0.2} V${H} H0Z" fill="#cfe6b8"/><path d="M0 ${H * 0.55} C${W * 0.3} ${H * 0.44} ${W * 0.6} ${H * 0.58} ${W} ${H * 0.46} V${H} H0Z" fill="#b9dc9c"/><path d="M0 ${H * 0.78} C${W * 0.35} ${H * 0.7} ${W * 0.7} ${H * 0.82} ${W} ${H * 0.72} V${H} H0Z" fill="#a6d189"/>`;
