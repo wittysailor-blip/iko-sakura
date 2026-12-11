@@ -719,6 +719,15 @@ canvas#sakura { transition: opacity .6s ease; }
 .sess.scn.walkmode.mapon .sess-panel { padding-top: 96px; }
 .grow-wrap.mapon { justify-content: flex-end; width: 100%; }
 .sess.scn .w-chip svg circle { fill: var(--sess-ink); }
+/* v36: runs get the map card too; numbers become one quiet line; nearby parks ranked for running */
+.r-map { height: min(44vh, 380px); }
+.r-stats { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 0 0; font: 500 14px/1 var(--font); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.r-stats b { font-weight: 600; color: var(--ink); } .r-stats i { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-3); opacity: .6; }
+.r-stats #sTime { font-weight: 600; color: var(--ink); }
+.sess[data-k="run"][data-state="live"] .sess-media, .sess[data-k="run"][data-state="paused"] .sess-media { min-height: 140px; }
+.s-chip small { margin-left: 2px; font: 500 11px/1 var(--font); opacity: .6; }
+.s-pd { min-height: 16px; margin: 8px auto 0; max-width: 320px; font: 400 12.5px/1.35 var(--font); color: var(--ink-2); text-align: center; }
+.s-pd-f { display: block; margin-top: 3px; font-style: normal; color: var(--ink-3); }
 /* ---------------------------------------------------------------- bouquet */
 .bq-open { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 16px; padding: 12px 14px; border: 0; border-radius: 20px; cursor: pointer; text-align: left;
   background: linear-gradient(120deg, rgba(247, 195, 211, 0.4), rgba(255, 255, 255, 0.75)); box-shadow: 0 0 0 0.5px var(--line); }
@@ -1387,8 +1396,8 @@ canvas#sakura { transition: opacity .6s ease; }
     if (a.kind === 'count') SES.n = (S.counts && S.counts[dk] && S.counts[dk][k]) || 0;
     if (a.kind === 'check') SES.checks = Object.assign({}, (S.checks && S.checks[dk] && S.checks[dk][k]) || {});
     media(k); SV.classList.toggle('dim', false); SV.classList.add('on'); SV.setAttribute('aria-hidden', 'false');
-    setScene(null); if (k === 'walk' && ROUTE.list) prepareRoute();
-    if (OUTDOOR[k] && !ROUTE.list && !ROUTE.busy) { ROUTE.busy = true; let here = false; try { here = localStorage.getItem('iko.loc') === '1'; } catch (e) {} loadRoutes(here).finally(() => { ROUTE.busy = false; }); }
+    setScene(null); if (ROUTED[k] && ROUTE.list) prepareRoute();
+    if (OUTDOOR[k] && (!ROUTE.list || !ROUTE.here) && !ROUTE.busy) { ROUTE.busy = true; locAllowed().then(here => (here || !ROUTE.list) ? loadRoutes(here) : null).finally(() => { ROUTE.busy = false; }); }
     renderSess();
   }
   const elapsed = () => SES.acc + (SES.state === 'live' ? (performance.now() - SES.since) / 1000 : 0);
@@ -1415,7 +1424,7 @@ canvas#sakura { transition: opacity .6s ease; }
         const pt = { lat: c.latitude, lon: c.longitude };
         if (SES.last) { const d = hav(SES.last, pt); if (d > 2 && d < 80) SES.dist += d; else if (d >= 80) { SES.last = pt; return; } }
         SES.last = pt; SES.gps = true;
-        if (SES.k === 'walk') { if (!SES.gpsPlanned) { SES.gpsPlanned = 1; prepareRoute(); } onGps(pt); }
+        if (ROUTED[SES.k]) { if (!SES.gpsPlanned) { SES.gpsPlanned = 1; prepareRoute(); } onGps(pt); }
       }, () => { if (SES) SES.gpsDenied = true; }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 });
     }
     if (a.kind === 'guided') SES.stepAt = 0;
@@ -1423,7 +1432,7 @@ canvas#sakura { transition: opacity .6s ease; }
     SES.said = { km: 0, half: false, goal: false, tip: -1, br: -1, prompt: 0 };
     if (SES.k === 'walk') { SES.phase = 'breath'; SES.phaseAt = performance.now(); SES.interval = SES.intSel === 'int'; say(wt().sayBreathe); } else say(startLine(SES));
     if (SES.k === 'walk' || SES.k === 'sketch' || SES.k === 'photo') walkSoundStart();
-    if (SES.k === 'walk' && !MAP.plan) prepareRoute().then(p => { if (p && SES && SES.state === 'live') say(routeLine(p)); });
+    if (ROUTED[SES.k] && !MAP.plan) prepareRoute().then(p => { if (p && SES && SES.state === 'live' && SES.k === 'walk') say(routeLine(p)); });
     renderSess(); tickLoop();
   }
   function pauseSess() {
@@ -1470,7 +1479,7 @@ canvas#sakura { transition: opacity .6s ease; }
   function updateLive() {
     const a = SES.a, t = elapsed(), l = u();
     const T = $('sTime'); if (T) T.textContent = fmt(t);
-    if (SES.k === 'walk') { mapInfo(); walkPhaseTick(); }
+    if (SES.k === 'walk') { mapInfo(); walkPhaseTick(); } else if (ROUTED[SES.k]) mapInfo();
     else if (a.kind === 'move') {
       const km = SES.dist / 1000; $('sDist').textContent = SES.gps ? km.toFixed(2) : '–';
       $('sPace').textContent = SES.gps && km > 0.05 ? fmt(t / km).replace(/^(\d+):(\d+)$/, '$1:$2') : '–';
@@ -1525,7 +1534,9 @@ canvas#sakura { transition: opacity .6s ease; }
       if (SES.k === 'walk') {
         h = walkLiveHtml(ctl);
       } else if (a.kind === 'move') {
-        h = `<div class="s-big" id="sTime">0:00</div><div class="s-row"><div><b id="sDist">–</b><span>${l.dist}</span></div><div><b id="sPace">–</b><span>${l.pace}</span></div></div>
+        h = ROUTED[SES.k] ? `<div class="s-map r-map" id="sMapSlot"><button class="map-mode${MAP.follow === false ? ' ov' : ''}" id="sMapMode" type="button"><svg viewBox="0 0 24 24"><path d="M12 3 19 20 12 16 5 20z"/></svg><span>${modeTxt()}</span></button><div class="s-mapinfo" id="sMapInfo"></div></div>
+          <p class="r-stats"><span id="sTime">0:00</span><i></i><span><b id="sDist">–</b> ${l.dist}</span><i></i><span><b id="sPace">–</b> /${l.dist}</span></p><p class="s-note" id="sNote"></p>${ctl}`
+          : `<div class="s-big" id="sTime">0:00</div><div class="s-row"><div><b id="sDist">–</b><span>${l.dist}</span></div><div><b id="sPace">–</b><span>${l.pace}</span></div></div>
           <p class="s-note" id="sNote"></p>${ctl}`;
       } else if (a.kind === 'guided') {
         const s = a.steps[SES.step], nx = a.steps[SES.step + 1];
@@ -1552,6 +1563,7 @@ canvas#sakura { transition: opacity .6s ease; }
     SV.classList.toggle('walkmode', !!((SES.k === 'walk' && lv && wph === 'grow') || (st === 'done' && OUTDONE[SES.k])));   // !! — toggle(x, undefined) would flip it
     SV.style.setProperty('--walkbg', `url(${PH(SES.k === 'walk' ? walkPhoto() : skyPhoto(WX.data ? wxKind(WX.data.code, WX.data.day) : 'clear'))})`);
     if (SES.k === 'walk' && lv && wph === 'grow') { growSet(walkGrowG()); if (SES.mapOpen) mountMap(); }
+    if (SES.k === 'run' && lv) mountMap();
     SV.classList.toggle('mapon', !!(SES.k === 'walk' && lv && wph === 'grow' && SES.mapOpen));
     $('sVoiceTop').classList.toggle('off', !VOICE.on);
     P.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,.61,.36,1)' });
@@ -1616,18 +1628,76 @@ canvas#sakura { transition: opacity .6s ease; }
   const ROUTE = { list: null, origin: null };
   function bearing(a, b) { const r = Math.PI / 180, y = Math.sin((b.lon - a.lon) * r) * Math.cos(b.lat * r), x = Math.cos(a.lat * r) * Math.sin(b.lat * r) - Math.sin(a.lat * r) * Math.cos(b.lat * r) * Math.cos((b.lon - a.lon) * r);
     return (Math.atan2(y, x) / r + 360) % 360; }
-  async function findPlaces(origin) {
-    const q = `[out:json][timeout:8];(way["leisure"="park"]["name"](around:2000,${origin.lat},${origin.lon});way["leisure"="garden"]["name"](around:1500,${origin.lat},${origin.lon});way["natural"="water"]["name"](around:2000,${origin.lat},${origin.lon});relation["route"="foot"]["name"](around:3000,${origin.lat},${origin.lon}););out center 40;`;
-    const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
-    const els = (await r.json()).elements || [], seen = new Set(), out = [];
+  // Parks near you that are actually good to run or walk in. Two passes: Nominatim answers in about a second with the
+  // named parks around you; then Overpass (slower, often 20-30 s on the public server) measures each one: its size, the
+  // length of the footpaths inside it, running tracks, and lakes with a path round them. Results are kept for two weeks.
+  const ROUTED = { walk: 1, run: 1 };
+  const NEAR_R = 2600, nearKey = (o) => `iko.near2.${o.lat.toFixed(2)},${o.lon.toFixed(2)}`;
+  function locAllowed() {
+    let had = false; try { had = localStorage.getItem('iko.loc') === '1'; } catch (e) {}
+    if (had || !navigator.permissions || !navigator.permissions.query) return Promise.resolve(had);
+    return navigator.permissions.query({ name: 'geolocation' }).then(r => r.state === 'granted').catch(() => false);
+  }
+  async function nominatimParks(o) {
+    const D = 0.024, ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
+    const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=40&bounded=1&q=park&accept-language=${ja() ? 'ja,en' : 'en'}&viewbox=${o.lon - D},${o.lat + D},${o.lon + D},${o.lat - D}`;
+    const rows = await (await fetch(u, { signal: ctl.signal })).json(), k = 111320 * Math.cos(o.lat * Math.PI / 180);
+    return rows.filter(x => x.name && x.category === 'leisure').map(x => { const b = x.boundingbox.map(Number), h = (b[1] - b[0]) * 110540, w = (b[3] - b[2]) * k;
+      return { n: x.name, ja: x.name, t: /lake/i.test(x.name) ? 'lakepark' : 'park', lat: +x.lat, lon: +x.lon, ha: w * h * 0.7 / 1e4, run: 2 * (w + h) * 0.8, est: 1 }; });
+  }
+  async function overpassParks(o) {
+    const A = `(around:${NEAR_R},${o.lat},${o.lon})`;
+    const q = `[out:json][timeout:40];(way["leisure"~"^(park|nature_reserve|recreation_ground)$"]["name"]${A};relation["leisure"~"^(park|nature_reserve)$"]["name"]${A};way["leisure"="track"]${A};way["natural"="water"]["name"]${A};)->.p;.p out tags geom qt;.p map_to_area->.ar;way(area.ar)["highway"~"^(footway|path|track|pedestrian|cycleway)$"];out tags geom qt;`;
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 50000);
+    const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal });
+    const els = (await r.json()).elements || [], k = 111320 * Math.cos(o.lat * Math.PI / 180);
+    const XY = (p) => [(p.lon - o.lon) * k, (p.lat - o.lat) * 110540];
+    const rings = (e) => e.type === 'way' ? (e.geometry ? [e.geometry.map(XY)] : []) : (e.members || []).filter(m => m.role === 'outer' && m.geometry).map(m => m.geometry.map(XY));
+    const inside = (pt, rs) => { let c = false; for (const g of rs) for (let i = 0; i < g.length - 1; i++) { const [x1, y1] = g[i], [x2, y2] = g[i + 1]; if ((y1 > pt[1]) !== (y2 > pt[1]) && pt[0] < (x2 - x1) * (pt[1] - y1) / (y2 - y1) + x1) c = !c; } return c; };
+    const len = (g) => { let L = 0; for (let i = 0; i < g.length - 1; i++) L += Math.hypot(g[i + 1][0] - g[i][0], g[i + 1][1] - g[i][1]); return L; };
+    const paths = els.filter(e => e.tags && e.tags.highway && e.geometry).map(e => { const g = e.geometry.map(XY); return { mid: g[g.length >> 1], L: len(g), lit: e.tags.lit === 'yes' }; });
+    const out = [], parks = [];
     for (const e of els) {
-      const c = e.center || e; if (!c.lat || !e.tags || !e.tags.name || seen.has(e.tags.name)) continue; seen.add(e.tags.name);
-      const t = e.tags.leisure === 'garden' ? 'garden' : e.tags.natural === 'water' ? 'water' : e.tags.route ? 'trail' : 'park';
-      out.push({ n: e.tags['name:en'] && !ja() ? e.tags['name:en'] : e.tags.name, ja: e.tags['name:ja'] || e.tags.name, t, lat: c.lat, lon: c.lon });
+      const t = e.tags || {}; if (t.highway || /^(private|no)$/.test(t.access || '')) continue;
+      const rs = rings(e); if (!rs.length) continue;
+      let A2 = 0, P = 0, cx = 0, cy = 0, n = 0;
+      for (const g of rs) { for (let i = 0; i < g.length - 1; i++) { A2 += g[i][0] * g[i + 1][1] - g[i + 1][0] * g[i][1]; cx += g[i][0]; cy += g[i][1]; n++; } P += len(g); }
+      const area = Math.abs(A2) / 2, c = [cx / n, cy / n], ll = { lon: o.lon + c[0] / k, lat: o.lat + c[1] / 110540 };
+      if (t.leisure === 'track') {
+        if (t.sport && !/running|athletics|jogging/.test(t.sport)) continue; if (P < 150 || P > 800) continue;
+        out.push({ n: t.name || (ja() ? '陸上トラック' : 'Running track'), ja: t['name:ja'] || t.name || '陸上トラック', t: 'track', lat: ll.lat, lon: ll.lon, run: P, lap: Math.round(P / 10) * 10, ha: area / 1e4, c, rs });
+      } else if (t.natural === 'water') {
+        if (4 * Math.PI * area / (P * P) < 0.12 || P < 500 || P > 6000) continue;               // canals and drains are not loops
+        out.push({ n: t['name:en'] && !ja() ? t['name:en'] : t.name, ja: t['name:ja'] || t.name, t: 'lake', lat: ll.lat, lon: ll.lon, run: P, ha: area / 1e4, c, rs, water: 1 });
+      } else {
+        if (area < 3000) continue; let L = 0, lit = 0; for (const w of paths) if (inside(w.mid, rs)) { L += w.L; if (w.lit) lit++; }
+        const p = { n: t['name:en'] && !ja() ? t['name:en'] : t.name, ja: t['name:ja'] || t.name, t: /lake|kere|tank/i.test(t.name) ? 'lakepark' : 'park', lat: ll.lat, lon: ll.lon, ha: area / 1e4, paths: L, run: Math.max(L, P * 0.85), lit, c, rs };
+        out.push(p); parks.push(p);
+      }
     }
-    return out;
+    // a lake inside (or right beside) a lake park is the same place
+    const list = out.filter(p => !p.water || !parks.some(q => inside(p.c, q.rs) || Math.hypot(p.c[0] - q.c[0], p.c[1] - q.c[1]) < 250));
+    for (const p of list) { delete p.c; delete p.rs; }
+    return list;
+  }
+  function rankPlaces(list, o) {
+    const seen = new Set();
+    return list.map(p => Object.assign(p, { d: hav(o, p), b: bearing(o, p) }))
+      .filter(p => p.run >= 350 && p.d <= NEAR_R + 400 && !seen.has(p.n) && seen.add(p.n))
+      .map(p => Object.assign(p, { score: Math.min(p.run, 5000) / 1000 + (p.t === 'track' ? 1.2 : 0) + (p.ha >= 5 ? 0.8 : 0) + (p.lit ? 0.2 : 0) - p.d / 1000 * 0.9 }))
+      .sort((a, b) => b.score - a.score).slice(0, 5);
+  }
+  async function findPlaces(origin, onRich) {
+    let cached = null; try { const c = JSON.parse(localStorage.getItem(nearKey(origin)) || 'null'); if (c && Date.now() - c.at < 14 * 864e5) cached = c.list; } catch (e) {}
+    if (cached) return rankPlaces(cached.map(p => Object.assign({}, p)), origin);
+    overpassParks(origin).then(list => {
+      if (list.length) try { localStorage.setItem(nearKey(origin), JSON.stringify({ at: Date.now(), list })); } catch (e) {}
+      onRich && onRich(list.length ? rankPlaces(list, origin) : null);
+    }).catch(() => { onRich && onRich(null); });
+    try { return rankPlaces(await nominatimParks(origin), origin); } catch (e) { return []; }
   }
   function decorate(list, origin) {
+    if (list.length && list[0].score != null) return list;                       // already ranked for running
     return list.map(p => Object.assign({}, p, origin ? { d: hav(origin, p), b: bearing(origin, p) } : {})).sort((a, b) => (a.d || 0) - (b.d || 0)).slice(0, 4);
   }
   async function loadRoutes(useHere) {
@@ -1635,12 +1705,23 @@ canvas#sakura { transition: opacity .6s ease; }
     let origin = null, list = null;
     if (useHere && navigator.geolocation) {
       origin = await new Promise((res) => navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lon: p.coords.longitude }), () => res(null), { timeout: 10000, maximumAge: 300000 }));
-      if (origin) { try { list = await findPlaces(origin); } catch (e) { list = null; } try { localStorage.setItem('iko.loc', '1'); } catch (e) {} }
+      if (origin) {
+        try { localStorage.setItem('iko.loc', '1'); } catch (e) {}
+        ROUTE.finding = true; if (SES && SES.state === 'ready') renderSess();
+        const rich = (l2) => {                                                       // the measured list replaces the quick one
+          if (!l2 || !l2.length || !ROUTE.here) { ROUTE.finding = false; if (SES && SES.state === 'ready') renderSess(); return; } const cur = selPlace(); ROUTE.list = l2; ROUTE.finding = false;
+          const keep = cur ? l2.findIndex(p => p.n === cur.n) : -1; ROUTE.sel = keep >= 0 ? keep : 0;
+          if (keep < 0) { MAP.plan = null; MAP.planFor = ''; if (SES && ROUTED[SES.k]) prepareRoute(); }
+          if (SES && SES.state === 'ready') renderSess();
+        };
+        try { list = await findPlaces(origin, rich); } catch (e) { list = null; }
+        if (list && list.length && !list[0].est) ROUTE.finding = false;
+      }
     }
     if (!list || !list.length) { origin = origin || { lat: base.lat, lon: base.lon }; list = KNOWN[base.name] || KNOWN['Ueno Park']; ROUTE.here = false; } else ROUTE.here = true;
     ROUTE.list = decorate(list, ROUTE.here ? origin : null); ROUTE.origin = origin;
-    { const i = ROUTE.list.findIndex(p => hav(origin, p) > 300); ROUTE.sel = i < 0 ? 0 : i; }   // don't suggest the spot you're already standing in
-    if (SES && SES.k === 'walk') prepareRoute();
+    if (!ROUTE.here) { const i = ROUTE.list.findIndex(p => hav(origin, p) > 300); ROUTE.sel = i < 0 ? 0 : i; } else ROUTE.sel = 0;   // nearby lists are ranked for running already
+    if (SES && ROUTED[SES.k]) prepareRoute();
     if (SES && SES.state === 'ready') renderSess();
   }
   const mapsUrl = (p) => /iPhone|iPad|Mac/.test(navigator.userAgent) ? `https://maps.apple.com/?daddr=${p.lat},${p.lon}&dirflg=w` : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=walking`;
@@ -1837,7 +1918,20 @@ canvas#sakura { transition: opacity .6s ease; }
   const selPlace = () => ROUTE.list ? ROUTE.list[Math.min(ROUTE.sel || 0, ROUTE.list.length - 1)] : null;
   function placesHtml() {
     if (!ROUTE.list) return ''; const sel = Math.min(ROUTE.sel || 0, ROUTE.list.length - 1);
-    return `<div class="s-chips">${ROUTE.list.map((p, i) => `<button class="s-chip${i === sel ? ' on' : ''}" data-p="${i}" type="button">${ja() ? p.ja : p.n}</button>`).join('')}${ROUTE.here ? '' : `<button class="s-chip near" id="sHere" type="button">${PIN}${ja() ? '近く' : 'Near me'}</button>`}</div>`;
+    const chips = ROUTE.list.map((p, i) => `<button class="s-chip${i === sel ? ' on' : ''}" data-p="${i}" type="button">${ja() ? p.ja : p.n}${p.d != null && ROUTE.here ? `<small>${distTxt(p.d)}</small>` : ''}</button>`).join('');
+    const near = ROUTE.here ? '' : `<button class="s-chip near" id="sHere" type="button">${PIN}${ja() ? '近くの公園' : 'Parks near me'}</button>`;
+    return `<div class="s-chips">${near}${chips}</div><p class="s-pd">${placeDetail(ROUTE.list[sel])}</p>`;
+  }
+  function placeDetail(p) {
+    if (!p) return ''; const J = ja(), km = (m) => m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m / 50) * 50 + ' m';
+    if (!ROUTE.here) return p.w ? p.w[J ? 1 : 0] : '';
+    const bits = [];
+    if (p.t === 'track') bits.push(J ? `陸上トラック · 1周 約${p.lap} m` : `Running track · ~${p.lap} m laps`);
+    else if (p.t === 'lake') bits.push(J ? `湖 · 一周 約${km(p.run)}` : `Lake · ~${km(p.run)} around`);
+    else if (p.paths > 200) bits.push(J ? `${p.ha.toFixed(1)} ha · 園内の道 ${km(p.paths)}` : `${p.ha >= 10 ? Math.round(p.ha) : p.ha.toFixed(1)} ha · ${km(p.paths)} of paths`);
+    else bits.push(J ? `約${p.ha.toFixed(1)} ha · 外周 約${km(p.run)}` : `~${p.ha >= 10 ? Math.round(p.ha) : p.ha.toFixed(1)} ha · ~${km(p.run)} loop`);
+    if (p.lit > 2) bits.push(J ? '夜も明るい' : 'lit paths');
+    return bits.join(' · ') + (ROUTE.finding ? `<i class="s-pd-f">${J ? '近くの公園を調べています…' : 'Checking nearby parks…'}</i>` : '');
   }
 
   // ================================================================ the walk: a map to where you're going, and a voice for the turns
@@ -1869,7 +1963,7 @@ canvas#sakura { transition: opacity .6s ease; }
     if (!plan.straight && hav(o, { lon: plan.coords[0][0], lat: plan.coords[0][1] }) > 8) plan.coords.unshift([o.lon, o.lat]);   // join you to the path
     plan.o = o; plan.d = d; MAP.plan = plan; MAP.said = {}; MAP.arrived = false; drawRoute(); return plan;
   }
-  const mins = (m) => Math.max(1, Math.round(m / 75));                       // an easy walk: ~4.5 km/h
+  const mins = (m) => Math.max(1, Math.round(m / (SES && SES.k === 'run' ? 130 : 75)));   // an easy walk ~4.5 km/h, a niko niko jog ~8 km/h
   const distTxt = (m) => m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
   const DIR = (b) => DIRS[ja() ? 'ja' : 'en'][Math.round(((b % 360) + 360) % 360 / 45) % 8];
   function instr(s) {
@@ -1897,7 +1991,7 @@ canvas#sakura { transition: opacity .6s ease; }
     const w = $('sWalked'); if (w) w.textContent = SES && SES.gps ? `${(SES.dist / 1000).toFixed(2)} km ${ja() ? '歩いた' : 'walked'}` : '';
   }
   function onGps(pt) {
-    if (!MAP.plan || !SES || SES.k !== 'walk') return;
+    if (!MAP.plan || !SES || !ROUTED[SES.k]) return;
     if (MAP.me) MAP.me.setLngLat([pt.lon, pt.lat]);
     if (SES.prevPt && hav(SES.prevPt, pt) > 4) SES.head = bearing(SES.prevPt, pt); SES.prevPt = pt;
     if (MAP.follow && MAP.map) { const br = SES.head != null ? SES.head : headingAt(pt); if (MAP.me) MAP.me.setRotation(br); MAP.map.easeTo({ center: [pt.lon, pt.lat], bearing: br, duration: 900 }); }
@@ -2388,7 +2482,7 @@ canvas#sakura { transition: opacity .6s ease; }
     if (b.id === 'wShare') { sharePostcard(); return; }
     if (b.id === 'wKeep') { keepPostcard(); return; }
     if (b.id === 'sMapMode') { if (MAP.follow === false) navCam(1200); else { MAP.follow = false; setModeBtn(); overview(1200); } return; }
-    if (b.classList.contains('s-chip') && b.dataset.p != null) { ROUTE.sel = +b.dataset.p; MAP.plan = null; MAP.planFor = ''; if (SES.k === 'walk') prepareRoute(); renderSess(); return; }
+    if (b.classList.contains('s-chip') && b.dataset.p != null) { ROUTE.sel = +b.dataset.p; MAP.plan = null; MAP.planFor = ''; if (ROUTED[SES.k]) prepareRoute(); renderSess(); return; }
     if (b.id === 'sPhoto') { $('photoIn').click(); return; }
     if (b.id === 'sVoice') { VOICE.on = !VOICE.on; try { localStorage.setItem('iko.voice', VOICE.on ? '1' : '0'); } catch (e) {} if (!VOICE.on && 'speechSynthesis' in window) speechSynthesis.cancel(); else say(ja() ? '声でお知らせします。' : 'I’ll talk you through it.'); b.classList.toggle('off', !VOICE.on); b.lastChild.textContent = voiceLabel(); return; }
     if (b.id === 'sStart') startSess(); else if (b.id === 'sPause') pauseSess(); else if (b.id === 'sResume') resumeSess();
