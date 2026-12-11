@@ -780,6 +780,23 @@ canvas#sakura { transition: opacity .6s ease; }
 .s-area { display: flex; gap: 8px; max-width: 330px; margin: 12px auto 0; }
 .s-area input { flex: 1; min-width: 0; height: 40px; padding: 0 14px; border: 0; border-radius: 999px; font: 400 15px/1 var(--font); color: var(--ink); background: #fff; box-shadow: 0 0 0 .5px var(--line); outline: none; }
 .s-area button { height: 40px; padding: 0 16px; border: 0; border-radius: 999px; font: 600 14px/1 var(--font); color: #fff; background: var(--sess-ink); cursor: pointer; }
+/* v41: the walk page — title, today's steps, places as flowers (or one Parks near me button), Start */
+.s-flowers { display: flex; gap: 6px; margin: 16px -24px 0; padding: 4px 24px 2px; overflow-x: auto; scrollbar-width: none; justify-content: safe center; }
+.s-flowers::-webkit-scrollbar { display: none; }
+.s-fl { flex: none; width: 82px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--ink); }
+.s-fl-ic { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: rgba(255,255,255,.7); box-shadow: 0 0 0 .5px var(--line); transition: transform .25s ease, box-shadow .25s ease; }
+.s-fl-ic .art { width: 36px; height: 36px; }
+.s-fl.on .s-fl-ic { background: #fff; box-shadow: 0 0 0 2px var(--sess-ink), 0 10px 22px -14px var(--sess-ink); transform: scale(1.06); }
+.s-fl b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 600 12px/1.2 var(--font); text-align: center; }
+.s-fl small { font: 400 11px/1 var(--font); color: var(--ink-3); }
+.s-near { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: min(100%, 320px); height: 50px; margin: 18px auto 0; border: 0; border-radius: 999px; cursor: pointer;
+  font: 600 15px/1 var(--font); color: var(--sess-ink); background: #fff; box-shadow: inset 0 0 0 1.5px var(--sess-ink), 0 10px 24px -18px var(--sess-ink); }
+.s-near svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .s-near:disabled { opacity: .7; }
+.sess:has(.s-near) .s-btn.go { margin-top: 12px; }
+.w-more { display: flex; align-items: center; justify-content: center; gap: 2px; margin: -18px 0 4px; }
+.w-more span { animation: w-bloom 1.4s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d); }
+.app > .toast { z-index: 60 !important; }
+.w-more b { font: 600 13px/1 var(--font); color: var(--ink-2); margin-left: 4px; }
 /* ---------------------------------------------------------------- bouquet */
 .bq-open { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 16px; padding: 12px 14px; border: 0; border-radius: 20px; cursor: pointer; text-align: left;
   background: linear-gradient(120deg, rgba(247, 195, 211, 0.4), rgba(255, 255, 255, 0.75)); box-shadow: 0 0 0 0.5px var(--line); }
@@ -1490,7 +1507,7 @@ canvas#sakura { transition: opacity .6s ease; }
     if (a.kind === 'guided') SES.stepAt = 0;
     if (a.dim) SV.classList.add('dim');
     SES.said = { km: 0, half: false, goal: false, tip: -1, br: -1, prompt: 0 };
-    if (SES.k === 'walk') { const fresh = Date.now() - ARRIVE.at < 15 * 60e3; SES.phase = fresh ? 'away' : 'breath'; SES.phaseAt = performance.now(); SES.interval = SES.intSel === 'int'; say(fresh ? wt().sayAway : wt().sayBreathe); } else say(startLine(SES));
+    if (SES.k === 'walk') { const fresh = Date.now() - ARRIVE.at < 15 * 60e3; SES.phase = fresh ? 'away' : 'breath'; SES.phaseAt = performance.now(); SES.interval = false; SES.goal = stepGoal(); stepsStart(); say(fresh ? wt().sayAway : wt().sayBreathe); } else say(startLine(SES));
     if (SES.k === 'walk' || SES.k === 'sketch' || SES.k === 'photo') walkSoundStart();
     if (ROUTED[SES.k] && !MAP.plan) prepareRoute().then(p => { if (p && SES && SES.state === 'live' && SES.k === 'walk') say(routeLine(p)); });
     renderSess(); tickLoop();
@@ -1508,12 +1525,12 @@ canvas#sakura { transition: opacity .6s ease; }
   function finishSess() {
     if (!SES) return; if (SES.state === 'live') SES.acc = elapsed();
     SES.state = 'done'; stopWatch(); if (window.IkoHome) { window.IkoHome.steps(false); window.IkoHome.chime(); }
-    walkSoundStop(); SES.mapOpen = false;
+    walkSoundStop(); stepsStop(); SES.mapOpen = false; if (SES.k === 'walk') SES.steps = walkSteps();
     if (OUTDONE[SES.k]) { SES.phase = 'bloom'; say(wt().sayBloom); } else say(doneLine(SES));
     vLoop.pause(); SV.classList.remove('dim'); renderSess();
   }
   function closeSess(save) {
-    if (!SES) return; stopWatch(); if (window.IkoHome) window.IkoHome.steps(false); if ('speechSynthesis' in window) speechSynthesis.cancel(); walkSoundStop(); clearInterval(B2.t); SV.classList.remove('walkmode', 'breathmode', 'scn'); scnPause($('sessScn'));
+    if (!SES) return; stopWatch(); stepsStop(); if (window.IkoHome) window.IkoHome.steps(false); if ('speechSynthesis' in window) speechSynthesis.cancel(); walkSoundStop(); clearInterval(B2.t); SV.classList.remove('walkmode', 'breathmode', 'scn'); scnPause($('sessScn'));
     const s = SES; SES = null; SV.classList.remove('on', 'dim'); SV.setAttribute('aria-hidden', 'true');
     for (const v of [vIdle, vStart, vLoop]) v.pause();
     if (save) record(s);
@@ -1521,7 +1538,9 @@ canvas#sakura { transition: opacity .6s ease; }
   function record(s) {
     // the session becomes today's petal (the task is ticked) and a stem in the year's bouquet
     const dk = key(TODAY()), min = Math.round(s.acc / 60);
-    (S.sess || (S.sess = [])).push({ k: s.k, d: dk, min, km: +(s.dist / 1000).toFixed(2), n: s.n });
+    const rec = { k: s.k, d: dk, min, km: +(s.dist / 1000).toFixed(2), n: s.n };
+    if (s.k === 'walk' && s.steps != null) { rec.steps = s.steps; rec.goal = s.goal; rec.fl = flowersFor(s.steps); S.stepGoal = nextGoal(s.goal || stepGoal(), s.steps); }
+    (S.sess || (S.sess = [])).push(rec);
     const t = S.tasks.find(x => x.id === s.taskId);
     if (t) { const arr = S.log[dk] || (S.log[dk] = []); if (!arr.includes(t.id)) arr.push(t.id); }
     save(); enterToday(tx(s.a, 2)); afterRecord();
@@ -1575,7 +1594,8 @@ canvas#sakura { transition: opacity .6s ease; }
         ${btn('sDone', n === items.length ? l.done : l.saved, 'primary-s')}`;
     } else if (st === 'ready') {
       const meta = a.kind === 'guided' ? `${a.steps.length} ${ja() ? 'ストレッチ' : 'stretches'} · ${l.goal(Math.round(a.steps.reduce((s, x) => s + x[2], 0) / 60))}` : a.goal ? l.goal(a.goal) : '';
-      h = `<h2 class="s-title">${title}</h2><p class="s-sub">${sub}</p>${a.kind === 'guided' ? `<p class="s-meta">${meta}</p>` : ''}${OUTDOOR[SES.k] || a.kind === 'move' ? wxCard() : ''}${OUTDOOR[SES.k] ? placesHtml() : ''}${SES.k === 'walk' ? `<div class="s-chips mode"><button class="s-chip${SES.intSel !== 'int' ? ' on' : ''}" data-mode="easy" type="button">${wt().easyWalk}</button><button class="s-chip${SES.intSel === 'int' ? ' on' : ''}" data-mode="int" type="button">${wt().interval}</button></div>` : ''}${btn('sStart', l.start, 'go')}`;
+      const subT = SES.k === 'walk' ? (ja() ? `今日は ${stepGoal().toLocaleString()} 歩` : `${stepGoal().toLocaleString()} steps today`) : sub;
+      h = `<h2 class="s-title">${title}</h2><p class="s-sub">${subT}</p>${a.kind === 'guided' ? `<p class="s-meta">${meta}</p>` : ''}${OUTDOOR[SES.k] ? placesHtml() : ''}${btn('sStart', l.start, 'go')}`;
     } else if (st === 'done' && OUTDONE[SES.k]) {
       h = doneHtml(btn);
     } else if (st === 'done') {
@@ -1768,7 +1788,8 @@ canvas#sakura { transition: opacity .6s ease; }
         ROUTE.locating = true; ROUTE.locErr = 0; if (SES && SES.state === 'ready') renderSess();
         origin = await new Promise((res) => navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lon: p.coords.longitude }),
           (err) => { ROUTE.locErr = (err && err.code) || 2; res(null); }, { timeout: 12000, maximumAge: 300000 }));
-        ROUTE.locating = false;
+        if (!origin) ROUTE.locating = false;
+        if (!origin) toast(ja() ? '位置情報を許可すると、近くの公園が出てきます。' : 'Allow location to see parks near you.');
       }
       if (origin) {
         if (!given) try { localStorage.setItem('iko.loc', '1'); } catch (e) {}
@@ -1783,8 +1804,12 @@ canvas#sakura { transition: opacity .6s ease; }
         if (list && list.length && !list[0].est) ROUTE.finding = false;
       }
     }
+    if (origin && ROUTE.locErr === 0) {                                          // our hand-picked spots join only if they're close
+      const extra = Object.values(KNOWN).flat().map(p => Object.assign({}, p, { d: hav(origin, p), b: bearing(origin, p) })).filter(p => p.d <= NEAR_R && !(list || []).some(q => q.n.toLowerCase().includes(p.n.toLowerCase().split(' ')[0])));
+      if (extra.length) list = (list || []).concat(extra.map(p => Object.assign(p, { score: 1.6 - p.d / 1000 * 0.9 }))).sort((a, b) => b.score - a.score).slice(0, 5);
+    }
     if (!list || !list.length) { origin = origin || { lat: base.lat, lon: base.lon }; list = KNOWN[base.name] || KNOWN['Ueno Park']; ROUTE.here = false; } else ROUTE.here = true;
-    ROUTE.list = decorate(list, ROUTE.here ? origin : null); ROUTE.origin = origin;
+    ROUTE.locating = false; ROUTE.list = decorate(list, ROUTE.here ? origin : null); ROUTE.origin = origin;
     if (!ROUTE.here) { const i = ROUTE.list.findIndex(p => hav(origin, p) > 300); ROUTE.sel = i < 0 ? 0 : i; } else ROUTE.sel = 0;   // nearby lists are ranked for running already
     if (SES && ROUTED[SES.k]) prepareRoute();
     if (SES && SES.state === 'ready') renderSess();
@@ -1980,15 +2005,16 @@ canvas#sakura { transition: opacity .6s ease; }
     requestAnimationFrame(() => nu.classList.add('in')); setTimeout(() => old.forEach(o => o.remove()), 900);
   }
   const PIN = '<svg viewBox="0 0 24 24"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>';
-  const selPlace = () => ROUTE.list ? ROUTE.list[Math.min(ROUTE.sel || 0, ROUTE.list.length - 1)] : null;
+  const selPlace = () => ROUTE.list && ROUTE.here && ROUTE.sel != null && ROUTE.sel >= 0 ? ROUTE.list[Math.min(ROUTE.sel, ROUTE.list.length - 1)] : null;   // no location, no destination
+  // Places: once we know where you are, the parks around you, each with its own flower (no chips). Until then, one
+  // clear button that asks for your location. Tapping the chosen place again means "no destination".
+  const PLACE_ART = ['camellia', 'iris', 'hydrangea', 'lotus', 'wisteria', 'ginkgo', 'clover'];
   function placesHtml() {
-    if (!ROUTE.list) return ''; const sel = Math.min(ROUTE.sel || 0, ROUTE.list.length - 1);
-    const chips = ROUTE.list.map((p, i) => `<button class="s-chip${i === sel ? ' on' : ''}" data-p="${i}" type="button">${ja() ? p.ja : p.n}${p.d != null && ROUTE.here ? `<small>${distTxt(p.d)}</small>` : ''}</button>`).join('');
-    const J = ja(), near = ROUTE.here ? '' : `<button class="s-chip near${ROUTE.locating ? ' on' : ''}" id="sHere" type="button">${PIN}${ROUTE.locating ? (J ? 'さがしています…' : 'Finding you…') : (J ? '近くの公園' : 'Parks near me')}</button>`;
-    // location refused or unavailable: say so plainly, and let them type where they are instead
-    const area = ROUTE.locErr && !ROUTE.here ? `<form class="s-area" id="sArea"><input id="sAreaIn" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="${J ? 'エリア名か郵便番号' : 'Your area or pin code'}"><button type="submit">${J ? 'さがす' : 'Find'}</button></form>
-      <p class="s-pd">${ROUTE.locErr === 1 ? (J ? '位置情報がオフです（設定 › プライバシー › 位置情報サービス › Safari Webサイト）。エリアを入力してもさがせます。' : 'Location is off for Safari (Settings › Privacy › Location Services › Safari Websites). Or just type your area.') : (J ? '現在地がわかりませんでした。エリアを入力してください。' : 'Couldn’t find your location. Type your area instead.')}</p>` : '';
-    return `<div class="s-chips">${near}${chips}</div>${area || `<p class="s-pd">${placeDetail(ROUTE.list[sel])}</p>`}`;
+    const J = ja();
+    if (!ROUTE.here || !ROUTE.list || !ROUTE.list.length)
+      return `<button class="s-near" id="sHere" type="button"${ROUTE.locating ? ' disabled' : ''}>${PIN}<span>${ROUTE.locating ? (J ? 'さがしています…' : 'Finding parks…') : (J ? '近くの公園' : 'Parks near me')}</span></button>`;
+    const sel = ROUTE.sel;
+    return `<div class="s-flowers">${ROUTE.list.map((p, i) => `<button class="s-fl${i === sel ? ' on' : ''}" data-p="${i}" type="button"><span class="s-fl-ic">${ART[PLACE_ART[i % PLACE_ART.length]]}</span><b>${J ? p.ja : p.n}</b><small>${distTxt(p.d)}</small></button>`).join('')}</div>`;
   }
   function placeDetail(p) {
     if (!p) return ''; const J = ja(), km = (m) => m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m / 50) * 50 + ' m';
@@ -2266,25 +2292,48 @@ canvas#sakura { transition: opacity .6s ease; }
         for (const n of ['crickets', 'cicadas']) { const a = new Audio(`sounds/${n}.mp3`); a.preload = 'auto'; const s2 = ctx.createMediaElementSource(a), g = ctx.createGain(); g.gain.value = 0.9; s2.connect(g); g.connect(ctx.destination); WS.ins[n] = a; WS.insGain[n] = g; }
       }
       clearTimeout(WS.stopT); if (WS.el.paused) { try { WS.el.currentTime = 0; } catch (e) {} }   // from the first bar, every walk
-      WS.gain.gain.cancelScheduledValues(ctx.currentTime); WS.gain.gain.setValueAtTime(0, ctx.currentTime);
-      WS.el.play().catch(() => {}); for (const a of Object.values(WS.ins)) { a.play().then(() => a.pause()).catch(() => {}); }   // unlock inside the tap
-      WS.on = true; WS.gain.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 1.2); WS.gain.gain.linearRampToValueAtTime(0.22, ctx.currentTime + 7);   // a slow swell in if (window.IkoHome && window.IkoHome.amb) window.IkoHome.amb(0.55);
+      wsRamp(0, 0.02); WS.on = true;
+      // it may take a while to arrive on a slow network: when it does, fade it in, unless the walk is already over
+      WS.el.play().then(() => { if (!WS.on || document.hidden) WS.el.pause(); else wsRamp(WS.duck ? 0.06 : 0.22, 6); }).catch(() => {});
+      for (const a of Object.values(WS.ins)) { a.play().then(() => a.pause()).catch(() => {}); }   // unlock inside the tap
+      if (window.IkoHome && window.IkoHome.amb) window.IkoHome.amb(0.55);
       clearTimeout(WS.t); WS.t = setTimeout(insects, 60000 + Math.random() * 60000);
     } catch (e) {}
   }
-  function walkLevel() { const ctx = wsCtx(); if (!ctx || !WS.gain) return; WS.gain.gain.setTargetAtTime(WS.on ? (WS.duck ? 0.06 : 0.22) : 0, ctx.currentTime, WS.on ? 1.6 : 0.8); }
+  // every change of level cancels what was scheduled before it, so a fade-in can never come back after a stop
+  function wsRamp(to, secs) {
+    const ctx = wsCtx(); if (!ctx || !WS.gain) return; const g = WS.gain.gain, t = ctx.currentTime;
+    if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t); else { const v = g.value; g.cancelScheduledValues(t); g.setValueAtTime(v, t); }
+    g.linearRampToValueAtTime(to, t + secs);
+  }
+  function walkLevel() { wsRamp(WS.on ? (WS.duck ? 0.06 : 0.22) : 0, WS.on ? 2.5 : 1.5); }
   function walkDuck(on) { WS.duck = on; if (WS.on) walkLevel(); }
   function insects() {
-    if (!WS.on) return; const h = HOUR(), n = h >= 17.5 || h < 6 ? 'crickets' : 'cicadas', a = WS.ins[n];
+    if (!WS.on || document.hidden) return; const h = HOUR(), n = h >= 17.5 || h < 6 ? 'crickets' : 'cicadas', a = WS.ins[n];
     if (a) { try { a.currentTime = 0; a.play().catch(() => {}); } catch (e) {} }
     WS.t = setTimeout(insects, 120000 + Math.random() * 150000);
   }
-  function walkSoundPause(p) { WS.on = !p; walkLevel(); if (p) { clearTimeout(WS.t); for (const a of Object.values(WS.ins)) a.pause(); } else WS.t = setTimeout(insects, 45000); }
+  function walkSoundPause(p) {
+    WS.on = !p; walkLevel(); clearTimeout(WS.stopT); clearTimeout(WS.t);
+    if (p) { for (const a of Object.values(WS.ins)) a.pause(); WS.stopT = setTimeout(() => { if (!WS.on && WS.el) WS.el.pause(); }, 1700); }
+    else { if (WS.el && WS.el.paused) WS.el.play().then(() => { if (!WS.on) WS.el.pause(); }).catch(() => {}); WS.t = setTimeout(insects, 45000); }
+  }
   function walkSoundStop() {
-    WS.on = false; clearTimeout(WS.t); walkLevel(); for (const a of Object.values(WS.ins)) a.pause();
-    if (WS.el) WS.stopT = setTimeout(() => { if (!WS.on) { WS.el.pause(); try { WS.el.currentTime = 0; } catch (e) {} } }, 4000);
+    WS.on = false; clearTimeout(WS.t); clearTimeout(WS.stopT); walkLevel(); for (const a of Object.values(WS.ins)) a.pause();
+    if (WS.el) WS.stopT = setTimeout(() => { if (!WS.on) { WS.el.pause(); try { WS.el.currentTime = 0; } catch (e) {} } }, 1700);
     if (window.IkoHome && window.IkoHome.amb) window.IkoHome.amb(0.3);
   }
+  document.addEventListener('visibilitychange', () => {
+    // nothing plays while you're away from Iko; and steps taken with the screen locked are credited when you come back
+    if (WS.el) {
+      if (document.hidden) { WS.el.pause(); for (const a of Object.values(WS.ins)) a.pause(); }
+      else if (WS.on && SES && SES.state === 'live') { wsRamp(0, 0.02); WS.el.play().then(() => { if (!WS.on) WS.el.pause(); else walkLevel(); }).catch(() => {}); }
+    }
+    if (SES && SES.k === 'walk' && SES.state === 'live') {
+      if (document.hidden) SES.hidAt = performance.now();
+      else if (SES.hidAt) { const gap = (performance.now() - SES.hidAt) / 1000; SES.hidAt = 0; if (gap > 15) SES.hiddenSteps = (SES.hiddenSteps || 0) + gap * 1.5; }
+    }
+  });
 
   // --- the walk: one breath → phone away → a flower grows in your pocket
   const WT = {
@@ -2313,9 +2362,39 @@ canvas#sakura { transition: opacity .6s ease; }
     const el = SV.querySelector('.w-grow'); if (!el) return;
     el.style.setProperty('--g', g.toFixed(3));
     const st = el.querySelector('.g-stem'); if (st) st.style.strokeDashoffset = String(1 - Math.min(1, g / 0.45));
-    const lab = $('wStage'); if (lab) lab.textContent = wt().stages[Math.min(3, Math.floor(g / 0.25))];
+    const lab = $('wStage'); if (lab) { const n = walkSteps(), G = SES.goal || stepGoal(); lab.textContent = ja() ? `${n.toLocaleString()} / ${G.toLocaleString()} 歩` : `${n.toLocaleString()} / ${G.toLocaleString()} steps`;
+      if (n >= G && !SES.saidGoal) { SES.saidGoal = 1; say(ja() ? `${G}歩、達成。花が咲きました。このまま歩いてもいいですよ。` : `That's your ${G} steps. Your flower is open. Keep going if you like.`); if (window.IkoHome) window.IkoHome.chime(); } }
   }
-  function walkGrowG() { const a = SES.a, t = elapsed(); return Math.min(1, Math.max(0.04, t / ((a.goal || 30) * 60))); }
+  // --- steps. The first walk is 50 steps; each goal you reach moves you up the ladder. The flower grows with your
+  // steps, opens at the goal and keeps getting bigger past it; every 3,000 steps adds another flower.
+  // Counting: the phone's motion sensor while the page is open (iOS asks once); otherwise GPS distance (≈0.72 m a step)
+  // or, failing both, about 90 steps a minute. Safari stops counting when the screen locks, so that time is credited
+  // at a walking pace when you come back. (A native app would use the iPhone's own pedometer instead.)
+  const STEP_LADDER = [50, 100, 250, 500, 1000, 1500, 2000, 3000, 4000, 5000, 6000, 7500, 10000];
+  const stepGoal = () => S.stepGoal || 50;
+  const nextGoal = (g, done) => { if (done < g) return g; const i = STEP_LADDER.indexOf(g); return i >= 0 && i < STEP_LADDER.length - 1 ? STEP_LADDER[i + 1] : g + 1000; };
+  const flowersFor = (n) => 1 + Math.floor(n / 3000);
+  const bloomSize = (n, g) => Math.round(Math.max(96, Math.min(190, 90 + 60 * Math.sqrt(n / Math.max(1, g)))));
+  const STEP = { on: false, got: false, n: 0, last: 0, ema: 9.8, win: [], up: false };
+  function onMotion(e) {
+    const a = e.accelerationIncludingGravity; if (!a || a.x == null || !SES || SES.state !== 'live') return; STEP.got = true;
+    const now = performance.now(); STEP.ema = STEP.ema * 0.78 + Math.hypot(a.x, a.y, a.z) * 0.22;
+    STEP.win.push(STEP.ema); if (STEP.win.length > 50) STEP.win.shift();
+    let hi = -1e9, lo = 1e9; for (const v of STEP.win) { if (v > hi) hi = v; if (v < lo) lo = v; } const mid = (hi + lo) / 2;
+    if (hi - lo > 1.2 && !STEP.up && STEP.ema > mid && now - STEP.last > 280) { STEP.up = true; STEP.last = now; STEP.n++; }
+    else if (STEP.up && STEP.ema < mid) STEP.up = false;
+  }
+  function stepsStart() {                                                       // inside the Start tap, so iOS can ask
+    STEP.n = 0; STEP.got = false; STEP.win = []; STEP.up = false;
+    const go = () => { if (!STEP.on) { window.addEventListener('devicemotion', onMotion); STEP.on = true; } };
+    try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().then(r => { if (r === 'granted') go(); }).catch(() => {}); else if (window.DeviceMotionEvent) go(); } catch (e) {}
+  }
+  function stepsStop() { if (STEP.on) { window.removeEventListener('devicemotion', onMotion); STEP.on = false; } }
+  function walkSteps() {
+    if (!SES) return 0; const est = SES.gps ? SES.dist / 0.72 : (STEP.got ? 0 : elapsed() * 1.5);
+    return Math.round(Math.max(STEP.got ? STEP.n : 0, est) + (SES.hiddenSteps || 0));
+  }
+  function walkGrowG() { return Math.min(1, Math.max(0.04, walkSteps() / (SES.goal || stepGoal()))); }
   function walkPhaseTick() {
     if (!isWalk() || SES.state !== 'live') return;
     const t = elapsed();
@@ -2350,7 +2429,7 @@ canvas#sakura { transition: opacity .6s ease; }
     const mapBtn = `<svg viewBox="0 0 24 24"><path d="M12 3 19 20 12 16 5 20z"/></svg>`, flowerBtn = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="5.5" r="3.2" opacity=".55"/><circle cx="12" cy="18.5" r="3.2" opacity=".55"/><circle cx="5.5" cy="12" r="3.2" opacity=".55"/><circle cx="18.5" cy="12" r="3.2" opacity=".55"/></svg>`;
     // the route is a rounded card in the page (as before), not a sheet over it; the flower keeps growing while it's open
     const mid = SES.mapOpen ? `<div class="s-map w-map" id="sMapSlot"><button class="map-mode${MAP.follow === false ? ' ov' : ''}" id="sMapMode" type="button"><svg viewBox="0 0 24 24"><path d="M12 3 19 20 12 16 5 20z"/></svg><span>${modeTxt()}</span></button><div class="s-mapinfo" id="sMapInfo"></div></div>`
-      : `${growSvg(col)}<p class="w-stage w-pill" id="wStage">${T.stages[0]}</p>`;
+      : `${growSvg(col)}<p class="w-stage w-pill" id="wStage">0 / ${(SES.goal || stepGoal()).toLocaleString()} ${ja() ? '歩' : 'steps'}</p>`;
     return `<div class="w-center grow-wrap${SES.mapOpen ? ' mapon' : ''}">${SES.interval ? `<p class="w-int" id="wInt" data-ph="0">${T.brisk}</p>` : ''}${mid}</div>
       <div class="w-row"><button class="w-chip" id="wRoute" type="button">${SES.mapOpen ? flowerBtn + T.flower : mapBtn + T.route}</button></div>${ctl}`;
   }
@@ -2360,7 +2439,10 @@ canvas#sakura { transition: opacity .6s ease; }
     const T = wt(), a = SES.a, [, , doneT] = ja() ? a.ja : a.en, col = koCol(koAt()), ph = PHOTO[SES.k] || PHOTO.walk, P = ja() ? ph.ja : ph.en;
     const km = SES.dist / 1000, stat = [fmt(SES.acc), SES.gps && km > 0.05 ? km.toFixed(2) + ' km' : '', SES.n && a.counter ? `${SES.n} ${SES.n === 1 ? (ja() ? a.counter[2] : a.counter[0]) : (ja() ? a.counter[2] : a.counter[1])}` : ''].filter(Boolean).join(' · ');
     const ph2 = SES.phase || 'bloom';
-    if (ph2 === 'bloom') return `<div class="w-center"><div class="w-bloom">${seasonFlower(col, 150)}</div><div class="w-glass"><h2 class="w-title">${doneT}</h2><p class="w-sub">${stat}</p></div></div>
+    const stp = SES.k === 'walk' && SES.steps != null ? SES.steps : null, nfl = stp != null ? flowersFor(stp) : 1, big = stp != null ? bloomSize(stp, SES.goal || stepGoal()) : 150;
+    const extra = nfl > 1 ? `<div class="w-more">${Array.from({ length: Math.min(nfl - 1, 5) }, (_, i) => `<span style="--d:${0.5 + i * 0.18}s">${seasonFlower(koCol((koAt() + i + 1) % 72), 54)}</span>`).join('')}${nfl > 6 ? `<b>+${nfl - 6}</b>` : ''}</div>` : '';
+    const stat2 = stp != null ? [`${stp.toLocaleString()} ${ja() ? '歩' : 'steps'}`, nfl > 1 ? (ja() ? `花 ${nfl}輪` : `${nfl} flowers`) : ''].filter(Boolean).join(' · ') : stat;
+    if (ph2 === 'bloom') return `<div class="w-center"><div class="w-bloom">${seasonFlower(col, big)}</div>${extra}<div class="w-glass"><h2 class="w-title">${doneT}</h2><p class="w-sub">${stat2}</p></div></div>
       <button class="s-btn primary-s" id="wNotice" type="button">${T.notice}</button><div class="w-row two"><button class="w-link" id="wBreathe1" type="button">${T.breathe1}</button><button class="w-link" id="sSave" type="button">${T.keepFlower}</button></div>`;
     if (ph2 === 'breathe2') return `<div class="w-center"><div class="w-orb" id="wOrb"></div><div class="w-glass"><p class="w-big" id="wBreath">${T.inn}</p><p class="w-sub" id="wLeft">60</p></div></div><button class="w-link" id="wNotice" type="button">${T.skip}</button>`;
     if (ph2 === 'notice') return `<div class="w-center"><div class="w-glass"><h2 class="w-title">${T.notice}</h2></div>
@@ -2434,8 +2516,9 @@ canvas#sakura { transition: opacity .6s ease; }
     const items = list.slice(-max); let r = 9; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
     let h = `<svg class="garden-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="M0 ${H * 0.34} C${W * 0.25} ${H * 0.22} ${W * 0.55} ${H * 0.3} ${W} ${H * 0.2} V${H} H0Z" fill="#cfe6b8"/><path d="M0 ${H * 0.55} C${W * 0.3} ${H * 0.44} ${W * 0.6} ${H * 0.58} ${W} ${H * 0.46} V${H} H0Z" fill="#b9dc9c"/><path d="M0 ${H * 0.78} C${W * 0.35} ${H * 0.7} ${W * 0.7} ${H * 0.82} ${W} ${H * 0.72} V${H} H0Z" fill="#a6d189"/>`;
     const n = items.length;
-    items.forEach((s, i) => {
-      const f = n > 1 ? i / (n - 1) : 1, y = H * (0.3 + 0.62 * f) + (rnd() - 0.5) * 10, sz = 14 + 22 * f, x = 12 + rnd() * (W - 24);
+    items.flatMap(s => s.fl > 1 ? Array.from({ length: Math.min(s.fl, 6) }, () => s) : [s]).forEach((s, i, all) => {
+      const n = all.length, grow = s.steps != null && s.goal ? Math.max(0.75, Math.min(1.5, Math.sqrt(s.steps / s.goal))) : 1;
+      const f = n > 1 ? i / (n - 1) : 1, y = H * (0.3 + 0.62 * f) + (rnd() - 0.5) * 10, sz = (14 + 22 * f) * grow, x = 12 + rnd() * (W - 24);
       const art = s.k === 'walk' ? seasonFlower(koCol(koAt(new Date(s.d + 'T12:00'))), sz) : (ART[ACT[s.k].art] || '');
       h += `<line x1="${x.toFixed(1)}" y1="${(y + sz * 0.3).toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y + sz * 0.62).toFixed(1)}" stroke="#7aae62" stroke-width="1.2"/>`;
       h += art.replace(/<svg([^>]*)>/, `<svg$1 x="${(x - sz / 2).toFixed(1)}" y="${(y - sz / 2).toFixed(1)}" width="${sz.toFixed(1)}" height="${sz.toFixed(1)}">`);
@@ -2544,20 +2627,10 @@ canvas#sakura { transition: opacity .6s ease; }
     if (!VOICE.on && 'speechSynthesis' in window) speechSynthesis.cancel(); else say(ja() ? '声でお知らせします。' : 'I’ll talk you through it.');
     $('sVoiceTop').classList.toggle('off', !VOICE.on);
   });
-  $('sessPanel').addEventListener('submit', async (e) => {
-    if (e.target.id !== 'sArea') return; e.preventDefault(); const q = ($('sAreaIn').value || '').trim(); if (!q) return;
-    const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = '…';
-    try {
-      const near = window.IkoHome && window.IkoHome.place ? window.IkoHome.place() : null, cc = INDIA() ? '&countrycodes=in' : '';
-      const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1${cc}&q=${encodeURIComponent(q + (INDIA() && near && !/\d{6}/.test(q) ? ', ' + near.name : ''))}`)).json();
-      if (!r.length) throw new Error('none');
-      await loadRoutes(false, { lat: +r[0].lat, lon: +r[0].lon });
-    } catch (err) { btn.disabled = false; btn.textContent = ja() ? 'さがす' : 'Find'; toast(ja() ? '見つかりませんでした。別の言い方で。' : 'Couldn’t find that place. Try a nearby landmark.'); }
-  });
   $('sessPanel').addEventListener('click', (e) => {
     if (e.target.closest('#wCard')) { SES.flip = !SES.flip; $('wCard').classList.toggle('flip', SES.flip); return; }
     const b = e.target.closest('button'); if (!b || !SES) return; const a = SES.a;
-    if (b.id === 'sHere') { b.classList.add('on'); loadRoutes(true); return; }
+    if (b.id === 'sHere') { loadRoutes(true); return; }
     if (b.dataset.mode) { SES.intSel = b.dataset.mode; renderSess(); return; }
     if (b.id === 'wSkip') { setPhase('away'); return; }
     if (b.id === 'wGo') { setPhase('grow'); return; }
@@ -2570,7 +2643,7 @@ canvas#sakura { transition: opacity .6s ease; }
     if (b.id === 'wKeep') { keepPostcard(); return; }
     if (b.id === 'wBackLine') { SES.phase = 'line'; SES.flip = false; renderSess(); return; }
     if (b.id === 'sMapMode') { if (MAP.follow === false) navCam(1200); else { MAP.follow = false; setModeBtn(); overview(1200); } return; }
-    if (b.classList.contains('s-chip') && b.dataset.p != null) { ROUTE.sel = +b.dataset.p; MAP.plan = null; MAP.planFor = ''; if (ROUTED[SES.k]) prepareRoute(); renderSess(); return; }
+    if ((b.classList.contains('s-chip') || b.classList.contains('s-fl')) && b.dataset.p != null) { ROUTE.sel = ROUTE.sel === +b.dataset.p ? -1 : +b.dataset.p; MAP.plan = null; MAP.planFor = ''; if (ROUTED[SES.k]) prepareRoute(); renderSess(); return; }
     if (b.id === 'sPhoto') { $('photoIn').click(); return; }
     if (b.id === 'sVoice') { VOICE.on = !VOICE.on; try { localStorage.setItem('iko.voice', VOICE.on ? '1' : '0'); } catch (e) {} if (!VOICE.on && 'speechSynthesis' in window) speechSynthesis.cancel(); else say(ja() ? '声でお知らせします。' : 'I’ll talk you through it.'); b.classList.toggle('off', !VOICE.on); b.lastChild.textContent = voiceLabel(); return; }
     if (b.id === 'sStart') startSess(); else if (b.id === 'sPause') pauseSess(); else if (b.id === 'sResume') resumeSess();
