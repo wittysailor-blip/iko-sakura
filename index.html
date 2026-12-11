@@ -1983,9 +1983,9 @@ canvas#sakura { transition: opacity .6s ease; }
     const ctx = wsCtx(); if (!ctx) return;                                    // sound is off on the home screen: stay quiet
     try {
       if (!WS.el) {
-        WS.el = new Audio('sounds/nocturne.m4a'); WS.el.loop = true; WS.el.preload = 'auto';
+        WS.el = new Audio('sounds/nocturne.mp3'); WS.el.loop = true; WS.el.preload = 'auto';
         const src = ctx.createMediaElementSource(WS.el); WS.gain = ctx.createGain(); WS.gain.gain.value = 0; src.connect(WS.gain); WS.gain.connect(ctx.destination);
-        for (const n of ['crickets', 'cicadas']) { const a = new Audio(`sounds/${n}.m4a`); a.preload = 'auto'; const s2 = ctx.createMediaElementSource(a), g = ctx.createGain(); g.gain.value = 0.9; s2.connect(g); g.connect(ctx.destination); WS.ins[n] = a; WS.insGain[n] = g; }
+        for (const n of ['crickets', 'cicadas']) { const a = new Audio(`sounds/${n}.mp3`); a.preload = 'auto'; const s2 = ctx.createMediaElementSource(a), g = ctx.createGain(); g.gain.value = 0.9; s2.connect(g); g.connect(ctx.destination); WS.ins[n] = a; WS.insGain[n] = g; }
       }
       WS.el.play().catch(() => {}); for (const a of Object.values(WS.ins)) { a.play().then(() => a.pause()).catch(() => {}); }   // unlock inside the tap
       WS.on = true; walkLevel(); if (window.IkoHome && window.IkoHome.amb) window.IkoHome.amb(0.55);
