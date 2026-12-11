@@ -1299,7 +1299,8 @@ canvas#sakura { transition: opacity .6s ease; }
     $('sessArt').innerHTML = vid ? '' : ART[a.art];
     SV.classList.toggle('has-video', !!vid);
     if (vid) {
-      if (!vIdle.src) { vIdle.poster = 'media/run_idle.jpg'; vIdle.src = 'media/run_idle.mp4'; vStart.src = 'media/run_start.mp4'; vLoop.src = 'media/run_loop.mp4'; }
+      if (!vIdle.src) { vIdle.poster = 'media/run_idle.jpg'; vIdle.src = 'media/run_idle.mp4'; }
+      if (a.video && !vStart.src) { vStart.preload = vLoop.preload = 'auto'; vStart.src = 'media/run_start.mp4'; vLoop.src = 'media/run_loop.mp4'; vStart.load(); vLoop.load(); }   // fetch the run clips while you're on the ready screen
       vIdle.currentTime = 0; vIdle.classList.add('show'); vIdle.play().catch(() => {});
     }
   }
@@ -1320,7 +1321,8 @@ canvas#sakura { transition: opacity .6s ease; }
     if (navigator.vibrate) navigator.vibrate(12);
     if (a.video) {
       vStart.currentTime = 0; vStart.classList.add('show'); vStart.play().catch(() => {});
-      vStart.onended = () => { vLoop.currentTime = 0; vLoop.classList.add('show'); vLoop.play().catch(() => {}); setTimeout(() => vStart.classList.remove('show'), 80); };
+      const toLoop = () => { if (vLoop.classList.contains('show')) return; vLoop.currentTime = 0; vLoop.classList.add('show'); vLoop.play().catch(() => {}); setTimeout(() => vStart.classList.remove('show'), 80); };
+      vStart.onended = toLoop; setTimeout(() => { if (SES && SES.a.video && vStart.currentTime < 0.3) toLoop(); }, 3200);   // a slow network shouldn't leave you staring at grass
       setTimeout(() => vIdle.classList.remove('show'), 120);
     }
     if (SES.k === 'run' && window.IkoHome) window.IkoHome.steps(true);
@@ -1463,8 +1465,8 @@ canvas#sakura { transition: opacity .6s ease; }
     P.innerHTML = h;
     setScene(st === 'live' || st === 'paused' ? sceneKey(SES) : null); sessSky();
     const lv = st === 'live' || st === 'paused', wph = SES.phase; SV.dataset.phase = wph || '';
-    SV.classList.toggle('breathmode', SES.k === 'walk' && lv && (wph === 'breath' || wph === 'away'));
-    SV.classList.toggle('walkmode', (SES.k === 'walk' && lv && wph === 'grow') || (st === 'done' && OUTDONE[SES.k] && wph !== 'card' && wph !== 'line') || (st === 'done' && OUTDONE[SES.k] && (wph === 'card' || wph === 'line')));
+    SV.classList.toggle('breathmode', !!(SES.k === 'walk' && lv && (wph === 'breath' || wph === 'away')));
+    SV.classList.toggle('walkmode', !!((SES.k === 'walk' && lv && wph === 'grow') || (st === 'done' && OUTDONE[SES.k])));   // !! — toggle(x, undefined) would flip it
     SV.style.setProperty('--walkbg', `url(${PH(st === 'done' ? 'season_' + seasonName() : walkPhoto())})`);
     if (SES.k === 'walk' && lv && wph === 'grow') { growSet(walkGrowG()); if (SES.mapOpen) mountMap(); }
     $('sVoiceTop').classList.toggle('off', !VOICE.on);
