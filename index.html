@@ -3135,6 +3135,10 @@ sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -1.
 sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.01; scene.add(sun);
 const rim = new THREE.DirectionalLight(0xfff0f4, 1.1); rim.position.set(2.5, 6, -7); scene.add(rim);
 const fill = new THREE.DirectionalLight(0xe6eeff, 0.5); fill.position.set(5, 0.5, 6); scene.add(fill);
+// at night the word is the moon: a small light sits in its letters and catches the nearest blossoms and twigs.
+// Inverse-square falloff (decay 2) and a short range keep it to a few nearby sections, never the whole branch.
+const wordLight = new THREE.PointLight(0xe9eeff, 0, 2.6, 2); wordLight.position.set(0, 0.6, 0.9); scene.add(wordLight);
+const WORD_GLOW = 2.1;
 // night: the same branch under moonlight — cooler, dimmer key light, a silver rim from behind, blossoms that stop glowing
 const DAYL = { hemiS: new THREE.Color(0xfff3f7), hemiG: new THREE.Color(0xd9e3f6), sun: new THREE.Color(0xfff0e0), rim: new THREE.Color(0xfff0f4), fill: new THREE.Color(0xe6eeff) };
 const MOONL = { hemiS: new THREE.Color(0x8fa2e6), hemiG: new THREE.Color(0x141a3a), sun: new THREE.Color(0xb7c6ff), rim: new THREE.Color(0xc9d6ff), fill: new THREE.Color(0x6e7fc4) };
@@ -3145,6 +3149,7 @@ window.__ikoNightLights = () => {
   rim.color.copy(DAYL.rim).lerp(MOONL.rim, n); rim.intensity = L(1.1, 1.0);
   fill.color.copy(DAYL.fill).lerp(MOONL.fill, n); fill.intensity = L(0.5, 0.12);
   renderer.toneMappingExposure = L(1.08, 0.98);
+  try { blobMat.uniforms.uNight.value = n; } catch (e) {}
   try {                                                                   // (MAT and VITAL are made further down; until then, skip)
     MAT.petal.emissiveIntensity = L(0.2, 0.03);
     for (const k of ['scan0', 'scan1', 'scan2', 'scan3']) MAT[k].emissiveIntensity = 0.36 * (1 - 0.5 * VITAL.wither) * (1 - 0.82 * n);
@@ -3641,9 +3646,9 @@ const BLOB = { mesh: null, tex: null, eTex: null, e: null, eb: null, cov: null, 
 let inApp = false, renderPaused = false;
 const blobMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, toneMapped: false,
-  uniforms: { uMap: { value: null }, uErode: { value: null }, uFade: { value: 1 } },
+  uniforms: { uMap: { value: null }, uErode: { value: null }, uFade: { value: 1 }, uNight: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D uMap, uErode; uniform float uFade; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D uMap, uErode; uniform float uFade, uNight; varying vec2 vUv;
     float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
       return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -3655,7 +3660,8 @@ const blobMat = new THREE.ShaderMaterial({
       float keep = 1.0 - smoothstep(0.26, 0.36, d);
       float rim = smoothstep(0.1, 0.28, d) * keep;            // the edge about to lift off blushes sakura pink
       vec3 col = mix(t.rgb, vec3(1.0, 0.78, 0.86), rim * 0.9);
-      gl_FragColor = vec4(col, t.a * keep * uFade);
+      col *= mix(1.0, 0.84, uNight);                              // the moon-word glows a little softer at night
+      gl_FragColor = vec4(col, t.a * keep * uFade * mix(1.0, 0.9, uNight));
       #include <colorspace_fragment>
     }`,
 });
@@ -3713,6 +3719,7 @@ function buildWord() {
     .unproject(camera).sub(camera.position).normalize();
   const ctr = camera.position.clone().addScaledVector(nd, (WZ - camera.position.z) / nd.z);
   if (BLOB.mesh) { scene.remove(BLOB.mesh); BLOB.mesh.geometry.dispose(); }
+  wordLight.position.set(ctr.x, ctr.y, WZ + 0.9);                  // a little in front of the letters, so it lands on the faces we see
   BLOB.mesh = new THREE.Mesh(geo, blobMat); BLOB.mesh.position.copy(ctr); BLOB.mesh.renderOrder = 1; BLOB.mesh.frustumCulled = false; scene.add(BLOB.mesh);
   BLOB.base = Float32Array.from(geo.attributes.position.array);
   BLOB.box = { x: wr.left - r.left - pad, y: wr.top - r.top - pad, w: W0, h: H0 };
@@ -4015,6 +4022,7 @@ function frame(now) {
   if (renderPaused) { requestAnimationFrame(frame); return; }
   if (BONES.length) { acc += dt; const h = 1 / 120; while (acc >= h) { stepPhysics(h); acc -= h; } fingerField(); applyPose(dt); stepPetals(dt); }
   stepBlob(dt); stepZoom(dt);
+  wordLight.intensity = WORD_GLOW * NIGHT * (BLOB.done || BLOB.spread || inApp ? 0 : 1) * (BLOB.mesh && BLOB.mesh.visible !== false ? 1 : 0);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
