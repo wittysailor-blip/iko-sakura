@@ -63,14 +63,16 @@ canvas#sakura { position: absolute; inset: 0; width: 100%; height: 100%; display
   border-radius: 999px; border: 0; cursor: pointer; white-space: nowrap; background: none; box-shadow: none;
   font: 500 13px/1 var(--font); letter-spacing: -0.01em; color: var(--chip-ink); font-variant-numeric: tabular-nums;
   transition: transform .18s ease, opacity .6s ease; }
-/* one crisp capsule of glass (Liquid Glass UI's recipe): light blur, more colour, a faint tint, a hairline edge and a thin
-   highlight along the top. No soft radial masks: the edge is the capsule's own edge. */
-.chip::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  background: rgba(255, 255, 255, calc(0.34 - 0.22 * var(--night, 0)));
-  -webkit-backdrop-filter: blur(8px) saturate(1.5); backdrop-filter: blur(8px) saturate(1.5);
-  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, calc(0.26 - 0.12 * var(--night, 0))), inset 0 1px 1.5px rgba(255, 255, 255, calc(0.32 - 0.16 * var(--night, 0))),
-    0 0 8px rgba(255, 255, 255, calc(0.18 - 0.12 * var(--night, 0))), 0 6px 18px -10px rgba(20, 30, 70, calc(0.22 + 0.25 * var(--night, 0))); }
-.chip::after { content: none; }
+/* soft, blurry glass: a deep frost whose edge melts away (feathered on all four sides, then rounded), and a pale haze on
+   top that is itself blurred, so there is no hard rim anywhere. The capsule shape stays; only the edge goes soft. */
+.chip::before, .chip::after { content: ""; position: absolute; z-index: -1; border-radius: inherit; pointer-events: none; }
+.chip::before { inset: -3px -4px;
+  -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6);
+  background: rgba(255, 255, 255, calc(0.16 - 0.1 * var(--night, 0)));
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%), linear-gradient(180deg, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%), linear-gradient(180deg, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
+  mask-composite: intersect; }
+.chip::after { inset: 3px 6px; background: rgba(255, 255, 255, calc(0.3 - 0.2 * var(--night, 0))); filter: blur(7px); }
 .chip:active { transform: scale(0.96); }
 .chip:focus-visible { outline: 2px solid var(--sakura); outline-offset: 2px; }
 .chip svg { width: 15px; height: 15px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -2667,16 +2669,19 @@ html.night .map-box canvas, html.night .map-box .map-fb { filter: invert(1) hue-
     for (const s of S.sess || []) if (s.d >= from && ACT[s.k]) out.push(s);
     return out.sort((a, b) => a.d < b.d ? -1 : 1);
   }
-  function gardenSvg(list, W = 360, H = 230, max = 80) {
+  // which 3D flower a session grows: walks change with the microseason, the rest keep their own
+  const GARDEN_FL = { run: 'sunflower', breathe: 'lotus', stretch: 'lavender', sketch: 'hydrangea', photo: 'hydrangea', read: 'rose', sleep: 'lavender', hydrate: 'tulip', skin: 'rose' };
+  function gardenFlower(s) { if (s.k === 'walk') return ['cosmos', 'tulip', 'rose', 'sakura'][koAt(new Date(s.d + 'T12:00')) % 4]; return GARDEN_FL[s.k] || 'cosmos'; }
+  function gardenSvg(list, W = 360, H = 230, max = 42) {
     const items = list.slice(-max); let r = 9; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
     let h = `<svg class="garden-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="M0 ${H * 0.34} C${W * 0.25} ${H * 0.22} ${W * 0.55} ${H * 0.3} ${W} ${H * 0.2} V${H} H0Z" fill="#cfe6b8"/><path d="M0 ${H * 0.55} C${W * 0.3} ${H * 0.44} ${W * 0.6} ${H * 0.58} ${W} ${H * 0.46} V${H} H0Z" fill="#b9dc9c"/><path d="M0 ${H * 0.78} C${W * 0.35} ${H * 0.7} ${W * 0.7} ${H * 0.82} ${W} ${H * 0.72} V${H} H0Z" fill="#a6d189"/>`;
     const n = items.length;
     items.flatMap(s => s.fl > 1 ? Array.from({ length: Math.min(s.fl, 6) }, () => s) : [s]).forEach((s, i, all) => {
       const n = all.length, grow = s.steps != null && s.goal ? Math.max(0.75, Math.min(1.5, Math.sqrt(s.steps / s.goal))) : 1;
       const f = n > 1 ? i / (n - 1) : 1, y = H * (0.3 + 0.62 * f) + (rnd() - 0.5) * 10, sz = (14 + 22 * f) * grow, x = 12 + rnd() * (W - 24);
-      const art = s.k === 'walk' ? seasonFlower(koCol(koAt(new Date(s.d + 'T12:00'))), sz) : (ART[ACT[s.k].art] || '');
-      h += `<line x1="${x.toFixed(1)}" y1="${(y + sz * 0.3).toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y + sz * 0.62).toFixed(1)}" stroke="#7aae62" stroke-width="1.2"/>`;
-      h += art.replace(/<svg([^>]*)>/, `<svg$1 x="${(x - sz / 2).toFixed(1)}" y="${(y - sz / 2).toFixed(1)}" width="${sz.toFixed(1)}" height="${sz.toFixed(1)}">`);
+      // the 3D flowers, standing on the meadow (their stems are in the picture), nearer ones lower and bigger
+      const fl = gardenFlower(s), big = sz * 1.9;
+      h += `<image href="media/flowers/${fl}.webp" x="${(x - big / 2).toFixed(1)}" y="${(y + sz * 0.62 - big).toFixed(1)}" width="${big.toFixed(1)}" height="${big.toFixed(1)}" preserveAspectRatio="xMidYMax meet"/>`;
     });
     for (const d of Object.keys(S.rest || {})) { const x = 20 + rnd() * (W - 40), y = H * (0.5 + 0.4 * rnd()); h += `<path d="M${x} ${y} c6 -10 16 -10 18 -2 c-8 4 -14 6 -18 2z" fill="#9fcf83" opacity=".9"/>`; }
     return h + '</svg>';
