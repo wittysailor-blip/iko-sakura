@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#024dcf">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap" rel="stylesheet">
 <title>Iko</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -468,6 +469,7 @@ canvas#sakura { transition: opacity .6s ease; }
 /* walk: footprints on the breeze, then the map */
 .walk-fp { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .8s ease; perspective: 520px; }
 .sess[data-k="walk"][data-state="live"] .walk-fp, .sess[data-k="walk"][data-state="paused"] .walk-fp { opacity: 1; }
+.sess[data-phase="breath"] .walk-fp { opacity: 0 !important; }
 .fp-plane { position: absolute; left: 50%; bottom: 0; width: 190px; height: 115%; transform: translateX(-50%) rotateX(48deg); transform-origin: 50% 100%; }
 .fp-plane i { position: absolute; width: 42px; height: 72px; opacity: 0; animation: fp 4.8s linear infinite; filter: drop-shadow(0 2px 4px rgba(30, 60, 30, .25));
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 52'%3E%3Cg fill='%23ffffff'%3E%3Cpath d='M15 18c6 0 9 6 8.5 14-.5 7-3 12-8.5 12S6 39 6.2 32C6.4 24 9 18 15 18z'/%3E%3Cellipse cx='15' cy='48.5' rx='6' ry='3.2'/%3E%3Ccircle cx='9' cy='11' r='2.6'/%3E%3Ccircle cx='14' cy='8.5' r='2.8'/%3E%3Ccircle cx='19.5' cy='10' r='2.4'/%3E%3Ccircle cx='23' cy='14' r='2'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
@@ -516,6 +518,128 @@ canvas#sakura { transition: opacity .6s ease; }
   font: 600 12px/1 var(--font); color: var(--ink); background: rgba(255, 255, 255, 0.88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 16px -10px rgba(0,0,0,.4); }
 .map-mode svg { width: 14px; height: 14px; fill: #2f7df6; transform: rotate(0); }
 .map-mode.ov span::after { content: ''; } .map-mode.ov { color: #2f7df6; }
+/* ---------------------------------------------------------------- v31: phone-free walk, postcards, garden, Iko Plus */
+.tabbar { grid-template-columns: repeat(4, 1fr) !important; }
+.wx-sky { background-size: cover !important; background-position: center 35% !important; }
+.wx-mini { width: 22px; height: 22px; vertical-align: -5px; margin-right: 4px; }
+.sess-sky { background-size: cover; background-position: center 40%; }
+.sess-sky .sky-fade { background: linear-gradient(180deg, rgba(255,255,255,0) 45%, var(--sess-bg) 100%) !important; }
+.sess.walkmode { background: #1c2a1f center / cover no-repeat var(--walkbg); }
+.sess.walkmode::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 20, 12, .25) 0%, rgba(10, 20, 12, .05) 40%, rgba(10, 20, 12, .55) 100%); pointer-events: none; }
+.sess.walkmode .sess-media { display: none; }
+.sess.walkmode .sess-panel, .sess.breathmode .sess-panel { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-end; padding-top: 110px; }
+.sess.breathmode .sess-media { position: absolute; inset: 0; height: auto !important; }
+.sess.breathmode .sess-media::after { background: linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.45)) !important; height: 100% !important; }
+.sess.walkmode .sess-kicker, .sess.breathmode .sess-kicker { background: rgba(255,255,255,.22); color: #fff; }
+.sess.walkmode .sess-x, .sess.breathmode .sess-x { background: rgba(255,255,255,.22); color: #fff; }
+.w-center { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 0; }
+.sess.walkmode .w-center, .sess.breathmode .w-center { color: #fff; }
+.w-kick { margin: 0; font: 600 12px/1.2 var(--font); letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.w-big { margin: 6px 0 0; font: 300 34px/1.1 var(--font); letter-spacing: -0.02em; }
+.w-title { margin: 6px 0 0; font: 700 28px/1.12 var(--font); letter-spacing: -0.025em; text-wrap: balance; }
+.w-sub { margin: 4px auto 0; max-width: 300px; font: 400 15px/1.45 var(--font); opacity: .86; text-wrap: balance; }
+.sess:not(.walkmode):not(.breathmode) .w-center { color: var(--ink); } .sess:not(.walkmode):not(.breathmode) .w-sub { color: var(--ink-2); opacity: 1; }
+.w-orb { width: 150px; height: 150px; border-radius: 50%; transition: transform .25s linear; background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.95), rgba(255,255,255,.35) 60%, rgba(255,255,255,.12)); box-shadow: 0 0 60px rgba(255,255,255,.35); }
+.sess:not(.breathmode) .w-orb { background: radial-gradient(circle at 40% 35%, #fff, color-mix(in srgb, var(--sess-ink) 30%, #fff) 60%, color-mix(in srgb, var(--sess-ink) 50%, #fff)); }
+.w-link { display: block; margin: 12px auto 0; padding: 8px 12px; border: 0; background: none; cursor: pointer; font: 500 14px/1 var(--font); color: inherit; opacity: .8; }
+.sess.walkmode .w-link, .sess.breathmode .w-link { color: #fff; }
+.sess:not(.walkmode) .w-link { color: var(--sess-ink); }
+.w-row { display: flex; justify-content: center; gap: 10px; margin-top: 10px; } .w-row.two { justify-content: space-between; } .w-row.two .s-btn { flex: 1; }
+.w-pocket { width: 74px; height: 74px; animation: w-slide 2.4s cubic-bezier(.4, 0, .2, 1) infinite; }
+@keyframes w-slide { 0%, 20% { transform: translateY(-10px); } 70%, 100% { transform: translateY(8px); } }
+.w-go { background: rgba(255,255,255,.92) !important; color: #1f3a24 !important; }
+.grow-wrap { gap: 2px; }
+.grow { width: 210px; height: 280px; overflow: visible; --g: 0; filter: drop-shadow(0 10px 22px rgba(0,0,0,.25)); }
+.g-stem { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.2s ease; }
+.g-leaf { transform-box: fill-box; transform-origin: 0% 100%; transform: scale(clamp(0, calc((var(--g) - .18) * 4), 1)); transition: transform 1.2s ease; }
+.g-leaf.l2 { transform-origin: 100% 100%; transform: scale(clamp(0, calc((var(--g) - .32) * 4), 1)); }
+.g-head { opacity: clamp(0, calc((var(--g) - .38) * 6), 1); transition: opacity 1s; }
+.g-bud { transform: scale(clamp(.2, calc((var(--g) - .38) * 3), 1)); opacity: clamp(0, calc((.9 - var(--g)) * 6), 1); transition: transform 1s, opacity 1s; }
+.g-open { transform: scale(clamp(0, calc((var(--g) - .72) * 3.6), 1)); transition: transform 1.2s cubic-bezier(.3, 1.4, .5, 1); }
+.w-stage { margin: 0; font: 600 13px/1 var(--font); letter-spacing: .08em; text-transform: uppercase; opacity: .9; }
+.w-int { margin: 0 0 6px; padding: 7px 14px; border-radius: 999px; font: 600 13px/1 var(--font); background: rgba(255,255,255,.22); }
+.w-int[data-ph="0"] { background: rgba(255, 196, 120, .4); }
+.w-chip { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px; border: 0; border-radius: 999px; cursor: pointer; font: 600 13px/1 var(--font); color: #fff; background: rgba(255,255,255,.22);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.w-chip svg { width: 14px; height: 14px; fill: #fff; }
+.sess.walkmode .s-btn.soft { background: rgba(255,255,255,.88); }
+.w-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 14px 12px calc(env(safe-area-inset-bottom, 0px) + 14px); border-radius: 26px 26px 0 0; background: rgba(250, 250, 248, .96);
+  transform: translateY(105%); transition: transform .45s cubic-bezier(.22, .61, .36, 1); box-shadow: 0 -10px 30px -12px rgba(0,0,0,.35); }
+.w-sheet.on { transform: none; }
+.w-sheet .s-map { margin: 6px 0 0; height: min(58vh, 480px); }
+.w-sheet-x { display: block; width: 60px; height: 20px; margin: 0 auto; border: 0; background: none; cursor: pointer; } .w-sheet-x i { display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: rgba(0,0,0,.18); }
+.w-bloom { animation: w-bloom 1.6s cubic-bezier(.3, 1.4, .5, 1) both; filter: drop-shadow(0 16px 30px rgba(0,0,0,.25)); }
+.w-bloom .sf { animation: w-spin 30s linear infinite; }
+@keyframes w-bloom { from { transform: scale(.2) rotate(-40deg); opacity: 0; } }
+@keyframes w-spin { to { transform: rotate(360deg); } }
+.w-cam { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 18px; padding: 22px 34px; border: 0; border-radius: 26px; cursor: pointer; background: rgba(255,255,255,.9); color: var(--ink); font: 600 15px/1 var(--font);
+  box-shadow: 0 14px 30px -16px rgba(0,0,0,.45); }
+.w-cam svg { width: 34px; height: 34px; fill: none; stroke: var(--sess-ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.w-thumb { width: 170px; height: 200px; object-fit: cover; border-radius: 6px; border: 8px solid #fbf7ef; box-shadow: 0 16px 30px -14px rgba(0,0,0,.5); transform: rotate(-2deg); }
+.w-label { margin-top: 14px; font: 600 12px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
+.w-input { width: min(320px, 100%); height: 52px; padding: 0 16px; border: 0; border-radius: 16px; font: 500 24px/1 Caveat, var(--font); color: var(--ink); background: rgba(255,255,255,.94); outline: none; text-align: center; }
+.pc { width: min(300px, 78vw); aspect-ratio: 4 / 5; perspective: 1200px; cursor: pointer; }
+.pc-in { position: relative; width: 100%; height: 100%; transition: transform .8s cubic-bezier(.22, .61, .36, 1); transform-style: preserve-3d; }
+.pc.flip .pc-in { transform: rotateY(180deg); }
+.pc-front, .pc-back { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 6px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 20px 40px -18px rgba(0,0,0,.55); }
+.pc-front { object-fit: cover; }
+.pc-back { transform: rotateY(180deg); background: #fbf7ef; color: #3b3442; padding: 18px; text-align: left; display: flex; flex-direction: column; }
+.pc-stamp { align-self: flex-end; display: grid; place-items: center; width: 74px; padding: 6px 4px 4px; border: 2px dashed #d9c9b8; border-radius: 4px; font: 600 11px/1.2 var(--font); color: #8a7a6a; }
+.pc-line { margin: 12px 0; font: 500 26px/1.15 Caveat, var(--font); min-height: 30px; }
+.pc-back dl { margin: auto 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; font: 400 12px/1.3 var(--font); }
+.pc-back dt { color: #a2969e; } .pc-back dd { margin: 0; color: #4b4250; }
+.w-hint { margin: 10px 0 0; font: 400 12px/1 var(--font); opacity: .75; }
+.s-chips.mode { margin-top: 10px; }
+/* Today: this microseason, rest days */
+.ko-card { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 12px 14px; border-radius: 20px; background: rgba(255,255,255,.72); box-shadow: 0 0 0 .5px var(--line); }
+.ko-card .sf { flex: none; } .ko-card small { display: block; font: 600 11px/1 var(--font); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+.ko-card b { display: block; margin-top: 4px; font: 600 14px/1.3 var(--font); color: var(--ink); }
+.rest-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 2px 0; font: 400 13px/1.3 var(--font); color: var(--ink-2); }
+.rest-row button { height: 30px; padding: 0 12px; border: 0; border-radius: 999px; cursor: pointer; font: 500 12.5px/1 var(--font); color: var(--ink-2); background: rgba(255,255,255,.75); box-shadow: 0 0 0 .5px var(--line); }
+/* Garden */
+.g-hero { position: relative; margin: 6px -20px 0; height: 380px; background: center 30% / cover no-repeat; overflow: hidden; }
+.g-hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.2) 50%, rgba(248,247,244,1) 100%); }
+.g-hero-txt { position: absolute; left: 20px; top: 16px; z-index: 2; color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.35); }
+.g-hero-txt b { display: block; font: 700 26px/1.1 var(--font); letter-spacing: -0.02em; } .g-hero-txt span { display: block; margin-top: 4px; font: 500 13px/1.3 var(--font); }
+.garden-svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: auto; z-index: 1; }
+.g-note { margin: 10px 2px 0; font: 400 13px/1.4 var(--font); color: var(--ink-2); }
+.g-h { margin: 22px 2px 8px; font: 600 12px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.g-ko { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; background: rgba(255,255,255,.78); box-shadow: 0 0 0 .5px var(--line); }
+.g-ko b { display: block; font: 600 18px/1.2 var(--font); color: var(--ink); } .g-ko span span { display: block; margin-top: 2px; font: 400 14px/1.3 var(--font); color: var(--ink-2); } .g-ko small { display: block; margin-top: 4px; font: 400 12px/1 var(--font); color: var(--ink-3); }
+.g-next { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.g-nx { position: relative; display: grid; justify-items: center; gap: 4px; padding: 10px 4px; border: 0; border-radius: 16px; cursor: pointer; background: rgba(255,255,255,.7); box-shadow: 0 0 0 .5px var(--line); }
+.g-nx b { font: 600 13px/1.2 var(--font); color: var(--ink); } .g-nx small { font: 400 10.5px/1 var(--font); color: var(--ink-3); }
+.g-nx.locked .sf { filter: grayscale(.9) opacity(.45); }
+.g-nx .lock { position: absolute; top: 8px; right: 8px; width: 12px; height: 12px; border-radius: 3px; background: var(--ink-3); -webkit-mask: radial-gradient(circle at 50% 120%, #000 55%, transparent 56%); }
+.g-plus { display: block; width: 100%; margin-top: 10px; height: 44px; border: 0; border-radius: 14px; cursor: pointer; font: 600 14px/1 var(--font); color: #9a4a6a; background: linear-gradient(120deg, #fde4ec, #f3ecff); }
+.g-wg { display: flex; align-items: center; gap: 14px; }
+.wg-sq { position: relative; width: 150px; height: 150px; border-radius: 30px; overflow: hidden; background: linear-gradient(180deg, #cfe8ff, #eef7e6); box-shadow: 0 10px 24px -14px rgba(0,0,0,.35); }
+.wg-sq .garden-svg { position: absolute; inset: 0; width: 100%; height: 100%; } .wg-sq span { position: absolute; left: 12px; top: 10px; font: 500 12px/1 var(--font); color: #2f4a33; } .wg-sq b { font-size: 18px; }
+.wg-txt b { display: block; font: 600 15px/1.2 var(--font); color: var(--ink); } .wg-txt span { display: block; font: 400 13px/1.3 var(--font); color: var(--ink-2); }
+.g-pcs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .g-pc { padding: 0; border: 0; background: none; cursor: pointer; } .g-pc img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; box-shadow: 0 8px 18px -12px rgba(0,0,0,.5); }
+.g-credit { margin: 26px 2px 0; font: 400 11px/1.4 var(--font); color: var(--ink-3); } .g-credit a { color: inherit; }
+.g-empty { margin: 0 2px; font: 400 13px/1.4 var(--font); color: var(--ink-3); }
+.view[data-view="garden"] { padding-bottom: 110px; }
+/* Iko Plus + sign-in sheets */
+.sheet.on { transform: none !important; } .sheet-bg.on { opacity: 1 !important; pointer-events: auto !important; }
+.sheet.plus { max-height: 92%; overflow-y: auto; scrollbar-width: none; text-align: center; }
+.pl-row { display: flex; justify-content: center; gap: 2px; margin: 8px 0 4px; } .pl-row .sf { animation: w-bloom 1s cubic-bezier(.3, 1.4, .5, 1) both; }
+.pl-row .sf:nth-child(2) { animation-delay: .06s } .pl-row .sf:nth-child(3) { animation-delay: .12s } .pl-row .sf:nth-child(4) { animation-delay: .18s } .pl-row .sf:nth-child(5) { animation-delay: .24s } .pl-row .sf:nth-child(6) { animation-delay: .3s } .pl-row .sf:nth-child(7) { animation-delay: .36s }
+.pl-k { margin: 6px 0 0; font: 600 12px/1 var(--font); letter-spacing: .08em; text-transform: uppercase; color: #c2577a; }
+.sheet.plus h3 { margin-top: 6px; font-size: 24px; } .pl-s { margin: 6px 0 0; font: 400 14px/1.4 var(--font); color: var(--ink-2); }
+.pl-b { margin: 14px 0 0; padding: 0; list-style: none; text-align: left; } .pl-b li { position: relative; padding: 7px 0 7px 26px; font: 400 14px/1.35 var(--font); color: var(--ink); }
+.pl-b li::before { content: ''; position: absolute; left: 4px; top: 11px; width: 12px; height: 12px; border-radius: 50%; background: #f4a6be; box-shadow: inset 0 0 0 3px #fde4ec; }
+.pl-free { margin: 6px 0 0; font: 400 12.5px/1.35 var(--font); color: var(--ink-3); text-align: left; }
+.pl-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.pl-plan { position: relative; display: grid; gap: 4px; padding: 14px 10px; border: 0; border-radius: 16px; cursor: pointer; text-align: center; background: #f6f4f8; box-shadow: inset 0 0 0 1.5px transparent; }
+.pl-plan.on { background: #fff; box-shadow: inset 0 0 0 2px #e07a9a; } .pl-plan b { font: 700 18px/1 var(--font); color: var(--ink); } .pl-plan span { font: 500 12px/1 var(--font); color: var(--ink-2); }
+.pl-plan small { font: 400 10.5px/1.2 var(--font); color: var(--ink-3); } .pl-plan i { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); padding: 3px 8px; border-radius: 999px; font: 600 10px/1 var(--font); font-style: normal; color: #fff; background: #e07a9a; white-space: nowrap; }
+.pl-cta { margin-top: 16px; background: #e07a9a !important; }
+.pl-fine { margin: 8px 0 0; font: 400 11px/1.4 var(--font); color: var(--ink-3); } .pl-later { display: block; margin: 8px auto 0; }
+.si-apple { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 50px; margin-top: 6px; border: 0; border-radius: 14px; cursor: pointer; font: 600 16px/1 -apple-system, var(--font); color: #fff; background: #000; }
+.si-apple svg { width: 18px; height: 18px; fill: #fff; }
+#signin .link { display: block; margin: 12px auto 0; }
+.sv-media img.pc-img { object-fit: contain; background: #2b2622; }
 /* ---------------------------------------------------------------- bouquet */
 .bq-open { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 16px; padding: 12px 14px; border: 0; border-radius: 20px; cursor: pointer; text-align: left;
   background: linear-gradient(120deg, rgba(247, 195, 211, 0.4), rgba(255, 255, 255, 0.75)); box-shadow: 0 0 0 0.5px var(--line); }
@@ -630,10 +754,21 @@ canvas#sakura { transition: opacity .6s ease; }
           <svg class="bloom" id="bloom" viewBox="-60 -60 120 120" aria-hidden="true"></svg>
           <div class="bloom-copy"><b id="bloomCount"></b><span id="bloomLine"></span></div>
         </div>
+        <div class="ko-card rise" style="--i:3" id="koCard"></div>
         <div class="list-head rise" style="--i:4"><h3 id="listHead">Small things</h3><button class="link" id="editBtn" type="button">Edit</button></div>
         <ul class="card tasks rise" style="--i:5" id="tasks"></ul>
         <button class="add-row rise" style="--i:6" id="addBtn" type="button"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span id="addLabel">Add a small thing</span></button>
+        <div class="rest-row rise" style="--i:7" id="restRow"></div>
         <p class="foot rise" style="--i:7" id="todayFoot"></p>
+      </section>
+      <section class="view" data-view="garden" aria-label="Garden">
+        <h2 class="a-title" id="gTitle">Garden</h2>
+        <div class="g-hero" id="gHero"></div>
+        <p class="g-note" id="gNote"></p>
+        <div id="gKo"></div>
+        <div id="gWidget"></div>
+        <div id="gAlbum"></div>
+        <p class="g-credit">Walk music: Chopin, Nocturne Op. 9 No. 2, played by Aya Higuchi (Musopen), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Insects: BigSoundBank, CC0. Photos: Amit's Iko album.</p>
       </section>
       <section class="view" data-view="rhythm" aria-label="Rhythm">
         <h2 class="a-title" id="rhythmTitle">Rhythm</h2>
@@ -643,6 +778,7 @@ canvas#sakura { transition: opacity .6s ease; }
       </section>
       <section class="view" data-view="season" aria-label="Season">
         <h2 class="a-title" id="seasonTitle">Season</h2>
+        <button class="bq-open" id="bqMonth" type="button"><span id="bqMonthArt"></span><span><b id="bqMonthT">This month in bloom</b><span id="bqMonthS">A small bouquet of the month so far</span></span></button>
         <button class="bq-open" id="bqOpen" type="button"><span id="bqOpenArt"></span><span><b id="bqOpenT">Your year in bloom</b><span id="bqOpenS">Everything you did, as a bouquet</span></span></button>
         <p class="a-sub" id="seasonSub"></p>
         <div class="stats" id="stats"></div>
@@ -652,6 +788,7 @@ canvas#sakura { transition: opacity .6s ease; }
     </div>
     <nav class="tabbar rise" style="--i:4" role="tablist">
       <button class="tab" role="tab" data-tab="today" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5"/></svg><span data-l="today">Today</span></button>
+      <button class="tab" role="tab" data-tab="garden" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 22v-9"/><path d="M12 13c-3 0-5-2-5-5 3 0 5 2 5 5Z"/><path d="M12 13c3 0 5-2 5-5-3 0-5 2-5 5Z"/><path d="M5 22h14"/></svg><span data-l="garden">Garden</span></button>
       <button class="tab" role="tab" data-tab="rhythm" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg><span data-l="rhythm">Rhythm</span></button>
       <button class="tab" role="tab" data-tab="season" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span data-l="season">Season</span></button>
     </nav>
@@ -667,6 +804,12 @@ canvas#sakura { transition: opacity .6s ease; }
       <div class="seg" id="repeatPick"></div>
       <button type="submit" class="primary" id="addSubmit" disabled>Add</button>
     </form>
+    <div class="sheet-bg" id="plusBg"></div>
+    <div class="sheet plus" id="plus" role="dialog" aria-label="Iko Plus"><div class="grab"></div><div id="plusBody"></div></div>
+    <div class="sheet-bg" id="signinBg"></div>
+    <div class="sheet" id="signin" role="dialog" aria-label="Sign in"><div class="grab"></div><h3>Keep your garden safe</h3><p class="tip"></p>
+      <button class="si-apple" id="siApple" type="button"><svg viewBox="0 0 24 24"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.6 1.2-.1 1.7-.8 3.2-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.6-4.3zM13.9 4.9c.7-.8 1.1-1.9 1-3-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.2-.6 2.9-1.4z"/></svg> Sign in with Apple</button>
+      <button class="link" id="siLater" type="button">Not now</button></div>
     <div class="sheet-bg" id="goalBg"></div>
     <div class="sheet" id="goalSheet" role="dialog" aria-labelledby="goalTitle">
       <div class="grab"></div>
@@ -785,7 +928,7 @@ canvas#sakura { transition: opacity .6s ease; }
   const FLOWER = '<circle cx="12" cy="12" r="3"/><path d="M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5"/>';
   const CHECK = '<path d="M20 6 9 17l-5-5"/>', X = '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>';
   const T = {
-    en: { today: 'Today', rhythm: 'Rhythm', season: 'Season', small: 'Small things', edit: 'Edit', done: 'Done', add: 'Add a small thing',
+    en: { today: 'Today', garden: 'Garden', rhythm: 'Rhythm', season: 'Season', small: 'Small things', edit: 'Edit', done: 'Done', add: 'Add a small thing',
       of: (a, b) => `${a} of ${b}`, line0: 'Start with the smallest one.', lineN: (n) => `${n === 1 ? 'One more' : n + ' more'} and today's blossom opens.`,
       lineAll: 'Full bloom. See you tomorrow.', foot: 'Small enough to do on a tired day. That is the point.',
       streak: (n) => `<b>${n}</b><span class="dim">day bloom</span>`, rSub: "Small, repeated, smiling. Missing a day is fine; just don't miss two.",
@@ -796,7 +939,7 @@ canvas#sakura { transition: opacity .6s ease; }
       bloomed: "Today's blossom is open.", wk: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], locale: 'en-GB',
       hi: ['Good morning', 'Good afternoon', 'Good evening'], q: 'What would you like to do?', skip: 'Just show me today',
       goalT: 'A goal for today', goalTip: 'One small thing to look after.', other: 'Something else', addedT: 'Added to today', now: 'Now' },
-    ja: { today: '今日', rhythm: 'リズム', season: '季節', small: '小さなこと', edit: '編集', done: '完了', add: '小さなことを追加',
+    ja: { today: '今日', garden: '庭', rhythm: 'リズム', season: '季節', small: '小さなこと', edit: '編集', done: '完了', add: '小さなことを追加',
       of: (a, b) => `${a} / ${b}`, line0: 'いちばん小さなことから。', lineN: (n) => `あと${n}つで今日の花がひらきます。`,
       lineAll: '満開。また明日。', foot: '疲れた日でもできるくらい小さく。それがコツ。',
       streak: (n) => `<b>${n}</b><span class="dim">日つづく花</span>`, rSub: '小さく、くりかえし、にこにこと。1日休んでも大丈夫。2日続けて休まなければ。',
@@ -877,7 +1020,7 @@ canvas#sakura { transition: opacity .6s ease; }
     $('bloomLine').textContent = done === 0 ? l.line0 : done >= ts.length ? l.lineAll : l.lineN(ts.length - done);
   }
   function renderToday() {
-    setTimeout(() => renderStories(), 0);
+    setTimeout(() => { renderStories(); renderRest(); renderKoCard(); }, 0);
     const l = L(), today = TODAY(), dn = doneOn(today);
     $('todayDate').textContent = today.toLocaleDateString(l.locale, { weekday: 'long', day: 'numeric', month: 'long' });
     $('todayTitle').textContent = l.today; $('listHead').textContent = l.small; $('addLabel').textContent = l.add; $('todayFoot').textContent = l.foot;
@@ -982,16 +1125,17 @@ canvas#sakura { transition: opacity .6s ease; }
   function renderExtras() {
     const j = document.documentElement.lang === 'ja';
     if ($('bqOpenArt')) $('bqOpenArt').innerHTML = ART.camellia;
+    if ($('bqMonthArt')) { $('bqMonthArt').innerHTML = ART.iris; $('bqMonthT').textContent = j ? '今月の花束' : 'This month in bloom'; $('bqMonthS').textContent = j ? '今月ここまでの、小さな花束' : 'A small bouquet of the month so far'; }
     if ($('bqOpenT')) { $('bqOpenT').textContent = j ? '今年の花束' : 'Your year in bloom'; $('bqOpenS').textContent = j ? 'この一年を、花束にして' : 'Everything you did, as a bouquet'; }
     if ($('bqShare')) $('bqShare').textContent = j ? 'シェア' : 'Share';
     if (typeof renderWx === 'function') renderWx();
   }
-  function renderTop() { $('streakPill').innerHTML = svg(FLOWER) + L().streak(dayStreak().n); }
+  function renderTop() { const n = weeksWithWalk(); $('streakPill').innerHTML = svg(FLOWER) + (ja() ? `<b>${n}</b><span class="dim">週つづけて歩く</span>` : `<b>${n}</b><span class="dim">week${n === 1 ? '' : 's'} with a walk</span>`); }
   function renderTabs() { const l = L(); for (const s of app.querySelectorAll('[data-l]')) s.textContent = l[s.dataset.l]; }
   function render() { renderTop(); renderTabs(); renderToday(); renderRhythm(); renderSeason(); renderSheet(); if (typeof renderChoose === 'function') renderChoose(); renderExtras(); }
   for (const tab of app.querySelectorAll('.tab')) tab.addEventListener('click', () => {
     showView(tab.dataset.tab);
-    if (tab.dataset.tab === 'rhythm') renderRhythm(); if (tab.dataset.tab === 'season') renderSeason();
+    if (tab.dataset.tab === 'rhythm') renderRhythm(); if (tab.dataset.tab === 'season') renderSeason(); if (tab.dataset.tab === 'garden') renderGarden();
   });
   $('tasks').addEventListener('click', (e) => {
     const li = e.target.closest('.task'); if (!li) return;
@@ -1187,16 +1331,17 @@ canvas#sakura { transition: opacity .6s ease; }
     if (a.kind === 'guided') SES.stepAt = 0;
     if (a.dim) SV.classList.add('dim');
     SES.said = { km: 0, half: false, goal: false, tip: -1, br: -1, prompt: 0 };
-    say(startLine(SES));
+    if (SES.k === 'walk') { SES.phase = 'breath'; SES.phaseAt = performance.now(); SES.interval = SES.intSel === 'int'; say(wt().sayBreathe); } else say(startLine(SES));
+    if (SES.k === 'walk' || SES.k === 'sketch' || SES.k === 'photo') walkSoundStart();
     if (SES.k === 'walk' && !MAP.plan) prepareRoute().then(p => { if (p && SES && SES.state === 'live') say(routeLine(p)); });
     renderSess(); tickLoop();
   }
   function pauseSess() {
-    if (!SES || SES.state !== 'live') return; SES.acc = elapsed(); SES.state = 'paused'; say(vo().paused);
+    if (!SES || SES.state !== 'live') return; SES.acc = elapsed(); SES.state = 'paused'; say(vo().paused); walkSoundPause(true);
     vLoop.pause(); vStart.pause(); if (window.IkoHome) window.IkoHome.steps(false); renderSess();
   }
   function resumeSess() {
-    if (!SES || SES.state !== 'paused') return; SES.state = 'live'; SES.since = performance.now(); say(vo().back);
+    if (!SES || SES.state !== 'paused') return; SES.state = 'live'; SES.since = performance.now(); say(vo().back); walkSoundPause(false);
     if (vLoop.classList.contains('show')) vLoop.play().catch(() => {}); else if (vStart.classList.contains('show')) vStart.play().catch(() => {});
     if (SES.k === 'run' && window.IkoHome) window.IkoHome.steps(true); renderSess(); tickLoop();
   }
@@ -1204,11 +1349,12 @@ canvas#sakura { transition: opacity .6s ease; }
   function finishSess() {
     if (!SES) return; if (SES.state === 'live') SES.acc = elapsed();
     SES.state = 'done'; stopWatch(); if (window.IkoHome) { window.IkoHome.steps(false); window.IkoHome.chime(); }
-    say(doneLine(SES));
+    walkSoundStop(); SES.mapOpen = false;
+    if (OUTDONE[SES.k]) { SES.phase = 'bloom'; say(wt().sayBloom); } else say(doneLine(SES));
     vLoop.pause(); SV.classList.remove('dim'); renderSess();
   }
   function closeSess(save) {
-    if (!SES) return; stopWatch(); if (window.IkoHome) window.IkoHome.steps(false); if ('speechSynthesis' in window) speechSynthesis.cancel();
+    if (!SES) return; stopWatch(); if (window.IkoHome) window.IkoHome.steps(false); if ('speechSynthesis' in window) speechSynthesis.cancel(); walkSoundStop(); clearInterval(B2.t); SV.classList.remove('walkmode', 'breathmode');
     const s = SES; SES = null; SV.classList.remove('on', 'dim'); SV.setAttribute('aria-hidden', 'true');
     for (const v of [vIdle, vStart, vLoop]) v.pause();
     if (save) record(s);
@@ -1219,7 +1365,7 @@ canvas#sakura { transition: opacity .6s ease; }
     (S.sess || (S.sess = [])).push({ k: s.k, d: dk, min, km: +(s.dist / 1000).toFixed(2), n: s.n });
     const t = S.tasks.find(x => x.id === s.taskId);
     if (t) { const arr = S.log[dk] || (S.log[dk] = []); if (!arr.includes(t.id)) arr.push(t.id); }
-    save(); enterToday(tx(s.a, 2));
+    save(); enterToday(tx(s.a, 2)); afterRecord();
     setTimeout(() => { const ts = tasksOn(TODAY()), dn = doneOn(TODAY()); renderBloom(ts.filter(x => dn.includes(x.id)).length - 1); }, 700);
   }
   let rafOn = false;
@@ -1234,7 +1380,7 @@ canvas#sakura { transition: opacity .6s ease; }
   function updateLive() {
     const a = SES.a, t = elapsed(), l = u();
     const T = $('sTime'); if (T) T.textContent = fmt(t);
-    if (SES.k === 'walk') mapInfo();
+    if (SES.k === 'walk') { mapInfo(); walkPhaseTick(); }
     else if (a.kind === 'move') {
       const km = SES.dist / 1000; $('sDist').textContent = SES.gps ? km.toFixed(2) : '–';
       $('sPace').textContent = SES.gps && km > 0.05 ? fmt(t / km).replace(/^(\d+):(\d+)$/, '$1:$2') : '–';
@@ -1270,7 +1416,9 @@ canvas#sakura { transition: opacity .6s ease; }
         ${btn('sDone', n === items.length ? l.done : l.saved, 'primary-s')}`;
     } else if (st === 'ready') {
       const meta = a.kind === 'guided' ? `${a.steps.length} ${ja() ? 'ストレッチ' : 'stretches'} · ${l.goal(Math.round(a.steps.reduce((s, x) => s + x[2], 0) / 60))}` : a.goal ? l.goal(a.goal) : '';
-      h = `<h2 class="s-title">${title}</h2><p class="s-sub">${sub}</p>${a.kind === 'guided' ? `<p class="s-meta">${meta}</p>` : ''}${OUTDOOR[SES.k] || a.kind === 'move' ? wxCard() : ''}${OUTDOOR[SES.k] ? placesHtml() : ''}${btn('sStart', l.start, 'go')}`;
+      h = `<h2 class="s-title">${title}</h2><p class="s-sub">${sub}</p>${a.kind === 'guided' ? `<p class="s-meta">${meta}</p>` : ''}${OUTDOOR[SES.k] || a.kind === 'move' ? wxCard() : ''}${OUTDOOR[SES.k] ? placesHtml() : ''}${SES.k === 'walk' ? `<div class="s-chips mode"><button class="s-chip${SES.intSel !== 'int' ? ' on' : ''}" data-mode="easy" type="button">${wt().easyWalk}</button><button class="s-chip${SES.intSel === 'int' ? ' on' : ''}" data-mode="int" type="button">${wt().interval}</button></div>` : ''}${btn('sStart', l.start, 'go')}`;
+    } else if (st === 'done' && OUTDONE[SES.k]) {
+      h = doneHtml(btn);
     } else if (st === 'done') {
       const t = SES.acc, km = SES.dist / 1000;
       const stats = [[fmt(t), l.time]];
@@ -1285,7 +1433,7 @@ canvas#sakura { transition: opacity .6s ease; }
       // live or paused
       const paused = st === 'paused', ctl = `<div class="s-ctl">${btn(paused ? 'sResume' : 'sPause', paused ? l.resume : l.pause, 'soft')}${btn('sFinish', l.finish, 'end')}</div>`;
       if (SES.k === 'walk') {
-        h = `<div class="s-map" id="sMapSlot"><button class="map-mode${MAP.follow === false ? ' ov' : ''}" id="sMapMode" type="button" aria-label="Switch map view"><svg viewBox="0 0 24 24"><path d="M12 3 19 20 12 16 5 20z"/></svg><span>${modeTxt()}</span></button><div class="s-mapinfo" id="sMapInfo"></div></div><p class="s-walked" id="sWalked"></p>${ctl}`;
+        h = walkLiveHtml(ctl);
       } else if (a.kind === 'move') {
         h = `<div class="s-big" id="sTime">0:00</div><div class="s-row"><div><b id="sDist">–</b><span>${l.dist}</span></div><div><b id="sPace">–</b><span>${l.pace}</span></div></div>
           <p class="s-note" id="sNote"></p>${ctl}`;
@@ -1309,7 +1457,11 @@ canvas#sakura { transition: opacity .6s ease; }
     }
     P.innerHTML = h;
     setScene(st === 'live' || st === 'paused' ? sceneKey(SES) : null); sessSky();
-    if (SES.k === 'walk' && (st === 'live' || st === 'paused')) mountMap();
+    const lv = st === 'live' || st === 'paused', wph = SES.phase; SV.dataset.phase = wph || '';
+    SV.classList.toggle('breathmode', SES.k === 'walk' && lv && (wph === 'breath' || wph === 'away'));
+    SV.classList.toggle('walkmode', (SES.k === 'walk' && lv && wph === 'grow') || (st === 'done' && OUTDONE[SES.k] && wph !== 'card' && wph !== 'line') || (st === 'done' && OUTDONE[SES.k] && (wph === 'card' || wph === 'line')));
+    SV.style.setProperty('--walkbg', `url(${PH(st === 'done' ? 'season_' + seasonName() : walkPhoto())})`);
+    if (SES.k === 'walk' && lv && wph === 'grow') { growSet(walkGrowG()); if (SES.mapOpen) mountMap(); }
     $('sVoiceTop').classList.toggle('off', !VOICE.on);
     P.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,.61,.36,1)' });
     if (st === 'live') updateLive();
@@ -1335,8 +1487,8 @@ canvas#sakura { transition: opacity .6s ease; }
       u.lang = lang === 'ja' ? 'ja-JP' : 'en-US'; u.rate = lang === 'ja' ? 1 : 0.94; u.pitch = 1.02; u.volume = 0.95;
       const v = VOICES[lang].map(n => vs.find(x => x.name.startsWith(n))).find(Boolean) || vs.find(x => x.lang && x.lang.startsWith(lang));
       if (v) u.voice = v;
-      if (window.IkoHome && window.IkoHome.duck) window.IkoHome.duck(true);
-      u.onend = u.onerror = () => { if (!speechSynthesis.pending && window.IkoHome && window.IkoHome.duck) window.IkoHome.duck(false); };
+      walkDuck(true);
+      u.onend = u.onerror = () => { if (!speechSynthesis.pending) walkDuck(false); };
       speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -1439,7 +1591,7 @@ canvas#sakura { transition: opacity .6s ease; }
   async function renderStories() {
     const el = $('stories'); if (!el) return;
     const seq = ++STORY_SEQ.n, got = await allStories(); if (seq !== STORY_SEQ.n) return;      // a newer render already started
-    const now = Date.now(), mine = got.filter(s => now - s.t < 24 * 3600e3).sort((a, b) => b.t - a.t), streak = dayStreak().n;
+    const mine = got.sort((a, b) => b.t - a.t).slice(0, 20), streak = weeksWithWalk();
     STORIES.mine = mine;
     const me = mine[0];
     el.innerHTML = `<button class="st me${me ? ' has' : ''}" data-s="me" type="button"><span class="st-ring">${me ? `<img src="${me.img}" alt="">` : `<span class="st-plus">+</span>`}</span><span class="st-n">${ja() ? 'あなた' : 'You'}${streak ? ` · ${streak}` : ''}</span></button>` +
@@ -1454,7 +1606,7 @@ canvas#sakura { transition: opacity .6s ease; }
     clearTimeout(STORIES.timer); const s = STORIES.seq[STORIES.i]; if (!s) { closeStory(); return; }
     const a = ACT[s.k] || ACT.run, mins = s.mine ? (Date.now() - s.t) / 60e3 : s.h * 60;
     $('svBars').innerHTML = STORIES.seq.map((_, i) => `<i class="${i < STORIES.i ? 'done' : i === STORIES.i ? 'now' : ''}"></i>`).join('');
-    $('svMedia').innerHTML = s.mine ? `<img src="${s.img}" alt="">` : `<div class="sv-art" style="background:linear-gradient(160deg, ${a.bg}, #fff)">${ART[a.art]}</div>`;
+    $('svMedia').innerHTML = s.mine ? `<img class="${s.postcard ? 'pc-img' : ''}" src="${s.img}" alt="">` : `<div class="sv-art" style="background:linear-gradient(160deg, ${a.bg}, #fff)">${ART[a.art]}</div>`;
     $('svWho').textContent = s.mine ? (ja() ? 'あなた' : 'You') : s.who;
     const ago = mins < 2 ? (ja() ? 'たった今' : 'just now') : mins < 60 ? `${Math.round(mins)}${ja() ? '分前' : 'm'}` : `${Math.round(mins / 60)}${ja() ? '時間前' : 'h'}`;
     $('svMeta').textContent = `${tx(a, 0)} · ${ago}${s.sample ? (ja() ? ' · サンプル' : ' · sample') : ''}`;
@@ -1526,6 +1678,7 @@ canvas#sakura { transition: opacity .6s ease; }
   }
   $('photoIn').addEventListener('change', async (e) => {
     const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f || !SES) return;
+    if (SES.phase === 'notice') { try { SES.photo = await shrink(f); SES.phase = 'line'; renderSess(); setTimeout(() => $('wLine') && $('wLine').focus(), 450); } catch (err) { toast(ja() ? '写真を読み込めませんでした' : 'Couldn’t read that photo'); } return; }
     try {
       const img = await shrink(f), s = SES, km = s.dist / 1000;
       const cap = [tx(s.a, 2), fmt(s.acc), s.gps && km > 0.05 ? km.toFixed(1) + ' km' : '', s.n && s.a.counter ? `${s.n} ${s.n === 1 ? (ja() ? s.a.counter[2] : s.a.counter[0]) : (ja() ? s.a.counter[2] : s.a.counter[1])}` : ''].filter(Boolean).join(' · ');
@@ -1561,7 +1714,7 @@ canvas#sakura { transition: opacity .6s ease; }
     // outdoor activities without a video get today's sky behind their plant on the ready screen
     const host = $('sessSky'); if (!host) return; const on = SES && SES.state === 'ready' && OUTDOOR[SES.k] && !SES.a.video && !SES.a.walkVid && WX.data;
     if (!on) { host.innerHTML = ''; host.removeAttribute('data-kind'); return; }
-    const k = wxKind(WX.data.code, WX.data.day); if (host.dataset.kind === k) return; host.dataset.kind = k; host.innerHTML = skyHtml(k);
+    const k = wxKind(WX.data.code, WX.data.day); if (host.dataset.kind === k) return; host.dataset.kind = k; host.style.backgroundImage = `url(${PH(skyPhoto(k))})`; host.innerHTML = '<i class="sky-fade"></i>';
   }
   // each prompt gets its own little world, so the screen shows what to look for instead of telling you
   const SCENES = {
@@ -1738,14 +1891,382 @@ canvas#sakura { transition: opacity .6s ease; }
     m.easeTo({ center: [pos.lon, pos.lat], zoom: 17.6, pitch: 62, bearing: br, padding: { top: Math.round(m.getContainer().clientHeight * 0.42), bottom: 70, left: 0, right: 0 }, duration: dur });
     setModeBtn();
   }
+  // ================================================================ v31 — the business plan, Stage 0 and the first of Stage 1:
+  // the phone-free walk (one breath, phone away, a flower grows), the walk postcard, the garden, gentle rules (nothing wilts,
+  // weeks not days, rest counts), the 72 microseasons, the 7th-flower Iko Plus offer, interval walking, a monthly bouquet.
+  const PH = (n) => `media/photos/${n}.jpg`;
+  const HOUR = () => { const q = new URLSearchParams(location.search).get('hour'); return q != null && q !== '' ? +q : new Date().getHours() + new Date().getMinutes() / 60; };
+  const INDIA = () => { try { return /Kolkata|Calcutta/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) || (window.IkoHome && window.IkoHome.place().name === 'Bengaluru'); } catch (e) { return false; } };
+  // --- the 72 kō: traditional start dates, names from the Japanese almanac (七十二候, Japanese Wikipedia), our English
+  const KO = [
+    ['02-04', '東風解凍', 'The east wind melts the ice', '東風が厚い氷を解かし始める'], ['02-09', '黄鶯睍睆', 'Bush warblers sing in the hills', '鶯が山里で鳴き始める'], ['02-14', '魚上氷', 'Fish rise through the broken ice', '割れた氷の間から魚が飛び出る'],
+    ['02-19', '土脉潤起', 'Rain moistens the soil', '雨が降って土が湿り気を含む'], ['02-24', '霞始靆', 'Mist begins to linger', '霞がたなびき始める'], ['03-01', '草木萌動', 'Grass and trees sprout', '草木が芽吹き始める'],
+    ['03-06', '蟄虫啓戸', 'Hibernating insects come out', '冬籠りの虫が出て来る'], ['03-11', '桃始笑', 'First peach blossoms', '桃の花が咲き始める'], ['03-16', '菜虫化蝶', 'Caterpillars become butterflies', '青虫が羽化して紋白蝶になる'],
+    ['03-21', '雀始巣', 'Sparrows start to nest', '雀が巣を構え始める'], ['03-26', '桜始開', 'First cherry blossoms', '桜の花が咲き始める'], ['03-31', '雷乃発声', 'Distant thunder', '遠くで雷の音がし始める'],
+    ['04-05', '玄鳥至', 'Swallows return', '燕が南からやって来る'], ['04-10', '鴻雁北', 'Wild geese fly north', '雁が北へ渡って行く'], ['04-15', '虹始見', 'First rainbows', '雨の後に虹が出始める'],
+    ['04-20', '葭始生', 'First reeds sprout', '葦が芽を吹き始める'], ['04-25', '霜止出苗', 'Last frost, rice seedlings grow', '霜が終り稲の苗が生長する'], ['04-30', '牡丹華', 'Peonies bloom', '牡丹の花が咲く'],
+    ['05-05', '蛙始鳴', 'Frogs start singing', '蛙が鳴き始める'], ['05-10', '蚯蚓出', 'Worms surface', '蚯蚓が地上に這出る'], ['05-15', '竹笋生', 'Bamboo shoots sprout', '筍が生えて来る'],
+    ['05-21', '蚕起食桑', 'Silkworms feast on mulberry leaves', '蚕が桑を盛んに食べ始める'], ['05-26', '紅花栄', 'Safflowers bloom', '紅花が盛んに咲く'], ['05-31', '麦秋至', 'Wheat ripens', '麦が熟し麦秋となる'],
+    ['06-06', '螳螂生', 'Praying mantises hatch', '螳螂が生まれ出る'], ['06-11', '腐草為蛍', 'Fireflies rise from the grass', '腐った草が蒸れ蛍になる'], ['06-16', '梅子黄', 'Plums turn yellow', '梅の実が黄ばんで熟す'],
+    ['06-21', '乃東枯', 'Self-heal withers', '夏枯草が枯れる'], ['06-27', '菖蒲華', 'Irises bloom', 'あやめの花が咲く'], ['07-02', '半夏生', 'Crow-dipper sprouts', '烏柄杓が生える'],
+    ['07-07', '温風至', 'Warm winds blow', '暖い風が吹いて来る'], ['07-12', '蓮始開', 'First lotus blossoms', '蓮の花が開き始める'], ['07-17', '鷹乃学習', 'Young hawks learn to fly', '鷹の幼鳥が飛ぶことを覚える'],
+    ['07-23', '桐始結花', 'Paulownia trees set their buds', '桐の花が蕾をつける'], ['07-29', '土潤溽暑', 'Damp earth, humid heat', '土が湿って蒸暑くなる'], ['08-03', '大雨時行', 'Great rains sometimes fall', '時として大雨が降る'],
+    ['08-08', '涼風至', 'Cool winds blow', '涼しい風が立ち始める'], ['08-13', '寒蝉鳴', 'Evening cicadas sing', '蜩が鳴き始める'], ['08-18', '蒙霧升降', 'Thick fog descends', '深い霧が立ち込める'],
+    ['08-23', '綿柎開', 'Cotton bolls open', '綿を包む萼が開く'], ['08-28', '天地始粛', 'The heat at last eases', 'ようやく暑さが鎮まる'], ['09-02', '禾乃登', 'Rice ripens', '稲が実る'],
+    ['09-08', '草露白', 'Dew glistens white on the grass', '草に降りた露が白く光る'], ['09-13', '鶺鴒鳴', 'Wagtails sing', '鶺鴒が鳴き始める'], ['09-18', '玄鳥去', 'Swallows leave', '燕が南へ帰って行く'],
+    ['09-23', '雷乃収声', 'Thunder falls quiet', '雷が鳴り響かなくなる'], ['09-28', '蟄虫坏戸', 'Insects seal their burrows', '虫が土中に掘った穴をふさぐ'], ['10-03', '水始涸', 'Fields are drained', '田畑の水を干し始める'],
+    ['10-08', '鴻雁来', 'Wild geese return', '雁が飛来し始める'], ['10-13', '菊花開', 'Chrysanthemums bloom', '菊の花が咲く'], ['10-18', '蟋蟀在戸', 'Crickets chirp by the door', '蟋蟀が戸の辺りで鳴く'],
+    ['10-23', '霜始降', 'First frost', '霜が降り始める'], ['10-28', '霎時施', 'Light rains sometimes fall', '小雨がしとしと降る'], ['11-02', '楓蔦黄', 'Maple leaves and ivy turn yellow', 'もみじや蔦が黄葉する'],
+    ['11-07', '山茶始開', 'Camellias begin to bloom', '山茶花が咲き始める'], ['11-12', '地始凍', 'The land starts to freeze', '大地が凍り始める'], ['11-17', '金盞香', 'Daffodils bloom', '水仙の花が咲く'],
+    ['11-22', '虹蔵不見', 'Rainbows hide', '虹を見かけなくなる'], ['11-27', '朔風払葉', 'The north wind strips the leaves', '北風が木の葉を払い除ける'], ['12-02', '橘始黄', 'Tachibana citrus turns yellow', '橘の実が黄色くなり始める'],
+    ['12-07', '閉塞成冬', 'Cold sets in, winter begins', '天地の気が塞がって冬となる'], ['12-12', '熊蟄穴', 'Bears retreat to their dens', '熊が冬眠のために穴に隠れる'], ['12-17', '鱖魚群', 'Salmon gather and swim upstream', '鮭が群がり川を上る'],
+    ['12-22', '乃東生', 'Self-heal sprouts', '夏枯草が芽を出す'], ['12-27', '麋角解', 'Deer shed their antlers', '大鹿が角を落とす'], ['01-01', '雪下出麦', 'Wheat sprouts under the snow', '雪の下で麦が芽を出す'],
+    ['01-05', '芹乃栄', 'Water dropwort flourishes', '芹がよく生育する'], ['01-10', '水泉動', 'Frozen springs begin to move', '地中で凍った泉が動き始める'], ['01-15', '雉始雊', 'Pheasants start to call', '雄の雉が鳴き始める'],
+    ['01-20', '款冬華', 'Butterbur buds', '蕗の薹が蕾を出す'], ['01-25', '水沢腹堅', 'Ice thickens on the streams', '沢に氷が厚く張りつめる'], ['01-30', '鶏始乳', 'Hens start to lay', '鶏が卵を産み始める'],
+  ];
+  // one petal colour per solar term (three kō each): pale pinks in spring, blues and violets in early summer, golds in autumn
+  const KO_COL = ['#f6c6d4', '#f3b5c9', '#f7a8c0', '#f4a1b5', '#f8b7c8', '#e9a7d8', '#c9a7ef', '#a9b7f2', '#9fc6f0', '#8ec5e8', '#9ad6d0', '#f2c76e',
+    '#f6d27a', '#f0b25f', '#f3a25a', '#e98b5a', '#e8a04f', '#d9a441', '#e7c25d', '#f2e2b0', '#f5f0e6', '#e86b7a', '#f08d9b', '#f6b5c4'];
+  function koAt(d = TODAY()) {
+    const md = `${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; let i = KO.length - 1;
+    // the list starts in February; walk it in calendar order
+    const order = KO.map((k, j) => [k[0], j]).sort((a, b) => a[0] < b[0] ? -1 : 1);
+    for (const [s, j] of order) if (s <= md) i = j;
+    if (md < order[0][0]) i = order[order.length - 1][1];
+    return i;
+  }
+  const koCol = (i) => KO_COL[Math.floor(i / 3) % 24];
+  function koRange(i) {
+    const y = TODAY().getFullYear(), [m, d] = KO[i][0].split('-').map(Number), s = new Date(y, m - 1, d), [m2, d2] = KO[(i + 1) % 72][0].split('-').map(Number), e = addDays(new Date(y, m2 - 1, d2), -1);
+    const f = (x) => x.toLocaleDateString(ja() ? 'ja-JP' : 'en-GB', { month: 'short', day: 'numeric' });
+    return `${f(s)} – ${f(e)}`;
+  }
+  // the seasonal flower: five soft petals in the colour of the microseason; the walk's own flower
+  function seasonFlower(col, size = 64, open = 1) {
+    let p = ''; for (let i = 0; i < 5; i++) p += `<path d="M0,-3 C6,-7 9,-17 4,-24 Q2,-26 0,-22 Q-2,-26 -4,-24 C-9,-17 -6,-7 0,-3Z" fill="${col}" stroke="rgba(0,0,0,.06)" stroke-width=".6" transform="rotate(${72 * i}) scale(${0.35 + 0.65 * open})"/>`;
+    return `<svg class="art sf" viewBox="-28 -28 56 56" width="${size}" height="${size}" aria-hidden="true">${p}<circle r="${3 + 2 * open}" fill="#f2c14e"/><circle r="1.6" fill="#e39a2e"/></svg>`;
+  }
+  // --- weeks with a walk instead of an unbroken daily streak; rest days count
+  function weekKey(d) { const x = new Date(d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return key(x); }
+  function weeksWithWalk() {
+    const W = { walk: 1, run: 1, sketch: 1, photo: 1 }, wk = new Set();
+    for (const s of S.sess || []) if (W[s.k]) wk.add(weekKey(new Date(s.d + 'T12:00')));
+    for (const d of Object.keys(S.rest || {})) wk.add(weekKey(new Date(d + 'T12:00')));
+    let n = 0, d = TODAY(); if (!wk.has(weekKey(d))) d = addDays(d, -7);
+    while (wk.has(weekKey(d)) && n < 520) { n++; d = addDays(d, -7); }
+    return n;
+  }
+  const realFlowers = () => (S.sess || []).filter(s => !s.sample).length;
+  const isPlus = () => !!(S.plus && S.plus.until && S.plus.until >= key(TODAY()));
+
+  // --- photos for the sky and the seasons (from the Iko album)
+  function skyPhoto(kind) {
+    const h = HOUR();
+    if (kind === 'night' || h >= 19.5 || h < 5) return 'sky_night';
+    if (kind === 'cloudy' || kind === 'fog' || kind === 'rain' || kind === 'storm') return 'sky_cloudy';
+    if (kind === 'snow') return 'sky_snow';
+    if (h < 7.5) return 'sky_dusk'; if (h >= 17) return h >= 18.2 ? 'sky_sunset' : 'sky_dusk';
+    return kind === 'partly' ? 'sky_partly' : 'sky_clear';
+  }
+  function seasonName(d = TODAY()) {
+    const m = d.getMonth() + 1;
+    if (m === 12 || m <= 2) return 'winter'; if (m <= 5) return 'spring';
+    if (m <= 8 || (m === 9 && INDIA())) return INDIA() || m >= 6 && m <= 7 ? 'monsoon' : 'summer';
+    return 'autumn';
+  }
+  const SEASON_T = { en: { winter: 'Winter', spring: 'Spring', summer: 'Summer', monsoon: 'Monsoon', autumn: 'Autumn' }, ja: { winter: '冬', spring: '春', summer: '夏', monsoon: '雨の季節', autumn: '秋' } };
+
+  // --- the walk's soundscape: a nocturne, quietly, over the breeze; now and then the insects
+  const WS = { el: null, gain: null, ins: {}, insGain: {}, on: false, t: 0, duck: false };
+  function wsCtx() { const S2 = window.__ikoSound; return S2 && S2.ctx && S2.running ? S2.ctx : null; }
+  function walkSoundStart() {
+    const ctx = wsCtx(); if (!ctx) return;                                    // sound is off on the home screen: stay quiet
+    try {
+      if (!WS.el) {
+        WS.el = new Audio('sounds/nocturne.m4a'); WS.el.loop = true; WS.el.preload = 'auto';
+        const src = ctx.createMediaElementSource(WS.el); WS.gain = ctx.createGain(); WS.gain.gain.value = 0; src.connect(WS.gain); WS.gain.connect(ctx.destination);
+        for (const n of ['crickets', 'cicadas']) { const a = new Audio(`sounds/${n}.m4a`); a.preload = 'auto'; const s2 = ctx.createMediaElementSource(a), g = ctx.createGain(); g.gain.value = 0.9; s2.connect(g); g.connect(ctx.destination); WS.ins[n] = a; WS.insGain[n] = g; }
+      }
+      WS.el.play().catch(() => {}); for (const a of Object.values(WS.ins)) { a.play().then(() => a.pause()).catch(() => {}); }   // unlock inside the tap
+      WS.on = true; walkLevel(); if (window.IkoHome && window.IkoHome.amb) window.IkoHome.amb(0.55);
+      clearTimeout(WS.t); WS.t = setTimeout(insects, 60000 + Math.random() * 60000);
+    } catch (e) {}
+  }
+  function walkLevel() { const ctx = wsCtx(); if (!ctx || !WS.gain) return; WS.gain.gain.setTargetAtTime(WS.on ? (WS.duck ? 0.06 : 0.22) : 0, ctx.currentTime, WS.on ? 1.6 : 0.8); }
+  function walkDuck(on) { WS.duck = on; if (WS.on) walkLevel(); }
+  function insects() {
+    if (!WS.on) return; const h = HOUR(), n = h >= 17.5 || h < 6 ? 'crickets' : 'cicadas', a = WS.ins[n];
+    if (a) { try { a.currentTime = 0; a.play().catch(() => {}); } catch (e) {} }
+    WS.t = setTimeout(insects, 120000 + Math.random() * 150000);
+  }
+  function walkSoundPause(p) { WS.on = !p; walkLevel(); if (p) { clearTimeout(WS.t); for (const a of Object.values(WS.ins)) a.pause(); } else WS.t = setTimeout(insects, 45000); }
+  function walkSoundStop() {
+    WS.on = false; clearTimeout(WS.t); walkLevel(); for (const a of Object.values(WS.ins)) a.pause();
+    if (WS.el) setTimeout(() => { if (!WS.on) WS.el.pause(); }, 4000);
+    if (window.IkoHome && window.IkoHome.amb) window.IkoHome.amb(0.3);
+  }
+
+  // --- the walk: one breath → phone away → a flower grows in your pocket
+  const WT = {
+    en: { breathe: 'One slow breath before you go', inn: 'Breathe in', out: 'and out', skip: 'Skip', away: 'Put your phone away', awaySub: 'Your flower grows while you walk. I’ll speak when it matters.',
+      go: 'I’m walking', stages: ['A seed', 'A sprout', 'A bud', 'Almost in bloom'], route: 'Route', brisk: 'Brisk', easy: 'Easy', bloom: 'Your flower bloomed', notice: 'What did you notice?',
+      take: 'Take one photo', skipPhoto: 'Skip the photo, keep the flower', line: 'One line about it', linePh: 'A cat on the wall, chai at the corner…', make: 'Make my postcard',
+      keep: 'Keep', send: 'Send or save', flip: 'Tap to turn over', breathe1: 'Breathe for a minute first', keepFlower: 'Keep the flower', easyWalk: 'Easy walk', interval: 'Interval 3·3',
+      sayBreathe: 'Before you go, one slow breath. In… and out.', sayAway: 'Now put your phone away. Your flower grows while you walk.', sayBloom: 'Your flower bloomed. When you’re ready, what did you notice?',
+      sayBrisk: 'Brisk now, for three minutes.', sayEasy: 'Easy now. Three gentle minutes.' },
+    ja: { breathe: '出かける前に、ゆっくり一呼吸', inn: '吸って', out: 'はいて', skip: 'スキップ', away: 'スマホをしまいましょう', awaySub: '歩いているあいだに花が育ちます。大事なときは声でお知らせします。',
+      go: '歩きはじめる', stages: ['たね', '芽', 'つぼみ', 'もうすぐ花'], route: 'ルート', brisk: 'きびきび', easy: 'ゆっくり', bloom: '花が咲きました', notice: '何に気づきましたか？',
+      take: '写真を1枚', skipPhoto: '写真はなしで、花だけ残す', line: 'ひとことメモ', linePh: '塀の上の猫、角のチャイ…', make: 'ポストカードにする',
+      keep: '残す', send: '送る・保存', flip: 'タップで裏返す', breathe1: '先に1分だけ深呼吸', keepFlower: '花を残す', easyWalk: 'ゆっくり歩く', interval: 'インターバル 3·3',
+      sayBreathe: '出かける前に、ゆっくり一呼吸。吸って…はいて。', sayAway: 'では、スマホをしまいましょう。歩いているあいだに花が育ちます。', sayBloom: '花が咲きました。何に気づきましたか？',
+      sayBrisk: '3分間、きびきび歩きましょう。', sayEasy: 'ゆっくりに戻して、3分間。' } };
+  const wt = () => WT[ja() ? 'ja' : 'en'];
+  const isWalk = () => SES && SES.k === 'walk';
+  function walkPhoto() { const h = HOUR(); return h >= 18.5 || h < 5.5 ? 'walk_night' : 'walk_day'; }
+  function growSvg(col) {
+    return `<svg class="grow" viewBox="-60 -150 120 160" aria-hidden="true"><ellipse cx="0" cy="2" rx="34" ry="6" fill="rgba(0,0,0,.18)"/>
+      <path class="g-stem" d="M0 0 C-4 -30 6 -60 0 -96" fill="none" stroke="#7fbf6a" stroke-width="4" stroke-linecap="round" pathLength="1"/>
+      <path class="g-leaf l1" d="M0 -30 C16 -40 30 -34 34 -26 C22 -20 10 -22 0 -30Z" fill="#8fd078"/><path class="g-leaf l2" d="M1 -56 C-14 -68 -30 -62 -34 -54 C-22 -48 -10 -50 1 -56Z" fill="#7cc466"/>
+      <g class="g-head" transform="translate(0 -100)"><ellipse class="g-bud" rx="9" ry="13" fill="${col}" stroke="rgba(0,0,0,.08)"/><g class="g-open">${seasonFlower(col, 76).replace('<svg', '<svg x="-38" y="-38"')}</g></g></svg>`;
+  }
+  function growSet(g) {
+    const el = SV.querySelector('.grow'); if (!el) return;
+    el.style.setProperty('--g', g.toFixed(3));
+    const st = el.querySelector('.g-stem'); if (st) st.style.strokeDashoffset = String(1 - Math.min(1, g / 0.45));
+    const lab = $('wStage'); if (lab) lab.textContent = wt().stages[Math.min(3, Math.floor(g / 0.25))];
+  }
+  function walkGrowG() { const a = SES.a, t = elapsed(); return Math.min(1, Math.max(0.04, t / ((a.goal || 30) * 60))); }
+  function walkPhaseTick() {
+    if (!isWalk() || SES.state !== 'live') return;
+    const t = elapsed();
+    if (SES.phase === 'breath') {
+      const c = (performance.now() - SES.phaseAt) / 1000, o = $('wOrb'), lab = $('wBreath');
+      if (o) o.style.transform = `scale(${(c < 4 ? 0.6 + 0.4 * c / 4 : 1 - 0.4 * Math.min(1, (c - 4) / 6)).toFixed(3)})`;
+      if (lab) lab.textContent = c < 4 ? wt().inn : wt().out;
+      if (c > 10.5) setPhase('away');
+    } else if (SES.phase === 'away') {
+      if ((performance.now() - SES.phaseAt) / 1000 > 9) setPhase('grow');
+    } else if (SES.phase === 'grow') {
+      growSet(walkGrowG());
+      if (SES.interval) {
+        const ph = Math.floor(t / 180) % 2, el = $('wInt');
+        if (el) { el.textContent = ph ? wt().easy : wt().brisk; el.dataset.ph = ph; }
+        if (ph !== SES.intPh) { SES.intPh = ph; if (SES.saidInt) { say(ph ? wt().sayEasy : wt().sayBrisk); if (navigator.vibrate) navigator.vibrate(ph ? [120] : [180, 90, 180]); if (window.IkoHome) window.IkoHome.chime(); } SES.saidInt = 1; }
+      }
+    }
+  }
+  function setPhase(p) {
+    if (!SES) return; SES.phase = p; SES.phaseAt = performance.now();
+    if (p === 'away') { say(wt().sayAway); if (navigator.vibrate) navigator.vibrate(30); }
+    if (p === 'grow') { const pl = MAP.plan; if (pl) setTimeout(() => { if (SES && SES.phase === 'grow') say(routeLine(pl)); }, 6500); if (SES.interval) { SES.intPh = -1; SES.saidInt = 0; setTimeout(() => SES && say(wt().sayBrisk), 9000); } }
+    if (p === 'bloom') { say(wt().sayBloom); if (window.IkoHome) window.IkoHome.chime(); }
+    renderSess();
+  }
+  function walkLiveHtml(ctl) {
+    const T = wt(), col = koCol(koAt());
+    if (SES.phase === 'breath') return `<div class="w-center"><p class="w-kick">${T.breathe}</p><div class="w-orb" id="wOrb"></div><p class="w-big" id="wBreath">${T.inn}</p></div><button class="w-link" id="wSkip" type="button">${T.skip}</button>`;
+    if (SES.phase === 'away') return `<div class="w-center"><svg class="w-pocket" viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="10" width="24" height="40" rx="5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M12 34 h40 v16 a8 8 0 0 1 -8 8 h-24 a8 8 0 0 1 -8 -8z" fill="rgba(255,255,255,.28)" stroke="#fff" stroke-width="2.4"/></svg>
+      <h2 class="w-title">${T.away}</h2><p class="w-sub">${T.awaySub}</p></div><button class="s-btn primary-s w-go" id="wGo" type="button">${T.go}</button>`;
+    return `<div class="w-center grow-wrap">${SES.interval ? `<p class="w-int" id="wInt" data-ph="0">${T.brisk}</p>` : ''}${growSvg(col)}<p class="w-stage" id="wStage">${T.stages[0]}</p></div>
+      <div class="w-row"><button class="w-chip" id="wRoute" type="button"><svg viewBox="0 0 24 24"><path d="M12 3 19 20 12 16 5 20z"/></svg>${T.route}</button></div>${ctl}
+      <div class="w-sheet${SES.mapOpen ? ' on' : ''}" id="wSheet"><button class="w-sheet-x" id="wSheetX" type="button" aria-label="Close map"><i></i></button><div class="s-map" id="sMapSlot"><button class="map-mode${MAP.follow === false ? ' ov' : ''}" id="sMapMode" type="button"><svg viewBox="0 0 24 24"><path d="M12 3 19 20 12 16 5 20z"/></svg><span>${modeTxt()}</span></button><div class="s-mapinfo" id="sMapInfo"></div></div></div>`;
+  }
+  // --- after any outdoor activity: the flower blooms, then "What did you notice?" → one photo, one line → a postcard
+  const OUTDONE = { walk: 1, run: 1, sketch: 1, photo: 1 };
+  function doneHtml(btn) {
+    const T = wt(), a = SES.a, [, , doneT] = ja() ? a.ja : a.en, col = koCol(koAt()), ph = PHOTO[SES.k] || PHOTO.walk, P = ja() ? ph.ja : ph.en;
+    const km = SES.dist / 1000, stat = [fmt(SES.acc), SES.gps && km > 0.05 ? km.toFixed(2) + ' km' : '', SES.n && a.counter ? `${SES.n} ${SES.n === 1 ? (ja() ? a.counter[2] : a.counter[0]) : (ja() ? a.counter[2] : a.counter[1])}` : ''].filter(Boolean).join(' · ');
+    const ph2 = SES.phase || 'bloom';
+    if (ph2 === 'bloom') return `<div class="w-center"><div class="w-bloom">${seasonFlower(col, 150)}</div><p class="w-kick">${T.bloom}</p><h2 class="w-title">${doneT}</h2><p class="w-sub">${stat}</p></div>
+      <button class="s-btn primary-s" id="wNotice" type="button">${T.notice}</button><div class="w-row two"><button class="w-link" id="wBreathe1" type="button">${T.breathe1}</button><button class="w-link" id="sSave" type="button">${T.keepFlower}</button></div>`;
+    if (ph2 === 'breathe2') return `<div class="w-center"><div class="w-orb" id="wOrb"></div><p class="w-big" id="wBreath">${T.inn}</p><p class="w-sub" id="wLeft">60</p></div><button class="w-link" id="wNotice" type="button">${T.skip}</button>`;
+    if (ph2 === 'notice') return `<div class="w-center"><h2 class="w-title">${T.notice}</h2><p class="w-sub">${P[1]}</p>
+      <button class="w-cam" id="sPhoto" type="button"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg><span>${SES.k === 'sketch' ? P[0] : T.take}</span></button></div>
+      <button class="w-link" id="sSave" type="button">${T.skipPhoto}</button>`;
+    if (ph2 === 'line') return `<div class="w-center"><img class="w-thumb" src="${SES.photo}" alt=""><label class="w-label" for="wLine">${T.line}</label>
+      <input class="w-input" id="wLine" maxlength="70" placeholder="${T.linePh}" value="${(SES.line || '').replace(/"/g, '&quot;')}" autocomplete="off"></div><button class="s-btn primary-s" id="wMake" type="button">${T.make}</button>`;
+    if (ph2 === 'card') return `<div class="w-center"><div class="pc${SES.flip ? ' flip' : ''}" id="wCard"><div class="pc-in"><img class="pc-front" src="${SES.card}" alt="">${postBack()}</div></div><p class="w-hint">${T.flip}</p></div>
+      <div class="w-row two"><button class="s-btn soft" id="wShare" type="button">${T.send}</button><button class="s-btn end" id="wKeep" type="button">${T.keep}</button></div>`;
+    return '';
+  }
+  function postMeta() {
+    const d = new Date(), i = koAt(), k = KO[i], wxk = WX.data ? wxKind(WX.data.code, WX.data.day) : null, T = WXT[ja() ? 'ja' : 'en'];
+    const place = ROUTE.here && selPlace() ? (ja() ? selPlace().ja : selPlace().n) : (window.IkoHome ? (ja() ? window.IkoHome.place().ja : window.IkoHome.place().name) : '');
+    return { date: d.toLocaleDateString(ja() ? 'ja-JP' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), ko: k[1], koT: ja() ? k[3] : k[2], wx: wxk ? `${WX.data.guess ? '' : WX.data.t + '° · '}${T[wxk]}` : '', place, col: koCol(i) };
+  }
+  function postBack() {
+    const m = SES.meta || postMeta();
+    return `<div class="pc-back"><div class="pc-stamp">${seasonFlower(m.col, 54)}<span>${m.ko}</span></div><p class="pc-line">${(SES.line || '').replace(/</g, '&lt;')}</p>
+      <dl><dt>${ja() ? '日付' : 'Date'}</dt><dd>${m.date}</dd><dt>${ja() ? '天気' : 'Weather'}</dt><dd>${m.wx || '–'}</dd><dt>${ja() ? '季節' : 'Season'}</dt><dd>${m.ko} · ${m.koT}</dd><dt>${ja() ? '場所' : 'Near'}</dt><dd>${m.place}</dd></dl></div>`;
+  }
+  async function makePostcard() {
+    const m = SES.meta = postMeta(), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    try { await document.fonts.load('64px Caveat'); } catch (e) {}
+    g.fillStyle = '#fbf7ef'; g.fillRect(0, 0, W, H);
+    const im = await new Promise((res, rej) => { const x = new Image(); x.onload = () => res(x); x.onerror = rej; x.src = SES.photo; });
+    const bx = 60, by = 60, bw = 960, bh = 960, s = Math.max(bw / im.width, bh / im.height), sw = bw / s, sh = bh / s;
+    g.save(); g.beginPath(); g.rect(bx, by, bw, bh); g.clip(); g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, bx, by, bw, bh);
+    g.globalCompositeOperation = 'soft-light'; g.fillStyle = 'rgba(255, 226, 190, .35)'; g.fillRect(bx, by, bw, bh); g.restore();     // Iko's paper look
+    g.strokeStyle = 'rgba(80, 60, 40, .08)'; g.lineWidth = 2; g.strokeRect(bx, by, bw, bh);
+    // the flower, pinned on like a pressed flower, under a strip of washi tape
+    const fl = await new Promise((res) => { const x = new Image(); x.onload = () => res(x); x.onerror = () => res(null); x.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(seasonFlower(m.col, 260).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')); });
+    if (fl) { g.save(); g.translate(860, 930); g.rotate(-0.18); g.shadowColor = 'rgba(60, 30, 40, .25)'; g.shadowBlur = 18; g.shadowOffsetY = 6; g.drawImage(fl, -130, -130, 260, 260); g.restore();
+      g.save(); g.translate(860, 820); g.rotate(0.32); g.fillStyle = 'rgba(246, 214, 160, .72)'; g.fillRect(-90, -22, 180, 44); g.restore(); }
+    // one line, in a handwritten hand
+    const line = (SES.line || '').trim();
+    g.fillStyle = '#3b3442'; g.font = `500 ${line.length > 34 ? 54 : 64}px Caveat, "Klee One", "Hiragino Maru Gothic ProN", cursive`; g.textBaseline = 'alphabetic';
+    if (line) { const words = line.split(/(\s+)/), out = []; let cur = ''; for (const w of words) { if (g.measureText(cur + w).width > 920 && cur) { out.push(cur); cur = w.trim(); } else cur += w; } out.push(cur); out.slice(0, 2).forEach((l, i) => g.fillText(l, 80, 1110 + i * 66)); }
+    g.fillStyle = '#9a8f99'; g.font = '500 28px -apple-system, "Helvetica Neue", sans-serif';
+    g.fillText(`${m.date}  ·  ${m.place}  ·  ${m.ko}`, 80, 1290);
+    g.fillStyle = '#c9a7b4'; g.font = '600 28px -apple-system, "Helvetica Neue", sans-serif'; g.textAlign = 'right'; g.fillText('Iko', W - 70, 1290);
+    SES.card = c.toDataURL('image/jpeg', 0.88);
+  }
+  async function sharePostcard() {
+    try {
+      const blob = await (await fetch(SES.card)).blob(), file = new File([blob], 'iko-postcard.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Iko' }); return; }
+      const a = document.createElement('a'); a.href = SES.card; a.download = 'iko-postcard.jpg'; document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) {}
+  }
+  async function keepPostcard() {
+    const m = SES.meta || postMeta();
+    if (SES.card) await putStory({ id: 'pc' + Date.now(), t: Date.now(), k: SES.k, img: SES.card, cap: SES.line || tx(SES.a, 2), line: SES.line || '', ko: m.ko, koT: m.koT, place: m.place, date: m.date, wx: m.wx, col: m.col, postcard: true });
+    closeSess(true);
+  }
+
+  // --- garden: everything you did this season, as flowers that never wilt
+  function gardenFlowers(days = 92) {
+    const from = key(addDays(TODAY(), -days)), out = [];
+    for (const s of S.sess || []) if (s.d >= from && ACT[s.k]) out.push(s);
+    return out.sort((a, b) => a.d < b.d ? -1 : 1);
+  }
+  function gardenSvg(list, W = 360, H = 230, max = 80) {
+    const items = list.slice(-max); let r = 9; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    let h = `<svg class="garden-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="M0 ${H * 0.34} C${W * 0.25} ${H * 0.22} ${W * 0.55} ${H * 0.3} ${W} ${H * 0.2} V${H} H0Z" fill="#cfe6b8"/><path d="M0 ${H * 0.55} C${W * 0.3} ${H * 0.44} ${W * 0.6} ${H * 0.58} ${W} ${H * 0.46} V${H} H0Z" fill="#b9dc9c"/><path d="M0 ${H * 0.78} C${W * 0.35} ${H * 0.7} ${W * 0.7} ${H * 0.82} ${W} ${H * 0.72} V${H} H0Z" fill="#a6d189"/>`;
+    const n = items.length;
+    items.forEach((s, i) => {
+      const f = n > 1 ? i / (n - 1) : 1, y = H * (0.3 + 0.62 * f) + (rnd() - 0.5) * 10, sz = 14 + 22 * f, x = 12 + rnd() * (W - 24);
+      const art = s.k === 'walk' ? seasonFlower(koCol(koAt(new Date(s.d + 'T12:00'))), sz) : (ART[ACT[s.k].art] || '');
+      h += `<line x1="${x.toFixed(1)}" y1="${(y + sz * 0.3).toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y + sz * 0.62).toFixed(1)}" stroke="#7aae62" stroke-width="1.2"/>`;
+      h += art.replace(/<svg([^>]*)>/, `<svg$1 x="${(x - sz / 2).toFixed(1)}" y="${(y - sz / 2).toFixed(1)}" width="${sz.toFixed(1)}" height="${sz.toFixed(1)}">`);
+    });
+    for (const d of Object.keys(S.rest || {})) { const x = 20 + rnd() * (W - 40), y = H * (0.5 + 0.4 * rnd()); h += `<path d="M${x} ${y} c6 -10 16 -10 18 -2 c-8 4 -14 6 -18 2z" fill="#9fcf83" opacity=".9"/>`; }
+    return h + '</svg>';
+  }
+  function renderGarden() {
+    const T = ja() ? { t: '庭', n: (n) => `この季節に咲いた花 ${n}`, w: (n) => `${n}週つづけて歩いています`, note: 'ここでは花は枯れません。休んだ日は、新しい花が少ないだけ。', ko: 'いまの季節', next: 'つぎの季節の花', plus: 'Iko Plus ですべての季節の花を', album: 'ポストカード', empty: '歩いたあとのポストカードがここに残ります。', widget: 'ホーム画面のウィジェット（プレビュー）' }
+      : { t: 'Garden', n: (n) => `${n} flowers this season`, w: (n) => `${n} week${n === 1 ? '' : 's'} with a walk`, note: 'Nothing here wilts. A missed day just means fewer new flowers.', ko: 'This microseason', next: 'Coming flowers', plus: 'All 72 seasonal flowers with Iko Plus', album: 'Postcards', empty: 'Postcards from your walks will live here.', widget: 'Home Screen widget (preview)' };
+    const list = gardenFlowers(), wk = weeksWithWalk(), i = koAt(), k = KO[i], season = seasonName();
+    $('gTitle').textContent = T.t;
+    $('gHero').style.backgroundImage = `url(${PH('season_' + season)})`;
+    $('gHero').innerHTML = `<div class="g-hero-txt"><b>${SEASON_T[ja() ? 'ja' : 'en'][season]}</b><span>${T.n(list.length)} · ${T.w(wk)}</span></div>${gardenSvg(list)}`;
+    $('gNote').textContent = T.note;
+    const nxt = [1, 2, 3].map(j => (i + j) % 72);
+    $('gKo').innerHTML = `<p class="g-h">${T.ko}</p><div class="g-ko">${seasonFlower(koCol(i), 52)}<span><b>${k[1]}</b><span>${ja() ? k[3] : k[2]}</span><small>${koRange(i)}</small></span></div>
+      <p class="g-h">${T.next}</p><div class="g-next">${nxt.map(j => `<button class="g-nx${isPlus() ? '' : ' locked'}" data-plus="1" type="button">${seasonFlower(koCol(j), 40)}<b>${KO[j][1]}</b><small>${koRange(j)}</small>${isPlus() ? '' : '<i class="lock"></i>'}</button>`).join('')}</div>
+      ${isPlus() ? '' : `<button class="g-plus" data-plus="1" type="button">${T.plus}</button>`}`;
+    $('gWidget').innerHTML = `<p class="g-h">${T.widget}</p><div class="g-wg"><div class="wg-sq">${gardenSvg(list.slice(-14), 150, 150, 14)}<span><b>${wk}</b> ${ja() ? '週' : 'wk'}</span></div><div class="wg-txt"><b>Iko</b><span>${T.n(list.length)}</span></div></div>`;
+    allStories().then(all => {
+      const pcs = all.filter(s => s.postcard).sort((a, b) => b.t - a.t);
+      $('gAlbum').innerHTML = `<p class="g-h">${T.album}</p>` + (pcs.length ? `<div class="g-pcs">${pcs.map(p => `<button class="g-pc" data-id="${p.id}" type="button"><img src="${p.img}" alt=""></button>`).join('')}</div>` : `<p class="g-empty">${T.empty}</p>`);
+    });
+  }
+  $('gAlbum').addEventListener('click', (e) => { const b = e.target.closest('.g-pc'); if (!b) return; allStories().then(() => { const i = STORIES.mine.findIndex(s => s.id === b.dataset.id); openStory(Math.max(0, i)); }); });
+  app.addEventListener('click', (e) => { if (e.target.closest('[data-plus]')) showPlus('season'); });
+
+  // --- rest counts
+  const REST = { en: { q: 'Taking a rest day?', r: ['Rain', 'Unwell', 'Travel'], on: (r) => `Resting today · ${r}. Rest counts.`, undo: 'Undo', toast: 'Rest counts. Your garden stays calm.' },
+    ja: { q: '今日はお休みにしますか？', r: ['雨', '体調', '旅行'], on: (r) => `今日はお休み・${r}。休むのも大事。`, undo: '取り消す', toast: '休むのも大事。庭はそのままです。' } };
+  function renderRest() {
+    const el = $('restRow'); if (!el) return; const T = REST[ja() ? 'ja' : 'en'], dk = key(TODAY()), r = (S.rest || {})[dk];
+    el.innerHTML = r ? `<span>${T.on(T.r[+r] || r)}</span><button type="button" data-rest="x">${T.undo}</button>` : `<span>${T.q}</span>${T.r.map((x, i) => `<button type="button" data-rest="${i}">${x}</button>`).join('')}`;
+  }
+  $('restRow').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-rest]'); if (!b) return; const dk = key(TODAY()); S.rest = S.rest || {};
+    if (b.dataset.rest === 'x') delete S.rest[dk]; else { S.rest[dk] = b.dataset.rest; toast(REST[ja() ? 'ja' : 'en'].toast); }
+    save(); renderRest(); renderTop();
+  });
+
+  // --- this microseason, on Today
+  function renderKoCard() {
+    const el = $('koCard'); if (!el) return; const i = koAt(), k = KO[i];
+    el.innerHTML = `${seasonFlower(koCol(i), 44)}<span><small>${ja() ? 'いまの季節' : 'Now'} · ${koRange(i)}</small><b>${k[1]} · ${ja() ? k[3] : k[2]}</b></span>`;
+  }
+
+  // --- milestones: sign-in after the first flower, Iko Plus after the seventh (never during an activity, at most once a week)
+  function afterRecord() {
+    const n = realFlowers();
+    if (n >= 1 && !S.askedSignin) { S.askedSignin = 1; save(); setTimeout(() => showSheet('signin'), 2200); return; }
+    if (n >= 7 && !S.cel7) { S.cel7 = 1; save(); setTimeout(() => showPlus('seventh'), 1800); }
+  }
+  function showSheet(id) { $(id).classList.add('on'); $(id + 'Bg').classList.add('on'); }
+  function hideSheet(id) { $(id).classList.remove('on'); $(id + 'Bg').classList.remove('on'); }
+  const PRICES = () => INDIA() ? { y: '₹999', m: '₹199', l: '₹2,999', s: '₹2,499' } : { y: '$29.99', m: '$4.99', l: '$79.99', s: '$59.99' };
+  function showPlus(why) {
+    if (SES) return;                                                          // never during an activity
+    const last = S.offerAt ? new Date(S.offerAt + 'T12:00') : null;
+    if (why === 'seventh' && last && (TODAY() - last) / 864e5 < 7) return;     // at most once a week
+    if (why === 'seventh') { S.offerAt = key(TODAY()); save(); }
+    const P = PRICES(), J = ja(), i = koAt(), pcs = [0, 1, 2, 3, 4, 5, 6].map(j => seasonFlower(koCol((i + j * 3) % 72), 40)).join('');
+    const T = J ? { k: 'Iko Plus', t: why === 'seventh' ? '7つめの花が咲きました' : 'Iko Plus', s: why === 'seventh' ? '小さな散歩を7回。庭がにぎやかになってきました。' : '庭を、もっと美しく。',
+      b: ['72の季節の花をすべて', '毎月の花束と、押し花の記録をすべて', 'ウィジェット・テーマ・音をすべて', 'Apple Watch とライブアクティビティ'], free: '散歩・庭・年末の花束は、ずっと無料です。',
+      y: '年額', m: '月額', l: '買い切り', sp: 'サポーター（年額）', best: 'おすすめ', spn: '年末の花束カードを郵送', cta: '1か月無料で試す', fine: (p) => `1か月無料、その後 ${p}/年。いつでも解約できます。早期メンバーはこの価格のまま。プロトタイプのため支払いは発生しません。`, later: 'あとで' }
+      : { k: 'Iko Plus', t: why === 'seventh' ? 'Your seventh flower' : 'Iko Plus', s: why === 'seventh' ? 'Seven small walks. Your garden is starting to fill in.' : 'A richer garden, a longer memory.',
+      b: ['All 72 seasonal flowers', 'Monthly bouquets and your full pressed-flower journal', 'Every garden widget, theme and sound', 'Apple Watch app and Live Activities'], free: 'Walks, your garden and the year-end bouquet stay free.',
+      y: 'Yearly', m: 'Monthly', l: 'Lifetime', sp: 'Supporter (yearly)', best: 'Best value', spn: 'Includes a printed year-end bouquet card', cta: 'Try a month free', fine: (p) => `Free for a month, then ${p}/year. Cancel anytime. Early members keep this price. Prototype: no payment is taken.`, later: 'Not now' };
+    $('plusBody').innerHTML = `<div class="pl-row">${pcs}</div><p class="pl-k">${T.k}</p><h3>${T.t}</h3><p class="pl-s">${T.s}</p>
+      <ul class="pl-b">${T.b.map(x => `<li>${x}</li>`).join('')}</ul><p class="pl-free">${T.free}</p>
+      <div class="pl-plans"><button class="pl-plan on" data-p="y" type="button"><i>${T.best}</i><b>${P.y}</b><span>${T.y}</span></button><button class="pl-plan" data-p="m" type="button"><b>${P.m}</b><span>${T.m}</span></button>
+      <button class="pl-plan" data-p="l" type="button"><b>${P.l}</b><span>${T.l}</span></button><button class="pl-plan" data-p="s" type="button"><b>${P.s}</b><span>${T.sp}</span><small>${T.spn}</small></button></div>
+      <button class="primary pl-cta" id="plusGo" type="button">${T.cta}</button><p class="pl-fine">${T.fine(P.y)}</p><button class="link pl-later" id="plusLater" type="button">${T.later}</button>`;
+    showSheet('plus');
+  }
+  $('plus').addEventListener('click', (e) => {
+    const p = e.target.closest('.pl-plan'); if (p) { for (const x of $('plus').querySelectorAll('.pl-plan')) x.classList.toggle('on', x === p); return; }
+    if (e.target.closest('#plusLater')) { hideSheet('plus'); return; }
+    if (e.target.closest('#plusGo')) { S.plus = { until: key(addDays(TODAY(), 30)) }; save(); hideSheet('plus'); toast(ja() ? 'Iko Plus を1か月お試し中（プロトタイプ）' : 'Iko Plus is on for a month (prototype)'); renderGarden(); }
+  });
+  $('plusBg').addEventListener('click', () => hideSheet('plus'));
+  $('signin').addEventListener('click', (e) => {
+    if (e.target.closest('#siApple')) { toast(ja() ? 'サインインは App Store 版で' : 'Sign-in comes with the App Store version'); hideSheet('signin'); }
+    if (e.target.closest('#siLater')) hideSheet('signin');
+  });
+  $('signinBg').addEventListener('click', () => hideSheet('signin'));
+  function renderSignin() {
+    $('signin').querySelector('h3').textContent = ja() ? '庭を、なくさないように' : 'Keep your garden safe';
+    $('signin').querySelector('.tip').textContent = ja() ? 'サインインすると、花とポストカードが新しいiPhoneにも引き継がれます。' : 'Sign in so your flowers and postcards follow you to a new phone.';
+    $('siApple').lastChild.textContent = ja() ? ' Appleでサインイン' : ' Sign in with Apple'; $('siLater').textContent = ja() ? 'あとで' : 'Not now';
+  }
+  const B2 = { t: 0 };
+  function startB2() {
+    SES.phase = 'breathe2'; renderSess(); const t0 = performance.now(); clearInterval(B2.t); say(ja() ? '1分だけ、ゆっくり呼吸しましょう。' : 'One quiet minute. Breathe in for four, out for six.');
+    B2.t = setInterval(() => {
+      if (!SES || SES.phase !== 'breathe2') { clearInterval(B2.t); return; }
+      const t = (performance.now() - t0) / 1000, c = t % 10, o = $('wOrb'), lab = $('wBreath'), left = $('wLeft');
+      if (o) o.style.transform = `scale(${(c < 4 ? 0.6 + 0.4 * c / 4 : 1 - 0.4 * Math.min(1, (c - 4) / 6)).toFixed(3)})`;
+      if (lab) lab.textContent = c < 4 ? wt().inn : wt().out; if (left) left.textContent = Math.max(0, Math.ceil(60 - t));
+      if (t >= 60) { clearInterval(B2.t); SES.phase = 'notice'; renderSess(); }
+    }, 200);
+  }
   $('sVoiceTop').addEventListener('click', () => {
     VOICE.on = !VOICE.on; try { localStorage.setItem('iko.voice', VOICE.on ? '1' : '0'); } catch (e) {}
     if (!VOICE.on && 'speechSynthesis' in window) speechSynthesis.cancel(); else say(ja() ? '声でお知らせします。' : 'I’ll talk you through it.');
     $('sVoiceTop').classList.toggle('off', !VOICE.on);
   });
   $('sessPanel').addEventListener('click', (e) => {
+    if (e.target.closest('#wCard')) { SES.flip = !SES.flip; $('wCard').classList.toggle('flip', SES.flip); return; }
     const b = e.target.closest('button'); if (!b || !SES) return; const a = SES.a;
     if (b.id === 'sHere') { b.classList.add('on'); loadRoutes(true); return; }
+    if (b.dataset.mode) { SES.intSel = b.dataset.mode; renderSess(); return; }
+    if (b.id === 'wSkip') { setPhase('away'); return; }
+    if (b.id === 'wGo') { setPhase('grow'); return; }
+    if (b.id === 'wRoute') { SES.mapOpen = true; $('wSheet').classList.add('on'); mountMap(); return; }
+    if (b.id === 'wSheetX') { SES.mapOpen = false; $('wSheet').classList.remove('on'); return; }
+    if (b.id === 'wNotice') { clearInterval(B2.t); SES.phase = 'notice'; renderSess(); return; }
+    if (b.id === 'wBreathe1') { startB2(); return; }
+    if (b.id === 'wMake') { SES.line = ($('wLine').value || '').trim(); b.disabled = true; makePostcard().then(() => { SES.phase = 'card'; renderSess(); }).catch(() => { b.disabled = false; }); return; }
+    if (b.id === 'wShare') { sharePostcard(); return; }
+    if (b.id === 'wKeep') { keepPostcard(); return; }
     if (b.id === 'sMapMode') { if (MAP.follow === false) navCam(1200); else { MAP.follow = false; setModeBtn(); overview(1200); } return; }
     if (b.classList.contains('s-chip') && b.dataset.p != null) { ROUTE.sel = +b.dataset.p; MAP.plan = null; MAP.planFor = ''; if (SES.k === 'walk') prepareRoute(); renderSess(); return; }
     if (b.id === 'sPhoto') { $('photoIn').click(); return; }
@@ -1818,8 +2339,8 @@ canvas#sakura { transition: opacity .6s ease; }
     let line = T['s' + kind[0].toUpperCase() + kind.slice(1)];
     if ((kind === 'clear' || kind === 'partly') && d.t >= 30) line = T.sHot; else if ((kind === 'clear' || kind === 'partly' || kind === 'cloudy') && d.t <= 5) line = T.sCold;
     el.dataset.kind = kind;
-    $('wxSky').dataset.kind = kind; $('wxSky').innerHTML = skyHtml(kind);
-    el.innerHTML = `<span class="wx-txt"><b>${ja() ? d.ja : d.name}${d.guess ? '' : ` · ${d.t}°`} · ${T[kind]}</b><span>${line}</span></span>`;
+    $('wxSky').dataset.kind = kind; $('wxSky').style.backgroundImage = `url(${PH(skyPhoto(kind))})`; $('wxSky').innerHTML = '<i class="sky-fade"></i>';
+    el.innerHTML = `<span class="wx-txt"><img class="wx-mini" src="${E3((WX3D[kind] || WX3D.clear)[0])}" alt=""><b>${ja() ? d.ja : d.name}${d.guess ? '' : ` · ${d.t}°`} · ${T[kind]}</b><span>${line}</span></span>`;
     const sug = SUGGEST[kind];
     for (const t of document.querySelectorAll('.c-tile')) { t.classList.toggle('suggested', t.dataset.k === sug); t.dataset.good = T.good; }
   }
@@ -1829,9 +2350,10 @@ canvas#sakura { transition: opacity .6s ease; }
   });
 
   // ================================================================ the year in bloom: a bouquet of everything you did
+  const BQS = { scope: 'year' };
   function bouquetData() {
-    const y = TODAY().getFullYear(), counts = {};
-    for (const s of S.sess || []) if (s.d.startsWith(String(y)) && ACT[s.k]) counts[s.k] = (counts[s.k] || 0) + 1;
+    const y = TODAY().getFullYear(), counts = {}, pre = BQS.scope === 'month' ? key(TODAY()).slice(0, 7) : String(y);
+    for (const s of S.sess || []) if (s.d.startsWith(pre) && ACT[s.k]) counts[s.k] = (counts[s.k] || 0) + 1;
     return Object.entries(counts).sort((a, b) => b[1] - a[1]);
   }
   function renderBouquet() {
@@ -1856,13 +2378,15 @@ canvas#sakura { transition: opacity .6s ease; }
     const wrap = `<path d="M118 330 L242 330 L196 474 L164 474 Z" fill="#f7e2ea"/><path d="M118 330 L180 352 L242 330" fill="none" stroke="#efc9d6" stroke-width="1.5"/>
       <path d="M140 330 L170 474 M220 330 L190 474" stroke="#f1d3de" stroke-width="1"/><path d="M162 404 c-16 -14 -26 4 -10 8 c-14 6 -4 22 10 4 c4 18 22 10 8 -2 c18 -4 12 -22 -6 -8 c-2 -16 -20 -12 -2 -2z" fill="#f2a3bb"/>`;
     $('bqArt').innerHTML = `<svg viewBox="0 0 360 480" aria-hidden="true">${leaves}${stemsSvg}${wrap}${heads}</svg>`;
-    const T = ja() ? { t: `${y}年の花束`, s: (n, k) => `今年は小さなことを${n}回。いちばん多かったのは「${k}」。` } : { t: `Your ${y} in bloom`, s: (n, k) => `${n} small things this year. Mostly ${k.toLowerCase()}, so that's what your bouquet is made of.` };
+    const mon = TODAY().toLocaleDateString(ja() ? 'ja-JP' : 'en-GB', { month: 'long' });
+    const T = BQS.scope === 'month' ? (ja() ? { t: `${mon}の花束`, s: (n, k) => `今月は小さなことを${n}回。いちばん多かったのは「${k}」。` } : { t: `Your ${mon} in bloom`, s: (n, k) => `${n} small things so far this month. Mostly ${k.toLowerCase()}.` }) : ja() ? { t: `${y}年の花束`, s: (n, k) => `今年は小さなことを${n}回。いちばん多かったのは「${k}」。` } : { t: `Your ${y} in bloom`, s: (n, k) => `${n} small things this year. Mostly ${k.toLowerCase()}, so that's what your bouquet is made of.` };
     $('bqTitle').textContent = T.t; $('bqSub').textContent = top.length ? T.s(total, tx(ACT[top[0][0]], 0)) : '';
     $('bqList').innerHTML = top.map(([k, n]) => `<li>${ART[ACT[k].art]}<span>${tx(ACT[k], 0)}</span><b>${n}</b></li>`).join('');
   }
   const openBq = (o) => { if (o) renderBouquet(); $('bq').classList.toggle('on', o); $('bq').setAttribute('aria-hidden', String(!o)); };
   $('bqClose').addEventListener('click', () => openBq(false));
-  $('bqOpen').addEventListener('click', () => openBq(true));
+  $('bqOpen').addEventListener('click', () => { BQS.scope = 'year'; openBq(true); });
+  $('bqMonth').addEventListener('click', () => { BQS.scope = 'month'; openBq(true); });
   $('bqShare').addEventListener('click', async () => {
     const rows = bouquetData(), msg = `${$('bqTitle').textContent}: ` + rows.slice(0, 4).map(([k, n]) => `${n} × ${tx(ACT[k], 0)}`).join(', ');
     try { if (navigator.share) await navigator.share({ title: 'Iko', text: msg }); else { await navigator.clipboard.writeText(msg); toast(ja() ? 'コピーしました' : 'Copied'); } } catch (e) {}
@@ -1872,7 +2396,8 @@ canvas#sakura { transition: opacity .6s ease; }
     return `<p class="s-wx">${wxIcon(k)}${ja() ? d.ja : d.name}${d.guess ? '' : ` · ${d.t}°`} · ${T[k]}</p>`;
   }
 
-  window.IkoApp = { show() { render(); showView('choose'); loadWeather(); }, render, vitality };
+  window.IkoApp = { show() { render(); showView('choose'); loadWeather(); const q = new URLSearchParams(location.search).get('demo'); if (q === 'plus' || q === 'seven') setTimeout(() => showPlus(q === 'seven' ? 'seventh' : 'season'), 1200); if (q === 'signin') setTimeout(() => showSheet('signin'), 1200); }, render, vitality };
+  renderSignin();
   render();
 })();
 </script>
@@ -2376,7 +2901,7 @@ function applyVitality() {
   let v = window.IkoApp && window.IkoApp.vitality ? window.IkoApp.vitality() : { away: 0, fullness: 1 };
   if (q.has('away')) { const a = +q.get('away') || 0; v = { away: a, fullness: a >= 7 ? 0.38 : 0.8 }; }
   if (q.has('full')) v = { away: 0, fullness: 1 };
-  VITAL.away = v.away; VITAL.fullness = v.fullness; VITAL.wither = Math.min(1, Math.max(0, (v.away - 4) / 14));
+  VITAL.away = v.away; VITAL.fullness = v.fullness; VITAL.wither = 0;   // flowers never die: fewer new flowers when you're away, never a wilted tree
   // thin the blossoms from the outside in (a stable order, so the same clusters stay from visit to visit)
   const blossoms = CLUSTERS.filter(c => !c.leaf), keep = Math.max(3, Math.round(blossoms.length * VITAL.fullness));
   blossoms.map((c, i) => [c, (Math.sin(i * 12.9898) * 43758.5453) % 1]).sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]))
@@ -2831,6 +3356,7 @@ window.IkoHome = {
     if (SND.master && SND.running) SND.master.gain.setTargetAtTime(0.65, SND.ctx.currentTime, 1.5);
   },
   chime() { soundChime(); },
+  amb(v) { if (SND.master && SND.running) SND.master.gain.setTargetAtTime(v, SND.ctx.currentTime, 1.2); },
   place() { const p = PLACES[place]; return { name: p.name, ja: p.ja, lat: p.lat, lon: p.lon }; },
   steps(on) {
     // soft footsteps under the run, looping, quietly mixed under the ambience

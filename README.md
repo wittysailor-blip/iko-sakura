@@ -37,12 +37,35 @@ Open it on your phone at https://wittysailor-blip.github.io/iko-sakura/ (add it 
 - After a run, walk, sketch or photo walk you're asked for a photo. It goes on your story for 24 hours (kept on this device in
   IndexedDB). The other people in the stories row are illustrated samples; real sharing needs an account system and a backend.
 
+## The phone-free walk (from the business plan, Stage 0 and the start of Stage 1)
+- Walk start: one slow breath over the breezy grass, then "Put your phone away" with the footprints, then the pocketed
+  screen: a flower grows from seed to bloom while you walk (no clock). "Route" opens the first-person map.
+- Interval 3·3 option ("Japanese walking"): 3 minutes brisk, 3 easy, spoken cues and a vibration where the phone allows.
+- While you walk (walk, sketch walk, photo walk): a quiet Chopin nocturne over the breeze and leaves, and now and then
+  insects (cicadas by day, crickets in the evening). Voice cues duck the music.
+- Walk end: the flower blooms. "What did you notice?" → one photo → one line → a postcard with the seasonal flower pinned
+  on like a pressed flower; turn it over for the date, weather, microseason and the place (city or park only, never the
+  exact spot). Keep it, or send/save it as an image. Skipping the photo still keeps the flower. Optional 1-minute breath.
+- Garden tab: this season's flowers on a meadow over a seasonal photo, the current microseason and the next ones,
+  a Home Screen widget preview and your postcard album. Nothing wilts: a missed day just means fewer new flowers.
+- Today: the current microseason (72 kō of the Japanese almanac), "weeks with a walk" instead of a daily streak, and
+  rest days (rain, unwell, travel) that count.
+- Season tab: a monthly bouquet as well as the year-end one.
+- Milestones: a gentle sign-in prompt after the first flower; the Iko Plus offer after the 7th flower (never before the
+  first activity, never during one, at most once a week). Prices: $29.99/yr ($4.99/mo, $79.99 lifetime, $59.99 supporter);
+  ₹999/₹199/₹2,999/₹2,499 in India. Prototype only, no payment. Preview with `?demo=seven`, `?demo=plus`, `?demo=signin`.
+
 ## Credits
 - Sakura model: "[Updated] 桜 ソメイヨシノ Sakura Cherry Blossom CC0" by ffish.asia / floraZia.com on Sketchfab (CC0), reduced to ~53k triangles.
 - Bark texture: "Sakura Bark" from Poly Haven (CC0).
 - Wind: Open-Meteo current-weather API. Nearby places: © OpenStreetMap contributors (ODbL), via the Overpass API.
 - Rendering: three.js (MIT). Maps: MapLibre GL JS (BSD-3-Clause), tiles by OpenFreeMap, © OpenMapTiles, data © OpenStreetMap contributors (ODbL); walking routes from routing.openstreetmap.de (FOSSGIS OSRM).
 - 3D weather and scene art: Microsoft Fluent Emoji 3D (MIT) — https://github.com/microsoft/fluentui-emoji Icons: Lucide (ISC). Type: system font, Inter fallback (SIL OFL).
+- Walk music: Frédéric Chopin, Nocturne in E-flat major, Op. 9 No. 2, performed by Aya Higuchi, published by Musopen, licensed
+  CC BY 4.0 (via IMSLP, https://imslp.org/wiki/Nocturnes,_Op.9_(Chopin,_Frederic)); trimmed, faded and re-encoded.
+- Insects: "Campaign at night 4" (#1880) and "Cicadas" (#3002) by BigSoundBank (Joseph Sardin), CC0; trimmed and filtered.
+- Background photos: Amit's "Iko" iCloud album, cropped for weather, seasons and walks.
+- Microseason names: 七十二候 (Japanese almanac) as listed on Japanese Wikipedia; English lines are our own.
 - Sounds (Wikimedia Commons, trimmed, filtered and re-encoded):
   - "Forest ambience (Gravity Sound)" and "Rustling leaves (Gravity Sound)" by Gravity Sound, CC BY 4.0 —
     https://commons.wikimedia.org/wiki/File:Forest_ambience_(Gravity_Sound).wav ,
