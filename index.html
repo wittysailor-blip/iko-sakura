@@ -658,6 +658,62 @@ canvas#sakura { transition: opacity .6s ease; }
 .sess.walkmode .w-row.two .w-link { margin: 12px 0 0; }
 .sess.still #vLoop { opacity: 1; animation: run-bob .42s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 @keyframes run-bob { from { transform: translateY(0) scale(1.02); } to { transform: translateY(-6px) scale(1.03); } }
+/* v34: painted scenes fill the top half and fade into the page; text on them sits on Liquid Glass
+   (recipe from Liquid Glass UI's GlassCard: 3px blur, 1.5x saturation, white tint on light / grey tint + white hairline on dark, soft shadow, 28px corners) */
+.lg { border-radius: 28px; color: var(--ink); background: rgba(255,255,255,.66); -webkit-backdrop-filter: blur(3px) saturate(1.5); backdrop-filter: blur(3px) saturate(1.5);
+  box-shadow: 0 12px 30px -14px rgba(24, 36, 64, .32), 0 2px 6px -3px rgba(24, 36, 64, .14); }
+.dark > .lg, .app.scn-dark .c-head.lg { color: #fff; background: rgba(38, 42, 58, .55); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.55), 0 12px 30px -14px rgba(0,0,0,.5); }
+.scn-v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 70%; pointer-events: none; }
+/* choose: the weather is the top half of the page */
+.app > .wx-sky { height: 50%; background: #dfe9f2 center 70% / cover no-repeat; -webkit-mask-image: linear-gradient(#000 45%, rgba(0,0,0,.55) 72%, transparent); mask-image: linear-gradient(#000 45%, rgba(0,0,0,.55) 72%, transparent); }
+.app > .wx-sky .sky-fade { display: none; }
+.c-head { display: inline-flex; flex-direction: column; align-items: flex-start; max-width: 78%; margin: 4px 0 18px -6px; padding: 12px 16px 12px; }
+.app.choosing .c-head .c-title, .app.choosing .c-head .c-hi { max-width: none; }
+.c-head .c-hi { margin: 0; color: inherit; opacity: .7; } .c-head .c-title { margin: 6px 0 8px; color: inherit; font-size: 26px; }
+.c-head .wx { margin: 0 !important; color: inherit; } .c-head .wx .wx-txt { max-width: none; } .c-head .wx .wx-txt b { font-size: 14px; color: inherit; } .c-head .wx .wx-txt span { display: none; }
+.c-head .wx .wx-txt { display: flex; align-items: center; gap: 2px; } .c-head .wx .wx-mini { flex: none; margin: 0; }
+.app.choosing .a-top .pill { padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.66); -webkit-backdrop-filter: blur(3px) saturate(1.5); backdrop-filter: blur(3px) saturate(1.5); box-shadow: 0 8px 22px -12px rgba(24,36,64,.3); }
+.app.choosing.scn-dark .a-top .pill { color: #fff; background: rgba(38, 42, 58, .55); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.55); }
+.app.choosing .a-brand { padding: 5px 14px 6px; border-radius: 999px; -webkit-backdrop-filter: blur(3px) saturate(1.5); backdrop-filter: blur(3px) saturate(1.5); box-shadow: 0 8px 22px -12px rgba(24,36,64,.3);
+  background: linear-gradient(180deg, #2f8df0, #024dcf), linear-gradient(rgba(255,255,255,.66), rgba(255,255,255,.66)); -webkit-background-clip: text, padding-box; background-clip: text, padding-box; }
+.app.choosing.scn-dark .a-brand { background: linear-gradient(#fff, #fff), linear-gradient(rgba(38,42,58,.55), rgba(38,42,58,.55)); -webkit-background-clip: text, padding-box; background-clip: text, padding-box; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.55); }
+/* sessions: the scene sits on top, the page colour takes over below */
+.sess-scn { position: absolute; left: 0; right: 0; top: 0; height: 52%; z-index: 0; display: none; pointer-events: none; background: center 70% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(#000 45%, rgba(0,0,0,.55) 72%, transparent); mask-image: linear-gradient(#000 45%, rgba(0,0,0,.55) 72%, transparent); }
+.sess.scn .sess-scn { display: block; }
+.sess.scn, .sess.scn.walkmode, .sess.scn.breathmode { background: var(--sess-bg, #eef4ea); }
+.sess.scn.walkmode::before { display: none; }
+.sess.scn .sess-media > *, .sess.scn .sess-media::after { display: none !important; }
+.sess.scn .sess-media { background: none !important; }
+.sess.scn.breathmode .sess-media, .sess.scn.walkmode .sess-media { display: none; }
+.sess.scn.walkmode .sess-panel, .sess.scn.breathmode .sess-panel { padding-top: 38vh; }
+.sess.scn .sess-kicker, .sess.scn .sess-x { color: var(--ink); background: rgba(255,255,255,.66); -webkit-backdrop-filter: blur(3px) saturate(1.5); backdrop-filter: blur(3px) saturate(1.5); box-shadow: 0 8px 22px -12px rgba(24,36,64,.3); }
+.sess.scn.scn-dark .sess-kicker, .sess.scn.scn-dark .sess-x { color: #fff; background: rgba(38, 42, 58, .55); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.55); }
+.sess.scn .w-center { color: var(--ink); }
+.sess.scn .w-sub { color: var(--ink-2); opacity: 1; }
+.sess.scn .w-glass { padding: 0; max-width: 330px; color: var(--ink); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.sess.scn .w-orb { background: radial-gradient(circle at 40% 35%, #fff, color-mix(in srgb, var(--sess-ink) 28%, #fff) 60%, color-mix(in srgb, var(--sess-ink) 48%, #fff)); box-shadow: 0 24px 50px -22px color-mix(in srgb, var(--sess-ink) 70%, transparent); }
+.sess.scn .w-link { color: var(--sess-ink); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; padding: 8px 12px; }
+.sess.scn .w-pill, .sess.scn .w-int, .sess.scn .w-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; color: var(--ink); opacity: 1;
+  background: rgba(255,255,255,.66); -webkit-backdrop-filter: blur(3px) saturate(1.5); backdrop-filter: blur(3px) saturate(1.5); box-shadow: 0 8px 22px -12px rgba(24,36,64,.3); }
+.sess.scn .w-int[data-ph="0"] { background: rgba(255, 226, 190, .8); }
+.sess.scn .w-big.w-pill { padding: 10px 24px; }
+.sess.scn .w-chip svg { fill: var(--sess-ink); }
+.sess.scn .w-pocket rect, .sess.scn .w-pocket path { stroke: var(--sess-ink); } .sess.scn .w-pocket path { fill: color-mix(in srgb, var(--sess-ink) 14%, transparent); }
+.sess.scn .w-go { background: var(--sess-ink) !important; color: #fff !important; }
+.sess.scn .w-grow { filter: drop-shadow(0 10px 16px rgba(40, 60, 30, .2)); }
+.sess.scn .w-input { box-shadow: 0 0 0 .5px var(--line), 0 10px 24px -14px rgba(0,0,0,.3); }
+.sess.scn .w-label { color: var(--ink-2); }
+.sess.scn .s-wxl { display: none; }
+/* garden: the painted garden on top, your own meadow growing out of it */
+.g-hero { height: min(50vh, 440px); background-color: #eef0e6; background-position: center 70%; }
+.g-hero .scn-v { z-index: 0; } .g-hero { -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+.g-hero::before { z-index: 1; background: linear-gradient(180deg, rgba(248,247,244,0) 40%, rgba(248,247,244,.55) 66%, rgba(248,247,244,1) 100%); }
+.g-hero-c { position: absolute; inset: 0; z-index: 2; }
+.g-hero-txt.lg { left: 16px; top: 14px; padding: 10px 16px 11px; color: var(--ink); text-shadow: none; }
+.g-hero-txt.lg b { font-size: 22px; } .g-hero-txt.lg span { color: var(--ink-2); font-size: 12.5px; }
+.g-note:empty { display: none; }
+.g-hero .garden-svg > path:nth-of-type(1) { opacity: .45; } .g-hero .garden-svg > path:nth-of-type(2) { opacity: .7; } .g-hero .garden-svg > path:nth-of-type(3) { opacity: .92; }
 /* ---------------------------------------------------------------- bouquet */
 .bq-open { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 16px; padding: 12px 14px; border: 0; border-radius: 20px; cursor: pointer; text-align: left;
   background: linear-gradient(120deg, rgba(247, 195, 211, 0.4), rgba(255, 255, 255, 0.75)); box-shadow: 0 0 0 0.5px var(--line); }
@@ -758,9 +814,9 @@ canvas#sakura { transition: opacity .6s ease; }
     </header>
     <div class="a-views">
       <section class="view on" data-view="choose" aria-label="Choose what to do">
-        <p class="c-hi rise" style="--i:1" id="cHi"></p>
-        <h2 class="c-title rise" style="--i:2" id="cTitle">What would you like to do?</h2>
-        <button class="wx rise" style="--i:3" id="wx" type="button" aria-label="Weather. Tap to use your location."></button>
+        <div class="c-head lg rise" style="--i:1"><p class="c-hi" id="cHi"></p>
+        <h2 class="c-title" id="cTitle">What would you like to do?</h2>
+        <button class="wx" id="wx" type="button" aria-label="Weather. Tap to use your location."></button></div>
         <div class="c-grid" id="cGrid"></div>
         <button class="c-skip rise" style="--i:9" id="cSkip" type="button">Just show me today</button>
       </section>
@@ -836,6 +892,7 @@ canvas#sakura { transition: opacity .6s ease; }
       <div class="g-list" id="goalList"></div>
     </div>
     <section class="sess" id="sess" aria-hidden="true">
+      <div class="sess-scn" id="sessScn" aria-hidden="true"></div>
       <div class="sess-scene" id="sessScene"></div>
       <div class="sess-media" id="sessMedia">
         <video id="vIdle" muted playsinline loop preload="auto"></video>
@@ -1214,6 +1271,7 @@ canvas#sakura { transition: opacity .6s ease; }
   }
   function showView(name) {
     app.classList.toggle('choosing', name === 'choose');
+    try { if (name === 'choose') { const v = $('wxSky').querySelector('video.scn-v'); if (v) v.play().catch(() => {}); } else scnPause($('wxSky')); if (name !== 'garden') scnPause($('gHero')); } catch (e) {}
     for (const v of app.querySelectorAll('.view')) v.classList.toggle('on', v.dataset.view === name);
     for (const t of app.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t.dataset.tab === name));
   }
@@ -1262,33 +1320,33 @@ canvas#sakura { transition: opacity .6s ease; }
   // turns into a petal on today's blossom (and, over a year, a flower in the bouquet).
   const ACT = {
     run: { kind: 'move', art: 'grass', video: true, goal: 20, bg: '#eaf4e3', ink: '#2f6b3a',
-      en: ['Niko niko run', 'A pace you can smile and talk at. Slow is the point.', 'Lovely run'],
-      ja: ['にこにこラン', '笑顔で話せるくらいのペースで。ゆっくりでいい。', 'いいランでした'],
+      en: ['Niko niko run', 'Slow enough to smile.', 'Lovely run'],
+      ja: ['にこにこラン', '笑顔で話せるペースで。', 'いいランでした'],
       tips: { en: ['Smile check: could you hum a song right now? Then this is your pace.', 'Shoulders soft, hands loose.', 'Short, light steps. Let the ground come to you.', 'If you can’t talk, slow down. That’s the whole trick.'],
               ja: ['スマイルチェック：鼻歌が歌えるなら、それがあなたのペース。', '肩の力をぬいて、手はふんわり。', '小さく軽い歩幅で。', '話せないなら少しゆっくり。それだけ。'] } },
     walk: { kind: 'move', art: 'clover', goal: 30, walkVid: true, bg: '#ecf5e8', ink: '#2f6b3a',
-      en: ['Walk', 'No destination. Notice three things on the way.', 'Nice walk'], ja: ['散歩', '行き先なし。途中で3つ、気づいたことを。', 'いい散歩でした'],
+      en: ['Walk', 'Notice three things.', 'Nice walk'], ja: ['散歩', '3つ、気づくこと。', 'いい散歩でした'],
       tips: { en: ['What can you hear that you usually don’t?', 'Find something that’s growing.', 'Look up for a moment.'], ja: ['いつもは聞こえない音は？', '育っているものをひとつ見つけて。', '少しだけ上を見て。'] } },
     sketch: { kind: 'timer', art: 'iris', goal: 20, bg: '#f1effb', ink: '#4d3fa6', counter: ['sketch', 'sketches', 'スケッチ'],
-      en: ['Sketch walk', 'Walk until something catches your eye, then draw it. Badly is fine.', 'Sketches made'], ja: ['スケッチ散歩', '目にとまったものを描く。下手でいい。', 'スケッチできました'],
+      en: ['Sketch walk', 'Draw what catches your eye.', 'Sketches made'], ja: ['スケッチ散歩', '目にとまったものを描く。', 'スケッチできました'],
       tips: { en: ['Draw only the shadow of something.', 'Draw a thing in five lines.', 'Draw what’s at your feet.', 'Draw the shape of a tree, not its leaves.'], ja: ['影だけを描いてみて。', '5本の線で描く。', '足もとにあるものを。', '葉ではなく、木のかたちを。'] } },
     photo: { kind: 'timer', art: 'hydrangea', goal: 20, bg: '#edf1fb', ink: '#3b5aa8', counter: ['frame', 'frames', '枚'],
-      en: ['Photo walk', 'Five frames worth keeping. Take your time with each.', 'Frames found'], ja: ['写真散歩', '残したい5枚。一枚ずつ、ゆっくり。', '見つけた写真'],
+      en: ['Photo walk', 'Five frames worth keeping.', 'Frames found'], ja: ['写真散歩', '残したい5枚。', '見つけた写真'],
       tips: { en: ['Something blue.', 'Light coming through leaves.', 'A repeating pattern.', 'Something small and kind.', 'A shadow that looks like something else.'], ja: ['青いもの。', '葉からこぼれる光。', 'くりかえす模様。', '小さくてやさしいもの。', '何かに見える影。'] } },
     stretch: { kind: 'guided', art: 'lotus', bg: '#fcf0f4', ink: '#a3456a',
-      en: ['Stretch', 'Seven slow stretches, about six minutes. Breathe out into each one.', 'All stretched'], ja: ['ストレッチ', 'ゆっくり7つ、約6分。吐く息で伸ばして。', 'ストレッチ完了'],
+      en: ['Stretch', 'Seven slow stretches · 6 min', 'All stretched'], ja: ['ストレッチ', 'ゆっくり7つ · 6分', 'ストレッチ完了'],
       steps: [['Neck rolls', '首まわし', 45], ['Shoulder rolls', '肩まわし', 45], ['Calf stretch · left', 'ふくらはぎ・左', 45], ['Calf stretch · right', 'ふくらはぎ・右', 45], ['Forward fold', '前屈', 60], ['Hip opener', '股関節ひらき', 60], ['Child’s pose', 'チャイルドポーズ', 60]] },
     breathe: { kind: 'breath', art: 'wisteria', bg: '#f4effb', ink: '#5b46a8', goal: 5,
-      en: ['Breathe', 'In for four, hold for two, out for six. Five minutes.', 'Five quiet minutes'], ja: ['深呼吸', '4秒吸って、2秒止めて、6秒はく。5分間。', '静かな5分でした'] },
+      en: ['Breathe', 'In 4 · hold 2 · out 6', 'Five quiet minutes'], ja: ['深呼吸', '吸う4 · 止める2 · はく6', '静かな5分でした'] },
     hydrate: { kind: 'count', art: 'dew', bg: '#ecf5fc', ink: '#2f6fa8', target: 8,
-      en: ['Hydrate', 'Tap a glass each time you drink one.', 'Well watered'], ja: ['水分補給', '飲むたびにグラスをタップ。', 'しっかり水分補給'] },
+      en: ['Hydrate', 'Tap a glass for each one.', 'Well watered'], ja: ['水分補給', '1杯ごとにタップ。', 'しっかり水分補給'] },
     skin: { kind: 'check', art: 'camellia', bg: '#fdf0f2', ink: '#b04363',
-      en: ['Skin care', 'A minute in the morning, a minute at night.', 'Skin cared for'], ja: ['スキンケア', '朝に1分、夜に1分。', 'スキンケア完了'],
+      en: ['Skin care', 'A minute, morning and night.', 'Skin cared for'], ja: ['スキンケア', '朝に1分、夜に1分。', 'スキンケア完了'],
       items: [['Morning · cleanse', '朝・洗顔'], ['Morning · moisturise', '朝・保湿'], ['Morning · sunscreen', '朝・日焼け止め'], ['Night · cleanse', '夜・洗顔'], ['Night · serum or moisturiser', '夜・美容液か保湿']] },
     read: { kind: 'timer', art: 'ginkgo', goal: 15, bg: '#fcf6e4', ink: '#8a6414', counter: ['page', 'pages', 'ページ'],
       en: ['Read', 'Ten pages, phone face down.', 'Pages read'], ja: ['読書', '10ページ。スマホは伏せて。', '読んだページ'] },
     sleep: { kind: 'timer', art: 'moonflower', goal: 10, bg: '#efedf8', ink: '#4a4685', dim: true,
-      en: ['Sleep early', 'Ten minutes to wind down. Lights low, screen away after this.', 'Good night'], ja: ['早寝', '10分でクールダウン。このあと画面はおやすみ。', 'おやすみなさい'] },
+      en: ['Sleep early', 'Ten minutes to wind down.', 'Good night'], ja: ['早寝', '10分でクールダウン。', 'おやすみなさい'] },
   };
   const ACT_OF = { run: 'run', stretch: 'stretch', water: 'hydrate', sleep: 'sleep' };
   const actOf = (t) => t.act || ACT_OF[t.id] || (t.id.includes('-') ? (ACT[t.id.split('-')[0]] ? t.id.split('-')[0] : null) : null);
@@ -1381,7 +1439,7 @@ canvas#sakura { transition: opacity .6s ease; }
     vLoop.pause(); SV.classList.remove('dim'); renderSess();
   }
   function closeSess(save) {
-    if (!SES) return; stopWatch(); if (window.IkoHome) window.IkoHome.steps(false); if ('speechSynthesis' in window) speechSynthesis.cancel(); walkSoundStop(); clearInterval(B2.t); SV.classList.remove('walkmode', 'breathmode');
+    if (!SES) return; stopWatch(); if (window.IkoHome) window.IkoHome.steps(false); if ('speechSynthesis' in window) speechSynthesis.cancel(); walkSoundStop(); clearInterval(B2.t); SV.classList.remove('walkmode', 'breathmode', 'scn'); scnPause($('sessScn'));
     const s = SES; SES = null; SV.classList.remove('on', 'dim'); SV.setAttribute('aria-hidden', 'true');
     for (const v of [vIdle, vStart, vLoop]) v.pause();
     if (save) record(s);
@@ -1483,7 +1541,7 @@ canvas#sakura { transition: opacity .6s ease; }
       }
     }
     P.innerHTML = h;
-    setScene(st === 'live' || st === 'paused' ? sceneKey(SES) : null); sessSky();
+    setScene(st === 'live' || st === 'paused' ? sceneKey(SES) : null); scnSess(st); sessSky();
     const lv = st === 'live' || st === 'paused', wph = SES.phase; SV.dataset.phase = wph || '';
     SV.classList.toggle('breathmode', !!(SES.k === 'walk' && lv && (wph === 'breath' || wph === 'away')));
     SV.classList.toggle('walkmode', !!((SES.k === 'walk' && lv && wph === 'grow') || (st === 'done' && OUTDONE[SES.k])));   // !! — toggle(x, undefined) would flip it
@@ -1739,7 +1797,7 @@ canvas#sakura { transition: opacity .6s ease; }
   }
   function sessSky() {
     // outdoor activities without a video get today's sky behind their plant on the ready screen
-    const host = $('sessSky'); if (!host) return; const on = SES && SES.state === 'ready' && OUTDOOR[SES.k] && !SES.a.video && !SES.a.walkVid && WX.data;
+    const host = $('sessSky'); if (!host) return; const on = SES && SES.state === 'ready' && OUTDOOR[SES.k] && !SES.a.video && !SES.a.walkVid && WX.data && !SV.classList.contains('scn');
     if (!on) { host.innerHTML = ''; host.removeAttribute('data-kind'); return; }
     const k = wxKind(WX.data.code, WX.data.day); if (host.dataset.kind === k) return; host.dataset.kind = k; host.style.backgroundImage = `url(${PH(skyPhoto(k))})`; host.innerHTML = '<i class="sky-fade"></i>';
   }
@@ -1995,6 +2053,31 @@ canvas#sakura { transition: opacity .6s ease; }
     if (h < 7.5) return 'sky_dusk'; if (h >= 17) return h >= 18.2 ? 'sky_sunset' : 'sky_dusk';
     return kind === 'partly' ? 'sky_partly' : 'sky_clear';
   }
+  // --- the painted scenes (Iko scenery set): sunny, cloudy, rainy, night, winter, spring, and the garden. 8 s loops, muted.
+  const SCN_OF = { clear: 'sunny', partly: 'sunny', cloudy: 'cloudy', fog: 'cloudy', rain: 'rainy', storm: 'rainy', snow: 'winter', night: 'night' };
+  const SCN_ALL = ['sunny', 'cloudy', 'rainy', 'night', 'winter', 'spring', 'garden'];
+  function sceneName() {
+    const q = new URLSearchParams(location.search).get('wx'); if (q && SCN_ALL.includes(q)) return q;
+    const kind = q && SCN_OF[q] ? q : (WX.data ? wxKind(WX.data.code, WX.data.day) : 'clear'), h = HOUR();
+    if (kind === 'rain' || kind === 'storm') return 'rainy'; if (kind === 'snow') return 'winter';   // no snow unless it is snowing
+    if (kind === 'night' || h >= 19 || h < 5.5) return 'night';
+    const n = SCN_OF[kind] || 'sunny'; return n === 'sunny' && seasonName() === 'spring' ? 'spring' : n;
+  }
+  function scnMount(host, name) {
+    if (!host) return null; let v = host.querySelector('video.scn-v');
+    if (!v) { v = document.createElement('video'); v.className = 'scn-v'; v.muted = v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); host.prepend(v); }
+    if (v.dataset.n !== name) { v.dataset.n = name; host.style.backgroundImage = `url(media/scenery/${name}.jpg)`; v.poster = `media/scenery/${name}.jpg`; v.src = `media/scenery/${name}.mp4`; }
+    host.classList.toggle('dark', name === 'night');
+    if (v.paused) v.play().catch(() => {});                        // Low Power Mode: the poster (first frame) simply stays
+    return v;
+  }
+  function scnPause(host) { const v = host && host.querySelector('video.scn-v'); if (v && !v.paused) v.pause(); }
+  function scnSess(st) {
+    const on = !!(SES && (SES.k === 'walk' || (st === 'ready' && OUTDOOR[SES.k] && !SES.a.video) || (st === 'done' && OUTDONE[SES.k])));
+    SV.classList.toggle('scn', on);
+    if (on) { const n = sceneName(); scnMount($('sessScn'), n); SV.classList.toggle('scn-dark', n === 'night'); scnPause($('wxSky')); } else scnPause($('sessScn'));
+  }
   function seasonName(d = TODAY()) {
     const m = d.getMonth() + 1;
     if (m === 12 || m <= 2) return 'winter'; if (m <= 5) return 'spring';
@@ -2035,13 +2118,13 @@ canvas#sakura { transition: opacity .6s ease; }
 
   // --- the walk: one breath → phone away → a flower grows in your pocket
   const WT = {
-    en: { breathe: 'One slow breath before you go', inn: 'Breathe in', out: 'and out', skip: 'Skip', away: 'Put your phone away', awaySub: 'Your flower grows while you walk. I’ll speak when it matters.',
+    en: { breathe: 'One slow breath', inn: 'Breathe in', out: 'and out', skip: 'Skip', away: 'Put your phone away', awaySub: 'Your flower grows while you walk. I’ll speak when it matters.',
       go: 'I’m walking', stages: ['A seed', 'A sprout', 'A bud', 'Almost in bloom'], route: 'Route', brisk: 'Brisk', easy: 'Easy', bloom: 'Your flower bloomed', notice: 'What did you notice?',
       take: 'Take one photo', skipPhoto: 'Skip the photo, keep the flower', line: 'One line about it', linePh: 'A cat on the wall, chai at the corner…', make: 'Make my postcard',
       keep: 'Keep', send: 'Send or save', flip: 'Tap to turn over', breathe1: 'Breathe for a minute first', keepFlower: 'Keep the flower', easyWalk: 'Easy walk', interval: 'Interval 3·3',
       sayBreathe: 'Before you go, one slow breath. In… and out.', sayAway: 'Now put your phone away. Your flower grows while you walk.', sayBloom: 'Your flower bloomed. When you’re ready, what did you notice?',
       sayBrisk: 'Brisk now, for three minutes.', sayEasy: 'Easy now. Three gentle minutes.' },
-    ja: { breathe: '出かける前に、ゆっくり一呼吸', inn: '吸って', out: 'はいて', skip: 'スキップ', away: 'スマホをしまいましょう', awaySub: '歩いているあいだに花が育ちます。大事なときは声でお知らせします。',
+    ja: { breathe: 'ゆっくり一呼吸', inn: '吸って', out: 'はいて', skip: 'スキップ', away: 'スマホをしまいましょう', awaySub: '歩いているあいだに花が育ちます。大事なときは声でお知らせします。',
       go: '歩きはじめる', stages: ['たね', '芽', 'つぼみ', 'もうすぐ花'], route: 'ルート', brisk: 'きびきび', easy: 'ゆっくり', bloom: '花が咲きました', notice: '何に気づきましたか？',
       take: '写真を1枚', skipPhoto: '写真はなしで、花だけ残す', line: 'ひとことメモ', linePh: '塀の上の猫、角のチャイ…', make: 'ポストカードにする',
       keep: '残す', send: '送る・保存', flip: 'タップで裏返す', breathe1: '先に1分だけ深呼吸', keepFlower: '花を残す', easyWalk: 'ゆっくり歩く', interval: 'インターバル 3·3',
@@ -2093,7 +2176,7 @@ canvas#sakura { transition: opacity .6s ease; }
     const T = wt(), col = koCol(koAt());
     if (SES.phase === 'breath') return `<div class="w-center"><p class="w-kick w-pill">${T.breathe}</p><div class="w-orb" id="wOrb"></div><p class="w-big w-pill" id="wBreath">${T.inn}</p></div><button class="w-link" id="wSkip" type="button">${T.skip}</button>`;
     if (SES.phase === 'away') return `<div class="w-center"><svg class="w-pocket" viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="10" width="24" height="40" rx="5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M12 34 h40 v16 a8 8 0 0 1 -8 8 h-24 a8 8 0 0 1 -8 -8z" fill="rgba(255,255,255,.28)" stroke="#fff" stroke-width="2.4"/></svg>
-      <div class="w-glass"><h2 class="w-title">${T.away}</h2><p class="w-sub">${T.awaySub}</p></div></div><button class="s-btn primary-s w-go" id="wGo" type="button">${T.go}</button>`;
+      <div class="w-glass"><h2 class="w-title">${T.away}</h2></div></div><button class="s-btn primary-s w-go" id="wGo" type="button">${T.go}</button>`;
     return `<div class="w-center grow-wrap">${SES.interval ? `<p class="w-int" id="wInt" data-ph="0">${T.brisk}</p>` : ''}${growSvg(col)}<p class="w-stage w-pill" id="wStage">${T.stages[0]}</p></div>
       <div class="w-row"><button class="w-chip" id="wRoute" type="button"><svg viewBox="0 0 24 24"><path d="M12 3 19 20 12 16 5 20z"/></svg>${T.route}</button></div>${ctl}
       <div class="w-sheet${SES.mapOpen ? ' on' : ''}" id="wSheet"><button class="w-sheet-x" id="wSheetX" type="button" aria-label="Close map"><i></i></button><div class="s-map" id="sMapSlot"><button class="map-mode${MAP.follow === false ? ' ov' : ''}" id="sMapMode" type="button"><svg viewBox="0 0 24 24"><path d="M12 3 19 20 12 16 5 20z"/></svg><span>${modeTxt()}</span></button><div class="s-mapinfo" id="sMapInfo"></div></div></div>`;
@@ -2104,10 +2187,10 @@ canvas#sakura { transition: opacity .6s ease; }
     const T = wt(), a = SES.a, [, , doneT] = ja() ? a.ja : a.en, col = koCol(koAt()), ph = PHOTO[SES.k] || PHOTO.walk, P = ja() ? ph.ja : ph.en;
     const km = SES.dist / 1000, stat = [fmt(SES.acc), SES.gps && km > 0.05 ? km.toFixed(2) + ' km' : '', SES.n && a.counter ? `${SES.n} ${SES.n === 1 ? (ja() ? a.counter[2] : a.counter[0]) : (ja() ? a.counter[2] : a.counter[1])}` : ''].filter(Boolean).join(' · ');
     const ph2 = SES.phase || 'bloom';
-    if (ph2 === 'bloom') return `<div class="w-center"><div class="w-bloom">${seasonFlower(col, 150)}</div><div class="w-glass"><p class="w-kick">${T.bloom}</p><h2 class="w-title">${doneT}</h2><p class="w-sub">${stat}</p></div></div>
+    if (ph2 === 'bloom') return `<div class="w-center"><div class="w-bloom">${seasonFlower(col, 150)}</div><div class="w-glass"><h2 class="w-title">${doneT}</h2><p class="w-sub">${stat}</p></div></div>
       <button class="s-btn primary-s" id="wNotice" type="button">${T.notice}</button><div class="w-row two"><button class="w-link" id="wBreathe1" type="button">${T.breathe1}</button><button class="w-link" id="sSave" type="button">${T.keepFlower}</button></div>`;
     if (ph2 === 'breathe2') return `<div class="w-center"><div class="w-orb" id="wOrb"></div><div class="w-glass"><p class="w-big" id="wBreath">${T.inn}</p><p class="w-sub" id="wLeft">60</p></div></div><button class="w-link" id="wNotice" type="button">${T.skip}</button>`;
-    if (ph2 === 'notice') return `<div class="w-center"><div class="w-glass"><h2 class="w-title">${T.notice}</h2><p class="w-sub">${P[1]}</p></div>
+    if (ph2 === 'notice') return `<div class="w-center"><div class="w-glass"><h2 class="w-title">${T.notice}</h2></div>
       <button class="w-cam" id="sPhoto" type="button"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg><span>${SES.k === 'sketch' ? P[0] : T.take}</span></button></div>
       <button class="w-link" id="sSave" type="button">${T.skipPhoto}</button>`;
     if (ph2 === 'line') return `<div class="w-center"><img class="w-thumb" src="${SES.photo}" alt=""><label class="w-label w-pill" for="wLine">${T.line}</label>
@@ -2185,9 +2268,10 @@ canvas#sakura { transition: opacity .6s ease; }
       : { t: 'Garden', n: (n) => `${n} flowers this season`, w: (n) => `${n} week${n === 1 ? '' : 's'} with a walk`, note: 'Nothing here wilts. A missed day just means fewer new flowers.', ko: 'This microseason', next: 'Coming flowers', plus: 'All 72 seasonal flowers with Iko Plus', album: 'Postcards', empty: 'Postcards from your walks will live here.', widget: 'Home Screen widget (preview)' };
     const list = gardenFlowers(), wk = weeksWithWalk(), i = koAt(), k = KO[i], season = seasonName();
     $('gTitle').textContent = T.t;
-    $('gHero').style.backgroundImage = `url(${PH('season_' + season)})`;
-    $('gHero').innerHTML = `<div class="g-hero-txt"><b>${SEASON_T[ja() ? 'ja' : 'en'][season]}</b><span>${T.n(list.length)} · ${T.w(wk)}</span></div>${gardenSvg(list)}`;
-    $('gNote').textContent = T.note;
+    const gh = $('gHero'); if (!gh.querySelector('.g-hero-c')) gh.innerHTML = '<div class="g-hero-c"></div>';
+    gh.querySelector('.g-hero-c').innerHTML = `<div class="g-hero-txt lg"><b>${SEASON_T[ja() ? 'ja' : 'en'][season]}</b><span>${T.n(list.length)}</span></div>${gardenSvg(list)}`;
+    scnMount(gh, 'garden');
+    $('gNote').textContent = '';
     const nxt = [1, 2, 3].map(j => (i + j) % 72);
     $('gKo').innerHTML = `<p class="g-h">${T.ko}</p><div class="g-ko">${seasonFlower(koCol(i), 52)}<span><b>${k[1]}</b><span>${ja() ? k[3] : k[2]}</span><small>${koRange(i)}</small></span></div>
       <p class="g-h">${T.next}</p><div class="g-next">${nxt.map(j => `<button class="g-nx${isPlus() ? '' : ' locked'}" data-plus="1" type="button">${seasonFlower(koCol(j), 40)}<b>${KO[j][1]}</b><small>${koRange(j)}</small>${isPlus() ? '' : '<i class="lock"></i>'}</button>`).join('')}</div>
@@ -2235,12 +2319,12 @@ canvas#sakura { transition: opacity .6s ease; }
     if (why === 'seventh' && last && (TODAY() - last) / 864e5 < 7) return;     // at most once a week
     if (why === 'seventh') { S.offerAt = key(TODAY()); save(); }
     const P = PRICES(), J = ja(), i = koAt(), pcs = [0, 1, 2, 3, 4, 5, 6].map(j => seasonFlower(koCol((i + j * 3) % 72), 40)).join('');
-    const T = J ? { k: 'Iko Plus', t: why === 'seventh' ? '7つめの花が咲きました' : 'Iko Plus', s: why === 'seventh' ? '小さな散歩を7回。庭がにぎやかになってきました。' : '庭を、もっと美しく。',
-      b: ['72の季節の花をすべて', '毎月の花束と、押し花の記録をすべて', 'ウィジェット・テーマ・音をすべて', 'Apple Watch とライブアクティビティ'], free: '散歩・庭・年末の花束は、ずっと無料です。',
-      y: '年額', m: '月額', l: '買い切り', sp: 'サポーター（年額）', best: 'おすすめ', spn: '年末の花束カードを郵送', cta: '1か月無料で試す', fine: (p) => `1か月無料、その後 ${p}/年。いつでも解約できます。早期メンバーはこの価格のまま。プロトタイプのため支払いは発生しません。`, later: 'あとで' }
-      : { k: 'Iko Plus', t: why === 'seventh' ? 'Your seventh flower' : 'Iko Plus', s: why === 'seventh' ? 'Seven small walks. Your garden is starting to fill in.' : 'A richer garden, a longer memory.',
-      b: ['All 72 seasonal flowers', 'Monthly bouquets and your full pressed-flower journal', 'Every garden widget, theme and sound', 'Apple Watch app and Live Activities'], free: 'Walks, your garden and the year-end bouquet stay free.',
-      y: 'Yearly', m: 'Monthly', l: 'Lifetime', sp: 'Supporter (yearly)', best: 'Best value', spn: 'Includes a printed year-end bouquet card', cta: 'Try a month free', fine: (p) => `Free for a month, then ${p}/year. Cancel anytime. Early members keep this price. Prototype: no payment is taken.`, later: 'Not now' };
+    const T = J ? { k: 'Iko Plus', t: why === 'seventh' ? '7つめの花が咲きました' : 'Iko Plus', s: why === 'seventh' ? '7回の散歩。庭がにぎやかに。' : '庭を、もっと美しく。',
+      b: ['72の季節の花すべて', '毎月の花束', 'ウィジェット・テーマ・音', 'Apple Watch'], free: '散歩と庭はずっと無料。',
+      y: '年額', m: '月額', l: '買い切り', sp: 'サポーター（年額）', best: 'おすすめ', spn: '年末の花束カードを郵送', cta: '1か月無料で試す', fine: (p) => `その後 ${p}/年。いつでも解約。プロトタイプ：支払いなし。`, later: 'あとで' }
+      : { k: 'Iko Plus', t: why === 'seventh' ? 'Your seventh flower' : 'Iko Plus', s: why === 'seventh' ? 'Seven walks. Your garden is filling in.' : 'A richer garden, a longer memory.',
+      b: ['All 72 seasonal flowers', 'Monthly bouquets', 'Every widget, theme and sound', 'Apple Watch'], free: 'Walks and your garden stay free.',
+      y: 'Yearly', m: 'Monthly', l: 'Lifetime', sp: 'Supporter (yearly)', best: 'Best value', spn: 'With a printed bouquet card', cta: 'Try a month free', fine: (p) => `Then ${p}/year. Cancel anytime. Prototype: no payment.`, later: 'Not now' };
     $('plusBody').innerHTML = `<div class="pl-row">${pcs}</div><p class="pl-k">${T.k}</p><h3>${T.t}</h3><p class="pl-s">${T.s}</p>
       <ul class="pl-b">${T.b.map(x => `<li>${x}</li>`).join('')}</ul><p class="pl-free">${T.free}</p>
       <div class="pl-plans"><button class="pl-plan on" data-p="y" type="button"><i>${T.best}</i><b>${P.y}</b><span>${T.y}</span></button><button class="pl-plan" data-p="m" type="button"><b>${P.m}</b><span>${T.m}</span></button>
@@ -2366,8 +2450,8 @@ canvas#sakura { transition: opacity .6s ease; }
     let line = T['s' + kind[0].toUpperCase() + kind.slice(1)];
     if ((kind === 'clear' || kind === 'partly') && d.t >= 30) line = T.sHot; else if ((kind === 'clear' || kind === 'partly' || kind === 'cloudy') && d.t <= 5) line = T.sCold;
     el.dataset.kind = kind;
-    $('wxSky').dataset.kind = kind; $('wxSky').style.backgroundImage = `url(${PH(skyPhoto(kind))})`; $('wxSky').innerHTML = '<i class="sky-fade"></i>';
-    el.innerHTML = `<span class="wx-txt"><img class="wx-mini" src="${E3((WX3D[kind] || WX3D.clear)[0])}" alt=""><b>${ja() ? d.ja : d.name}${d.guess ? '' : ` · ${d.t}°`} · ${T[kind]}</b><span>${line}</span></span>`;
+    $('wxSky').dataset.kind = kind; { const n = sceneName(); scnMount($('wxSky'), n); $('app').classList.toggle('scn-dark', n === 'night'); if (!$('app').classList.contains('choosing') || (SES && SV.classList.contains('scn'))) scnPause($('wxSky')); }
+    el.innerHTML = `<span class="wx-txt"><img class="wx-mini" src="${E3((WX3D[kind] || WX3D.clear)[0])}" alt=""><b>${ja() ? d.ja : d.name}${d.guess ? '' : ` · ${d.t}°`} · ${T[kind]}</b></span>`;
     const sug = SUGGEST[kind];
     for (const t of document.querySelectorAll('.c-tile')) { t.classList.toggle('suggested', t.dataset.k === sug); t.dataset.good = T.good; }
   }

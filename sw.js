@@ -1,6 +1,6 @@
 // Iko offline cache: the blossoms, textures and code are kept on the phone after the first visit, so the
 // home screen opens at once; the page itself is fetched fresh when the network answers quickly.
-const V = 'iko-v32';
+const V = 'iko-v34';
 const CORE = ['three.module.min.js', 'vendor/meshopt_decoder.module.js', 'scan_lite.mesh.gz', 'sakura_scene.json',
   'tex_scan0.webp', 'tex_scan1.webp', 'tex_scan2.webp', 'tex_scan3.webp', 'tex_bark.webp', 'tex_bark_nor.webp', 'tex_petal.webp'];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).catch(() => {})); });
