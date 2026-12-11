@@ -767,8 +767,8 @@ canvas#sakura { transition: opacity .6s ease; }
   border: 0; background: none; cursor: pointer; color: var(--ink); animation: ca-in .8s ease both; }
 .app.arriving .c-head, .app.arriving .c-grid, .app.arriving .c-top { opacity: 0; pointer-events: none; }
 .ca-orb { width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, #e9dcf4 55%, #cdb9ea); box-shadow: 0 24px 50px -22px rgba(110, 80, 170, .55);
-  animation: ca-breathe 10s cubic-bezier(.45, 0, .55, 1) both; }
-@keyframes ca-breathe { 0% { transform: scale(.62); } 40% { transform: scale(1); } 100% { transform: scale(.62); } }
+  animation: ca-breathe 9s both; }
+@keyframes ca-breathe { 0% { transform: scale(.62); animation-timing-function: cubic-bezier(.37, 0, .63, 1); } 44.4% { transform: scale(1); animation-timing-function: cubic-bezier(.37, 0, .63, 1); } 100% { transform: scale(.62); } }
 @keyframes ca-in { from { opacity: 0; } }
 .ca-word { font: 300 30px/1 var(--font); letter-spacing: -0.02em; }
 .c-arrive small { font: 400 12px/1 var(--font); color: var(--ink-3); }
@@ -1405,7 +1405,7 @@ canvas#sakura { transition: opacity .6s ease; }
       en: ['Stretch', 'Seven slow stretches · 6 min', 'All stretched'], ja: ['ストレッチ', 'ゆっくり7つ · 6分', 'ストレッチ完了'],
       steps: [['Neck rolls', '首まわし', 45], ['Shoulder rolls', '肩まわし', 45], ['Calf stretch · left', 'ふくらはぎ・左', 45], ['Calf stretch · right', 'ふくらはぎ・右', 45], ['Forward fold', '前屈', 60], ['Hip opener', '股関節ひらき', 60], ['Child’s pose', 'チャイルドポーズ', 60]] },
     breathe: { kind: 'breath', art: 'wisteria', bg: '#f4effb', ink: '#5b46a8', goal: 5,
-      en: ['Breathe', 'In 4 · hold 2 · out 6', 'Five quiet minutes'], ja: ['深呼吸', '吸う4 · 止める2 · はく6', '静かな5分でした'] },
+      en: ['Breathe', 'In 5 · out 5', 'Five quiet minutes'], ja: ['深呼吸', '吸う5 · はく5', '静かな5分でした'] },
     hydrate: { kind: 'count', art: 'dew', bg: '#ecf5fc', ink: '#2f6fa8', target: 8,
       en: ['Hydrate', 'Tap a glass for each one.', 'Well watered'], ja: ['水分補給', '1杯ごとにタップ。', 'しっかり水分補給'] },
     skin: { kind: 'check', art: 'camellia', bg: '#fdf0f2', ink: '#b04363',
@@ -1420,6 +1420,12 @@ canvas#sakura { transition: opacity .6s ease; }
   const actOf = (t) => t.act || ACT_OF[t.id] || (t.id.includes('-') ? (ACT[t.id.split('-')[0]] ? t.id.split('-')[0] : null) : null);
   const tx = (o, i) => (ja() ? o.ja : o.en)[i];
   const fmt = (s) => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+  // Breath pacing. Paced sessions: 5 s in, 5 s out (6 breaths a minute, no hold). Lin et al. 2014 found an equal 5:5
+  // ratio at 5.5-6 breaths/min raised HRV more than 4:6 and felt as relaxing; Meehan & Shaffer 2024 found a longer
+  // exhale added nothing measurable. A single cue-breath (arriving, before a walk) is 4 s in, 5 s out.
+  const PACE = { inn: 5, out: 5 }, ONE = { inn: 4, out: 5 };
+  const easeIO = (x) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, x)))) / 2;
+  const breathAt = (c, P) => c < P.inn ? { ph: 0, sc: 0.6 + 0.4 * easeIO(c / P.inn) } : { ph: 2, sc: 1 - 0.4 * easeIO((c - P.inn) / P.out) };
   const SV = $('sess'), vIdle = $('vIdle'), vStart = $('vStart'), vLoop = $('vLoop');
   let SES = null;
   const U = { en: { start: 'Start', pause: 'Pause', resume: 'Resume', finish: 'Finish', done: 'Done', discard: 'Discard', time: 'time', dist: 'km', pace: 'min / km',
@@ -1548,7 +1554,7 @@ canvas#sakura { transition: opacity .6s ease; }
       $('sRing').style.setProperty('--p', rem / a.steps[i][2]); $('sLeft').textContent = Math.ceil(a.steps[i][2] - rem);
     }
     if (a.kind === 'breath') {
-      const c = t % 12, ph = c < 4 ? 0 : c < 6 ? 1 : 2, sc = ph === 0 ? 0.62 + 0.38 * (c / 4) : ph === 1 ? 1 : 1 - 0.38 * ((c - 6) / 6);
+      const cyc = PACE.inn + PACE.out, c = t % cyc, { ph, sc } = breathAt(c, PACE);
       $('sOrb').style.transform = `scale(${sc.toFixed(3)})`; $('sPhase').textContent = [l.bIn, l.bHold, l.bOut][ph];
       if (t >= a.goal * 60) finishSess();
     }
@@ -1653,12 +1659,12 @@ canvas#sakura { transition: opacity .6s ease; }
     en: { start: (n, g) => `${n}. ${g}`, runGo: 'Easy pace. You should be able to smile and talk the whole way. I’ll check in now and then.',
       walkGo: 'No rush. I’ll check in now and then.', km: (k, p) => `${k} kilometre${k > 1 ? 's' : ''}. ${p} per kilometre. Lovely and easy.`,
       half: (m) => `${m} minutes. Halfway there. Keep it soft.`, goal: (m) => `${m} minutes. That’s your goal. Keep going if it feels good, or finish whenever you like.`,
-      paused: 'Paused.', back: 'Back to it.', done: 'Well done. A petal for today.', next: 'Next,', breathe: 'Breathe in for four. Hold for two. And out, slowly, for six.',
+      paused: 'Paused.', back: 'Back to it.', done: 'Well done. A petal for today.', next: 'Next,', breathe: 'In for five, and out for five. Let it be easy.',
       inn: 'In', out: 'Out', head: (n, d, dir) => `${n} is about ${d} to the ${dir}, if you’d like somewhere green.`, pace: (m, s) => `${m} minutes ${s} seconds` },
     ja: { start: (n, g) => `${n}。${g}`, runGo: 'ゆっくりのペースで。ずっと笑顔で話せるくらいに。ときどき声をかけますね。',
       walkGo: '急がずに。ときどき声をかけますね。', km: (k, p) => `${k}キロ。1キロ${p}。いいペースです。`,
       half: (m) => `${m}分。半分まで来ました。やわらかく。`, goal: (m) => `${m}分。目標達成です。気持ちよければそのまま、いつでも終えてOK。`,
-      paused: '一時停止。', back: '再開します。', done: 'おつかれさまでした。今日の花びらです。', next: '次は、', breathe: '4秒吸って、2秒止めて、6秒かけてゆっくりはきます。',
+      paused: '一時停止。', back: '再開します。', done: 'おつかれさまでした。今日の花びらです。', next: '次は、', breathe: '5秒吸って、5秒はきます。らくに。',
       inn: '吸って', out: 'はいて', head: (n, d, dir) => `${dir}に約${d}、${n}があります。緑の中を走りたければどうぞ。`, pace: (m, s) => `${m}分${s}秒` },
   };
   const vo = () => VO[ja() ? 'ja' : 'en'];
@@ -1899,8 +1905,8 @@ canvas#sakura { transition: opacity .6s ease; }
       const ti = t < 60 ? -1 : Math.floor((t - 60) / 180);
       if (tips && ti > d.tip) { d.tip = ti; d.tipN = (d.tipN || 0) + 1; say(tips[(d.tipN - 1) % tips.length]); }
     } else if (a.kind === 'breath') {
-      const c = t % 12, ph = c < 4 ? 0 : c < 6 ? 1 : 2, k = Math.floor(t / 12) * 3 + ph;
-      if (t < 36 && ph !== 1 && k !== d.br) { d.br = k; say(ph === 0 ? vo().inn : vo().out); }
+      const cyc = PACE.inn + PACE.out, c = t % cyc, ph = c < PACE.inn ? 0 : 2, k = Math.floor(t / cyc) * 3 + ph;
+      if (t < 30 && k !== d.br) { d.br = k; say(ph === 0 ? vo().inn : vo().out); }
     } else if (a.kind === 'timer') {
       const pi = Math.floor(t / 300);
       if (tips && pi > d.prompt) { d.prompt = pi; SES.tip++; const el = $('sPrompt'); if (el) el.textContent = tips[SES.tip % tips.length]; setScene(sceneKey(SES)); say(tips[SES.tip % tips.length]); return; }
@@ -2315,9 +2321,9 @@ canvas#sakura { transition: opacity .6s ease; }
     const t = elapsed();
     if (SES.phase === 'breath') {
       const c = (performance.now() - SES.phaseAt) / 1000, o = $('wOrb'), lab = $('wBreath');
-      if (o) o.style.transform = `scale(${(c < 4 ? 0.6 + 0.4 * c / 4 : 1 - 0.4 * Math.min(1, (c - 4) / 6)).toFixed(3)})`;
-      if (lab) lab.textContent = c < 4 ? wt().inn : wt().out;
-      if (c > 10.5) setPhase('away');
+      const B = breathAt(c, ONE); if (o) o.style.transform = `scale(${B.sc.toFixed(3)})`;
+      if (lab) lab.textContent = B.ph === 0 ? wt().inn : wt().out;
+      if (c > ONE.inn + ONE.out + 0.5) setPhase('away');
     } else if (SES.phase === 'away') {
       if ((performance.now() - SES.phaseAt) / 1000 > 9) setPhase('grow');
     } else if (SES.phase === 'grow') {
@@ -2524,12 +2530,12 @@ canvas#sakura { transition: opacity .6s ease; }
   }
   const B2 = { t: 0 };
   function startB2() {
-    SES.phase = 'breathe2'; renderSess(); const t0 = performance.now(); clearInterval(B2.t); say(ja() ? '1分だけ、ゆっくり呼吸しましょう。' : 'One quiet minute. Breathe in for four, out for six.');
+    SES.phase = 'breathe2'; renderSess(); const t0 = performance.now(); clearInterval(B2.t); say(ja() ? '1分だけ。5秒吸って、5秒はきます。' : 'One quiet minute. In for five, out for five.');
     B2.t = setInterval(() => {
       if (!SES || SES.phase !== 'breathe2') { clearInterval(B2.t); return; }
-      const t = (performance.now() - t0) / 1000, c = t % 10, o = $('wOrb'), lab = $('wBreath'), left = $('wLeft');
-      if (o) o.style.transform = `scale(${(c < 4 ? 0.6 + 0.4 * c / 4 : 1 - 0.4 * Math.min(1, (c - 4) / 6)).toFixed(3)})`;
-      if (lab) lab.textContent = c < 4 ? wt().inn : wt().out; if (left) left.textContent = Math.max(0, Math.ceil(60 - t));
+      const t = (performance.now() - t0) / 1000, c = t % (PACE.inn + PACE.out), o = $('wOrb'), lab = $('wBreath'), left = $('wLeft'), B = breathAt(c, PACE);
+      if (o) o.style.transform = `scale(${B.sc.toFixed(3)})`;
+      if (lab) lab.textContent = B.ph === 0 ? wt().inn : wt().out; if (left) left.textContent = Math.max(0, Math.ceil(60 - t));
       if (t >= 60) { clearInterval(B2.t); SES.phase = 'notice'; renderSess(); }
     }, 200);
   }
@@ -2693,7 +2699,7 @@ canvas#sakura { transition: opacity .6s ease; }
   }
 
   // Arriving: one slow breath over today's scene, then the four doors rise in. Like Calm's "Take a deep breath", it is a
-  // moment, not a task: ten seconds, tap anywhere to skip, and not again for half an hour. A walk started within 15
+  // moment, not a task: nine seconds (4 in, 5 out), tap anywhere to skip, and not again for half an hour. A walk started within 15
   // minutes skips its own opening breath, so you never breathe twice.
   const ARRIVE = { at: 0, t: 0 };
   function arrive() {
@@ -2702,7 +2708,7 @@ canvas#sakura { transition: opacity .6s ease; }
     app.classList.add('arriving'); ARRIVE.at = Date.now(); w.textContent = J ? '吸って' : 'Breathe in';
     clearTimeout(ARRIVE.t); clearTimeout(ARRIVE.t2);
     ARRIVE.t2 = setTimeout(() => { w.textContent = J ? 'はいて' : 'and out'; }, 4000);
-    ARRIVE.t = setTimeout(arrived, 10200);
+    ARRIVE.t = setTimeout(arrived, 9300);
   }
   function arrived() { clearTimeout(ARRIVE.t); clearTimeout(ARRIVE.t2); if (!app.classList.contains('arriving')) return; app.classList.remove('arriving');
     app.querySelectorAll('[data-view="choose"] .c-head, [data-view="choose"] .c-tile').forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: i * 60, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'backwards' })); }
