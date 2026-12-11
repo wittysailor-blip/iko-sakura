@@ -2309,7 +2309,7 @@ canvas#sakura { transition: opacity .6s ease; }
   function walkLevel() { wsRamp(WS.on ? (WS.duck ? 0.06 : 0.22) : 0, WS.on ? 2.5 : 1.5); }
   function walkDuck(on) { WS.duck = on; if (WS.on) walkLevel(); }
   function insects() {
-    if (!WS.on || document.hidden) return; const h = HOUR(), n = h >= 17.5 || h < 6 ? 'crickets' : 'cicadas', a = WS.ins[n];
+    if (!WS.on || document.hidden) return; const h = HOUR(), night = h >= 19 || h < 5.5, n = h >= 17.5 || h < 6 ? 'crickets' : 'cicadas', a = night ? null : WS.ins[n];
     if (a) { try { a.currentTime = 0; a.play().catch(() => {}); } catch (e) {} }
     WS.t = setTimeout(insects, 120000 + Math.random() * 150000);
   }
@@ -2837,6 +2837,8 @@ const SPRITES = { uguisu: [[0, 1.4], [1.7, 2.4], [4.4, 2.7]],
   mejiro: [[0, 3.14], [3.44, 3.29], [7.03, 2.04], [9.37, 2.54], [12.21, 1.39], [13.9, 2.39], [16.59, 2.49], [19.38, 1.09]] };
 const SND = { ctx: null, on: true, running: false, buf: {}, bytes: {}, ready: {}, master: null, beds: {}, lastRustle: 0, loading: null };
 try { if (localStorage.getItem('iko.sound') === 'off') SND.on = false; } catch (e) {}
+// night: from 7 pm to 5:30 am the birds and bees rest and the crickets take over (try ?hour=21)
+const nightNow = () => { const q = new URLSearchParams(location.search), d = new Date(), h = q.has('hour') ? parseFloat(q.get('hour')) : d.getHours() + d.getMinutes() / 60; return h >= 19 || h < 5.5; };
 const soundSrc = (n) => fetch(`sounds/${n}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
 const rnd = (a, b) => a + Math.random() * (b - a);
 const ICON_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>';
@@ -2875,14 +2877,17 @@ function soundCtx() {
   hp.connect(shelf); shelf.connect(lp); lp.connect(comp);
   SND.master = ctx.createGain(); SND.master.gain.value = 0; SND.master.connect(hp);
   SND.ready = {};
-  for (const n of ['wind', 'leaves', 'forest', 'uguisu', 'mejiro', 'bee', 'steps'])         // beds first, then the rest
-    SND.ready[n] = (SND.bytes[n] || soundSrc(n)).then(ab => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej))).then(b => { SND.buf[n] = b; }).catch(() => {});
+  for (const n of ['wind', 'leaves', 'forest', 'uguisu', 'mejiro', 'bee', 'steps'].concat(nightNow() ? ['crickets'] : [])) loadBuf(n);   // beds first, then the rest
   SND.loading = Promise.all(Object.values(SND.ready));
   return ctx;
 }
+function loadBuf(n) {
+  if (SND.ready[n]) return SND.ready[n]; const ctx = SND.ctx;
+  return SND.ready[n] = (SND.bytes[n] || soundSrc(n)).then(ab => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej))).then(b => { SND.buf[n] = b; }).catch(() => {});
+}
 function soundPrefetch() {
   // after the branch is on screen: fetch the small ambient recordings (~0.8 MB) and decode them while nobody's listening
-  if (SND.bytes.wind) return; for (const n of ['wind', 'leaves', 'forest', 'uguisu', 'mejiro', 'bee', 'steps']) SND.bytes[n] = soundSrc(n);
+  if (SND.bytes.wind) return; for (const n of ['wind', 'leaves', 'forest', 'uguisu', 'mejiro', 'bee', 'steps'].concat(nightNow() ? ['crickets'] : [])) SND.bytes[n] = soundSrc(n);
   try { soundCtx(); } catch (e) {}
 }
 function soundStop() {
@@ -2932,7 +2937,8 @@ function playClip(name, seg, { gain = 0.3, pan = 0, rate = 1, lp = 12000, at = 0
 function scheduleBird(sec) {
   clearTimeout(SND.birdT);
   SND.birdT = setTimeout(() => {
-    if (SND.running) {
+    if (SND.running && nightNow()) scheduleBird(30);
+    else if (SND.running) {
       // Ueno is busier with birds; the Hakone hills are windier and quieter
       const busy = place === 0 ? 1 : 0.6;
       const uguisu = Math.random() < 0.3, name = uguisu ? 'uguisu' : 'mejiro', segs = SPRITES[name];
@@ -2967,7 +2973,7 @@ function scheduleBell(sec) {
 function scheduleBee(sec) {
   clearTimeout(SND.beeT);
   SND.beeT = setTimeout(() => {
-    if (SND.running && Math.random() < 0.6) { const from = Math.random() < 0.5 ? -0.9 : 0.9;
+    if (SND.running && !nightNow() && Math.random() < 0.6) { const from = Math.random() < 0.5 ? -0.9 : 0.9;
       playClip('bee', null, { gain: rnd(0.025, 0.05), pan: from, panTo: -from * rnd(0.3, 1), rate: rnd(0.9, 1.1), lp: rnd(2500, 6000) }); }
     scheduleBee(rnd(40, 100));
   }, sec * 1000);
@@ -2990,6 +2996,12 @@ function soundFrame(dt) {
   const fs = SND.fs; if (t > fs.until) { fs.on = !fs.on; fs.until = t + (fs.on ? rnd(18, 35) : rnd(40, 80)); }
   fs.p += ((fs.on ? 1 : 0) - fs.p) * (0.1 / (fs.on ? 16 : 12));
   B.forest.out.gain.setTargetAtTime(0.16 * fs.p * fs.p * (0.85 + 0.15 * sn(time * 0.04, 7.7)) * (place === 0 ? 1 : 0.75), t, 2);
+  // night: a steady field of crickets, gently swelling (the recording is ~10 dB quieter than the forest and sits at 4 kHz,
+  // where the speaker shelf takes 8 dB off, hence the gain)
+  const night = nightNow();
+  if (night && !SND.ready.crickets) loadBuf('crickets');
+  if (night && SND.buf.crickets && !B.crickets) B.crickets = makeBed('crickets', 0, 'lowpass', 9000);
+  if (B.crickets) B.crickets.out.gain.setTargetAtTime(night ? 0.8 * (0.8 + 0.2 * sn(time * 0.03, 9.1)) : 0, t, 4);
 }
 function soundRustle(x, speed) {
   // a soft brush of leaves where the finger touched the blossoms
