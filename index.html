@@ -6,11 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#024dcf">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap" rel="stylesheet">
 <title>Iko</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=Geist:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=Geist:wght@400;500&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Iko home, iOS-calm: a near-white page that warms to the faintest blossom pink at the bottom, a small quiet
    wordmark in the upper third, one line of supporting text, and the sakura doing all the talking. */
@@ -518,6 +517,7 @@ canvas#sakura { transition: opacity .6s ease; }
   font: 600 12px/1 var(--font); color: var(--ink); background: rgba(255, 255, 255, 0.88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 16px -10px rgba(0,0,0,.4); }
 .map-mode svg { width: 14px; height: 14px; fill: #2f7df6; transform: rotate(0); }
 .map-mode.ov span::after { content: ''; } .map-mode.ov { color: #2f7df6; }
+@font-face { font-family: "Caveat"; font-style: normal; font-weight: 500; font-display: swap; src: url(vendor/caveat-500-latin.woff2) format("woff2"); }
 /* ---------------------------------------------------------------- v31: phone-free walk, postcards, garden, Iko Plus */
 .tabbar { grid-template-columns: repeat(4, 1fr) !important; }
 .wx-sky { background-size: cover !important; background-position: center 35% !important; }
@@ -549,7 +549,7 @@ canvas#sakura { transition: opacity .6s ease; }
 @keyframes w-slide { 0%, 20% { transform: translateY(-10px); } 70%, 100% { transform: translateY(8px); } }
 .w-go { background: rgba(255,255,255,.92) !important; color: #1f3a24 !important; }
 .grow-wrap { gap: 2px; }
-.grow { width: 210px; height: 280px; overflow: visible; --g: 0; filter: drop-shadow(0 10px 22px rgba(0,0,0,.25)); }
+.w-grow { width: 210px; height: 280px; overflow: visible; --g: 0; filter: drop-shadow(0 10px 22px rgba(0,0,0,.25)); }
 .g-stem { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.2s ease; }
 .g-leaf { transform-box: fill-box; transform-origin: 0% 100%; transform: scale(clamp(0, calc((var(--g) - .18) * 4), 1)); transition: transform 1.2s ease; }
 .g-leaf.l2 { transform-origin: 100% 100%; transform: scale(clamp(0, calc((var(--g) - .32) * 4), 1)); }
@@ -2024,13 +2024,13 @@ canvas#sakura { transition: opacity .6s ease; }
   const isWalk = () => SES && SES.k === 'walk';
   function walkPhoto() { const h = HOUR(); return h >= 18.5 || h < 5.5 ? 'walk_night' : 'walk_day'; }
   function growSvg(col) {
-    return `<svg class="grow" viewBox="-60 -150 120 160" aria-hidden="true"><ellipse cx="0" cy="2" rx="34" ry="6" fill="rgba(0,0,0,.18)"/>
+    return `<svg class="w-grow" viewBox="-60 -150 120 160" aria-hidden="true"><ellipse cx="0" cy="2" rx="34" ry="6" fill="rgba(0,0,0,.18)"/>
       <path class="g-stem" d="M0 0 C-4 -30 6 -60 0 -96" fill="none" stroke="#7fbf6a" stroke-width="4" stroke-linecap="round" pathLength="1"/>
       <path class="g-leaf l1" d="M0 -30 C16 -40 30 -34 34 -26 C22 -20 10 -22 0 -30Z" fill="#8fd078"/><path class="g-leaf l2" d="M1 -56 C-14 -68 -30 -62 -34 -54 C-22 -48 -10 -50 1 -56Z" fill="#7cc466"/>
       <g class="g-head" transform="translate(0 -100)"><ellipse class="g-bud" rx="9" ry="13" fill="${col}" stroke="rgba(0,0,0,.08)"/><g class="g-open">${seasonFlower(col, 76).replace('<svg', '<svg x="-38" y="-38"')}</g></g></svg>`;
   }
   function growSet(g) {
-    const el = SV.querySelector('.grow'); if (!el) return;
+    const el = SV.querySelector('.w-grow'); if (!el) return;
     el.style.setProperty('--g', g.toFixed(3));
     const st = el.querySelector('.g-stem'); if (st) st.style.strokeDashoffset = String(1 - Math.min(1, g / 0.45));
     const lab = $('wStage'); if (lab) lab.textContent = wt().stages[Math.min(3, Math.floor(g / 0.25))];
@@ -2843,9 +2843,18 @@ function computeAxes() {
     b.A = A.normalize(); b.B = new THREE.Vector3().crossVectors(t, b.A).normalize();
   }
 }
+async function getFile(url, kind, tries = 3) {
+  for (let i = 0; i < tries; i++) {
+    try {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000 + i * 15000);
+      const r = await fetch(url, { signal: ctl.signal, cache: i ? 'reload' : 'default' }); clearTimeout(t);
+      if (!r.ok) throw new Error(`${url} ${r.status}`);
+      return kind === 'json' ? await r.json() : await r.arrayBuffer();
+    } catch (e) { if (i === tries - 1) throw e; await new Promise(res => setTimeout(res, 800 * (i + 1))); }
+  }
+}
 async function build() {
-  const [S, IDX, BIN] = await Promise.all([fetch('sakura_scene.json').then(r => r.json()), fetch('scan_lite.json').then(r => r.json()),
-                                           fetch('scan_lite.bin').then(r => r.arrayBuffer())]);
+  const [S, IDX, BIN] = await Promise.all([getFile('sakura_scene.json', 'json'), getFile('scan_lite.json', 'json'), getFile('scan_lite.bin', 'bin')]);
   addFrontTwig(S);
   const scan = binGeometry(IDX.scan_lite, BIN); const LEAF_GEO = leafGeometry();
   const phys = {}; for (const b of S.bones) phys[b.name] = b;
@@ -3520,7 +3529,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 setPlace(0); resize(); liveWind();
-build().catch(err => { document.getElementById('loading').textContent = 'The sakura could not load: ' + err.message; });
+build().catch(err => { console.error(err); const l = document.getElementById('loading'); l.innerHTML = 'The blossoms didn’t load. <button type="button" style="border:0;background:none;color:#0a5fcc;font:inherit;text-decoration:underline;cursor:pointer">Try again</button>'; l.querySelector('button').onclick = () => location.reload(); });
 document.addEventListener('visibilitychange', () => { last = performance.now(); });
 requestAnimationFrame(frame);
 </script>
