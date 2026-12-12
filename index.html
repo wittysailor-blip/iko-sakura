@@ -845,6 +845,24 @@ html.night .c-tile[data-k="walk"] .c-ic { background: #000 !important; }
 .view[data-view="choose"] { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 66px) !important; }
 html.night .ca-orb, html.night .s-orb, html.night .sess.scn .w-orb, html.night .w-orb {
   background: radial-gradient(circle at 40% 35%, #a9a3d6 0%, #6b62a8 45%, #3a3470 100%) !important; box-shadow: 0 18px 44px -20px rgba(120, 110, 220, .45) !important; }
+/* v49: walk live screens sit under the walking video (like the run): readable controls on the page colour */
+.sess-media video.show { transition: opacity .45s ease; }
+.walk-fp { display: none !important; }
+.sess[data-k="walk"]:not(.walkmode) .w-center { color: var(--ink); }
+.sess[data-k="walk"]:not(.walkmode) .w-pill, .sess[data-k="walk"]:not(.walkmode) .w-int, .sess[data-k="walk"]:not(.walkmode) .w-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; color: var(--ink); opacity: 1;
+  background: rgba(255,255,255,.66); -webkit-backdrop-filter: blur(3px) saturate(1.5); backdrop-filter: blur(3px) saturate(1.5); box-shadow: 0 8px 22px -12px rgba(24,36,64,.3); }
+html.night .sess[data-k="walk"]:not(.walkmode) .w-pill, html.night .sess[data-k="walk"]:not(.walkmode) .w-int, html.night .sess[data-k="walk"]:not(.walkmode) .w-chip { color: #fff; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.3); }
+.sess[data-k="walk"]:not(.walkmode) .w-chip svg { fill: var(--sess-ink); }
+html.night .sess[data-k="walk"]:not(.walkmode) .w-chip svg { fill: var(--sess-hi); }
+.sess[data-k="walk"]:not(.walkmode) .w-pocket rect, .sess[data-k="walk"]:not(.walkmode) .w-pocket path { stroke: var(--sess-ink); }
+html.night .sess[data-k="walk"]:not(.walkmode) .w-pocket rect, html.night .sess[data-k="walk"]:not(.walkmode) .w-pocket path { stroke: var(--sess-hi); }
+.sess[data-k="walk"]:not(.walkmode) .w-go { background: var(--sess-ink) !important; color: #fff !important; }
+.sess[data-k="walk"]:not(.walkmode) .w-glass { padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--ink); }
+.sess[data-k="walk"]:not(.walkmode) .w-link { color: var(--sess-ink); background: none; box-shadow: none; }
+html.night .sess[data-k="walk"]:not(.walkmode) .w-link { color: var(--sess-hi); }
+.sess[data-k="walk"][data-state="live"] .w-grow { width: 170px; height: 226px; }
+.sess[data-k="walk"][data-state="live"] .w-orb { width: 120px; height: 120px; }
 /* ---------------------------------------------------------------- bouquet */
 .bq-open { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 16px; padding: 12px 14px; border: 0; border-radius: 20px; cursor: pointer; text-align: left;
   background: linear-gradient(120deg, rgba(247, 195, 211, 0.4), rgba(255, 255, 255, 0.75)); box-shadow: 0 0 0 0.5px var(--line); }
@@ -1020,8 +1038,6 @@ html.night .sess:not(.night-keep) .s-btn.primary-s, html.night .s-btn.end, html.
 html.night .s-near { background: transparent; color: var(--sess-hi); box-shadow: inset 0 0 0 1.5px var(--sess-hi); }
 html.night .s-fl.on .s-fl-ic { background: rgba(255,255,255,.14); box-shadow: 0 0 0 2px var(--sess-hi); }
 /* the run at night: the same legs and grass, under a dim blue sky */
-html.night .sess[data-k="run"] .sess-media video { filter: brightness(.5) saturate(.7) contrast(1.05); }
-html.night .sess[data-k="run"] .sess-media::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(16, 26, 70, .55), rgba(16, 26, 70, .25)); mix-blend-mode: multiply; }
 html.night .sess-media::after { background: linear-gradient(to bottom, rgba(11,16,32,0), var(--sess-bg)) !important; }
 html.night .c-ic { background: rgba(255,255,255,.07); }
 html.night .c-tile.suggested .c-ic { background: rgba(224, 122, 154, .18); }
@@ -1633,6 +1649,11 @@ html.night .map-box canvas, html.night .map-box .map-fb { filter: invert(1) hue-
   const u = () => U[ja() ? 'ja' : 'en'];
   function hav(a, b) { const R = 6371e3, r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lon - a.lon) * r;
     const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+  // The walk and the run share one ritual: the ready screen idles on grass in a soft breeze, Start plays the legs walking
+  // (or running) in, and that hands over to a seamless loop. The three clips of a set are consecutive frames of one
+  // render, so idle -> start -> loop meet frame to frame. Night walk, day walk and night run come from the Iko move set.
+  function moveSet(k) { const night = document.documentElement.classList.contains('night'); return k === 'walk' ? (night ? 'night_walk' : 'day_walk') : k === 'run' && night ? 'night_run' : null; }
+  const moveSrc = (set, c) => set ? `media/moves/${set}_${c === 'idle' ? 'ambient_loop' : c}` : `media/run_${c}`;
   function media(k) {
     const a = ACT[k]; SV.style.setProperty('--sess-bg', a.bg); SV.style.setProperty('--sess-ink', a.ink);
     for (const v of [vIdle, vStart, vLoop]) { v.classList.remove('show'); v.pause(); }
@@ -1640,8 +1661,12 @@ html.night .map-box canvas, html.night .map-box .map-fb { filter: invert(1) hue-
     $('sessArt').innerHTML = vid ? '' : (ACT_FL[k] ? flImg(k, 'fl3-art') : ART[a.art]);
     SV.classList.toggle('has-video', !!vid);
     if (vid) {
-      if (!vIdle.src) { vIdle.poster = 'media/run_idle.jpg'; vIdle.src = 'media/run_idle.mp4'; }
-      if (a.video && !vStart.src) { vStart.preload = vLoop.preload = 'auto'; vStart.src = 'media/run_start.mp4'; vLoop.src = 'media/run_loop.mp4'; vStart.load(); vLoop.load(); }   // fetch the run clips while you're on the ready screen
+      const set = moveSet(k), tag = set || 'run';
+      if (vIdle.dataset.set !== tag) {                                          // swap the whole set together; fetch start+loop while you're on the ready screen
+        vIdle.dataset.set = tag; vIdle.poster = moveSrc(set, 'idle') + '.jpg'; vIdle.src = moveSrc(set, 'idle') + '.mp4';
+        vStart.preload = vLoop.preload = 'auto'; vStart.src = moveSrc(set, 'start') + '.mp4'; vLoop.src = moveSrc(set, 'loop') + '.mp4'; vStart.load(); vLoop.load();
+        vStart.dataset.poster = moveSrc(set, 'idle') + '.jpg'; vLoop.dataset.poster = moveSrc(set, 'loop') + '.jpg';
+      }
       vIdle.currentTime = 0; vIdle.classList.add('show'); vIdle.play().catch(() => {});
     }
   }
@@ -1660,18 +1685,18 @@ html.night .map-box canvas, html.night .map-box .map-fb { filter: invert(1) hue-
   function startSess() {
     const a = SES.a; SES.state = 'live'; SES.since = performance.now();
     if (navigator.vibrate) navigator.vibrate(12);
-    if (a.video) {
+    if (a.video || a.walkVid) {
       SV.classList.remove('still');
       const still = () => { SV.classList.add('still'); vLoop.classList.add('show'); vStart.classList.remove('show'); };
       const toLoop = () => { if (vLoop.dataset.on) return; vLoop.dataset.on = '1'; vLoop.currentTime = 0; vLoop.classList.add('show');
-        vLoop.play().then(() => setTimeout(() => vStart.classList.remove('show'), 80)).catch(still); };
-      delete vLoop.dataset.on; vLoop.poster = 'media/run_loop.jpg'; vStart.poster = 'media/run_idle.jpg';
+        vLoop.play().then(() => setTimeout(() => vStart.classList.remove('show'), 80)).catch(still); setTimeout(() => { if (vLoop.dataset.on && !vLoop.paused) vStart.classList.remove('show'); }, 600); };
+      delete vLoop.dataset.on; vLoop.poster = vLoop.dataset.poster || 'media/run_loop.jpg'; vStart.poster = vStart.dataset.poster || 'media/run_idle.jpg';
       vLoop.play().then(() => { if (!vLoop.dataset.on) { vLoop.pause(); vLoop.currentTime = 0; } }).catch(() => {});   // unlock the loop in this tap
       vStart.currentTime = 0; vStart.classList.add('show');
       vStart.play().catch(toLoop);
       vStart.onended = toLoop;
-      setTimeout(() => { if (SES && SES.a.video && SES.state === 'live' && !vLoop.dataset.on && vStart.currentTime < 0.4) toLoop(); }, 2600);   // never stall on grass
-      setTimeout(() => vIdle.classList.remove('show'), 120);
+      setTimeout(() => { if (SES && (SES.a.video || SES.a.walkVid) && SES.state === 'live' && !vLoop.dataset.on && vStart.currentTime < 0.4) toLoop(); }, 2600);   // never stall on grass
+      setTimeout(() => vIdle.classList.remove('show'), 450); setTimeout(() => vIdle.pause(), 1000);
     }
     if (SES.k === 'run' && window.IkoHome) window.IkoHome.steps(true);
     if (a.kind === 'move' && navigator.geolocation) {
@@ -1818,8 +1843,8 @@ html.night .map-box canvas, html.night .map-box .map-fb { filter: invert(1) hue-
     P.innerHTML = h;
     setScene(st === 'live' || st === 'paused' ? sceneKey(SES) : null); scnSess(st); sessSky();
     const lv = st === 'live' || st === 'paused', wph = SES.phase; SV.dataset.phase = wph || '';
-    SV.classList.toggle('breathmode', !!(SES.k === 'walk' && lv && (wph === 'breath' || wph === 'away')));
-    SV.classList.toggle('walkmode', !!((SES.k === 'walk' && lv && wph === 'grow') || (st === 'done' && OUTDONE[SES.k])));   // !! — toggle(x, undefined) would flip it
+    SV.classList.toggle('breathmode', false);
+    SV.classList.toggle('walkmode', !!(st === 'done' && OUTDONE[SES.k]));   // !! — toggle(x, undefined) would flip it
     SV.style.setProperty('--walkbg', `url(${PH(SES.k === 'walk' ? walkPhoto() : skyPhoto(WX.data ? wxKind(WX.data.code, WX.data.day) : 'clear'))})`);
     if (SES.k === 'walk' && lv && wph === 'grow') { growSet(walkGrowG()); if (SES.mapOpen) mountMap(); }
     if (SES.k === 'run' && lv) mountMap();
@@ -2449,7 +2474,7 @@ html.night .map-box canvas, html.night .map-box .map-fb { filter: invert(1) hue-
   }
   function scnPause(host) { const v = host && host.querySelector('video.scn-v'); if (v && !v.paused) v.pause(); }
   function scnSess(st) {
-    const on = !!(SES && (SES.k === 'walk' || (st === 'ready' && OUTDOOR[SES.k] && !SES.a.video) || (st === 'done' && OUTDONE[SES.k])));
+    const on = !!(SES && ((st === 'ready' && OUTDOOR[SES.k] && !SES.a.video && !SES.a.walkVid) || (st === 'done' && OUTDONE[SES.k])));
     SV.classList.toggle('scn', on);
     if (on) { const n = sceneName(); scnMount($('sessScn'), n); SV.classList.toggle('scn-dark', n === 'night'); scnPause($('wxSky')); } else scnPause($('sessScn'));
   }
